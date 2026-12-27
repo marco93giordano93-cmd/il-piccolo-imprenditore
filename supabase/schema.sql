@@ -429,3 +429,23 @@ with check (seller_user_id=auth.uid() or buyer_user_id=auth.uid());
 alter table public.pi_activities
 add column if not exists estimated_value numeric(12,2) not null default 0
 check (estimated_value >= 0);
+
+-- Verifica che chi vende possieda davvero la quota e che le proposte
+-- di acquisto siano indirizzate a un azionista che la possiede.
+drop policy if exists "pi_share_offers_insert_member" on public.pi_share_offers;
+create policy "pi_share_offers_insert_member" on public.pi_share_offers
+for insert to authenticated with check (
+  public.pi_is_game_member(game_id)
+  and (
+    (offer_type='owner_selling' and seller_user_id=auth.uid()
+      and exists (select 1 from public.pi_activity_shares s
+        where s.activity_id=pi_share_offers.activity_id
+          and s.user_id=auth.uid() and s.percentage>=pi_share_offers.percentage))
+    or
+    (offer_type='player_offering' and buyer_user_id=auth.uid()
+      and exists (select 1 from public.pi_activity_shares s
+        where s.activity_id=pi_share_offers.activity_id
+          and s.user_id=pi_share_offers.seller_user_id
+          and s.percentage>=pi_share_offers.percentage))
+  )
+);
