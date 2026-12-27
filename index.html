@@ -126,7 +126,7 @@ section {scroll-margin-top:15px}
         <strong id="month">1 / 6</strong>
       </div>
     </div>
-    <button onclick="advanceDay()">Concludi la giornata</button>
+    <button id="advanceDayButton" onclick="advanceDay()">Concludi la giornata</button>
     <p class="note">Ogni giornata maturano i redditi e i costi ricorrenti delle attività.</p>
   </div>
 
@@ -330,10 +330,10 @@ section {scroll-margin-top:15px}
 
   <div class="panel">
     <h2>Gestione dati</h2>
-    <button class="secondary" onclick="exportData()">Esporta dati JSON</button>
-    <button class="danger" onclick="resetTransactions()">Azzera solo i movimenti</button>
-    <button class="danger" onclick="resetAll()">Azzera tutta la partita</button>
-    <p class="note">Prima di un reset viene richiesta conferma.</p>
+    <button id="exportDataButton" class="secondary" onclick="exportData()">Esporta snapshot dei dati caricati (JSON)</button>
+    <button id="resetTransactionsButton" class="danger" onclick="resetTransactions()">Azzera movimenti locali</button>
+    <button id="resetAllButton" class="danger" onclick="resetAll()">Azzera dati locali</button>
+    <p id="dataToolsNote" class="note">In modalità locale, esportazione e reset agiscono solo sui dati di questo browser.</p>
   </div>
 </section>
 
@@ -971,6 +971,15 @@ function render() {
   document.getElementById("cash").textContent = money(state.cash);
   document.getElementById("activityCount").textContent = myActivities.length;
 
+  const onlineMode = Boolean(sbClient && sbUser && onlineGameId);
+  const isGameOwner = gameParticipants.some(p => p.id === (sbUser && sbUser.id) && p.role === "owner");
+  document.getElementById("advanceDayButton").disabled = onlineMode && !isGameOwner;
+  document.getElementById("resetTransactionsButton").disabled = onlineMode;
+  document.getElementById("resetAllButton").disabled = onlineMode;
+  document.getElementById("dataToolsNote").textContent = onlineMode
+    ? "Partita online: i reset locali sono disabilitati. L'esportazione è solo uno snapshot dei dati caricati nel browser, non un backup completo del database."
+    : "Modalità locale: esportazione e reset agiscono soltanto sui dati salvati in questo browser.";
+
   renderCompetitorDashboard(day, month);
   renderActivities();
   renderTransactions();
@@ -1093,7 +1102,8 @@ function exportData() {
 }
 
 function resetTransactions() {
-  if (!confirm("Vuoi eliminare tutti i movimenti? La liquidità tornerà al capitale iniziale di 500 €."))
+  if (sbClient && sbUser && onlineGameId) { alert("Per evitare di confondere i dati locali con quelli condivisi, il reset dei movimenti non è disponibile in una partita online."); return; }
+  if (!confirm("Vuoi eliminare tutti i movimenti locali? La liquidità tornerà al capitale iniziale di 500 €."))
     return;
 
   state.transactions = [];
@@ -1102,7 +1112,8 @@ function resetTransactions() {
 }
 
 function resetAll() {
-  if (!confirm("ATTENZIONE: vuoi azzerare tutta la partita e cancellare attività e movimenti?"))
+  if (sbClient && sbUser && onlineGameId) { alert("Il reset completo non è disponibile per una partita online."); return; }
+  if (!confirm("ATTENZIONE: vuoi azzerare i dati locali di questa partita e cancellare attività e movimenti?"))
     return;
 
   state = emptyState();
