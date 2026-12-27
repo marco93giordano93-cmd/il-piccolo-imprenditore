@@ -449,3 +449,7 @@ for insert to authenticated with check (
           and s.percentage>=pi_share_offers.percentage))
   )
 );
+
+-- Le offerte possono essere concluse soltanto tramite la funzione atomica
+-- pi_accept_share_offer, che aggiorna anche le percentuali di proprietà.
+revoke update on public.pi_share_offers from authenticated;
