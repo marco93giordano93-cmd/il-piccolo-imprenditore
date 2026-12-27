@@ -678,8 +678,7 @@ const transaction = {
   state.transactions.push(transaction);
   state.cash += type === "income" ? amount : -amount;
 
-  ["transactionAmount","transactionDescription",
-   "transactionDescription"].forEach(id =>
+  ["transactionAmount","transactionDescription"].forEach(id =>
     document.getElementById(id).value = ""
   );
 
@@ -737,6 +736,10 @@ async function advanceDay() {
       alert("Redditi della giornata non salvati online. È necessario installare la funzione SQL di sincronizzazione: " + saved.error.message);
       return;
     }
+  }
+  if (sbClient && sbUser && onlineGameId) {
+    await loadOnlineGame(true);
+    return;
   }
   matured.forEach(t => {
     state.transactions.push(t);
@@ -897,11 +900,11 @@ function render() {
   const day = state.day;
   const month = Math.min(6, Math.ceil(day / 30));
 
-  const myActivities = state.activities.filter(a=>!sbUser || a.ownerId===sbUser.id || activityShares.some(s=>s.activity_id===a.id&&s.user_id===sbUser.id));
+  const myActivities = state.activities.filter(a=>!sbUser || activityShares.some(s=>s.activity_id===a.id&&s.user_id===sbUser.id) || (!activityShares.some(s=>s.activity_id===a.id)&&a.ownerId===sbUser.id));
   const myTransactions = state.transactions.filter(t=>!sbUser || t.userId===sbUser.id);
   const daily = myActivities.reduce((sum, a) => {
     const share=sbUser&&activityShares.find(s=>s.activity_id===a.id&&s.user_id===sbUser.id);
-    const pct=share?Number(share.percentage)/100:(a.ownerId===sbUser.id?1:(!sbUser?1:0));
+    const pct=share?Number(share.percentage)/100:(!activityShares.some(s=>s.activity_id===a.id)&&a.ownerId===sbUser.id?1:(!sbUser?1:0));
     return sum+(a.income-a.cost)*pct;
   }, 0);
 
@@ -946,17 +949,16 @@ function renderCompetitorDashboard(day, month) {
   if(!gameParticipants.length){box.innerHTML='<p>Non ci sono partecipanti nella partita.</p>';return;}
   const monthCount=Math.max(1,Math.min(6,Math.ceil(day/30)));
   const rows=gameParticipants.map(p=>{
-    const activities=state.activities.filter(a=>a.ownerId===p.id||activityShares.some(s=>s.activity_id===a.id&&s.user_id===p.id));
+    const activities=state.activities.filter(a=>activityShares.some(s=>s.activity_id===a.id&&s.user_id===p.id)||(!activityShares.some(s=>s.activity_id===a.id)&&a.ownerId===p.id));
     const transactions=state.transactions.filter(t=>t.userId===p.id);
     const cash=transactions.reduce((v,t)=>v+(t.type==='income'?t.amount:-t.amount),500);
     const recurringByMonth=[];
     for(let m=1;m<=monthCount;m++){const lo=(m-1)*30+1,hi=Math.min(day,m*30);recurringByMonth.push(totals(transactions.filter(t=>t.recurring&&t.day>=lo&&t.day<=hi)).net);}
     const stability=recurringByMonth.filter(v=>v>0).length/monthCount*100;
     let monthlyCashflow=0;
-    activities.forEach(a=>{const share=activityShares.find(s=>s.activity_id===a.id&&s.user_id===p.id);const pct=share?Number(share.percentage)/100:(a.ownerId===p.id?1:0);monthlyCashflow+=(a.income-a.cost)*30*pct;});
+    activities.forEach(a=>{const share=activityShares.find(s=>s.activity_id===a.id&&s.user_id===p.id);const pct=share?Number(share.percentage)/100:(!activityShares.some(s=>s.activity_id===a.id)&&a.ownerId===p.id?1:0);monthlyCashflow+=(a.income-a.cost)*30*pct;});
     let assetValue=0;
-    activityShares.filter(s=>s.user_id===p.id).forEach(s=>{const a=state.activities.find(x=>x.id===s.activity_id);if(a)assetValue+=(Number(a.estimatedValue)||0)*Number(s.percentage)/100;});
-    if(!activityShares.some(s=>s.user_id===p.id)) activities.forEach(a=>assetValue+=Number(a.estimatedValue)||0);
+    state.activities.forEach(a=>{const share=activityShares.find(s=>s.activity_id===a.id&&s.user_id===p.id);const hasShares=activityShares.some(s=>s.activity_id===a.id);const pct=share?Number(share.percentage)/100:(!hasShares&&a.ownerId===p.id?1:0);assetValue+=(Number(a.estimatedValue)||0)*pct;});
     const wealth=Math.max(0,cash+assetValue);
     return {p,activities,transactions,cash,recurringByMonth,stability,monthlyCashflow,wealth};
   });
