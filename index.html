@@ -184,8 +184,8 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
 
 <section id="account" aria-labelledby="pageTitle">
   <div class="panel registration-panel">
-    <h3>Registrati e gioca gratuitamente</h3>
-    <p>Il gioco è gratuito. L’Accademia AI è facoltativa e ti aiuta a sviluppare competenze finanziarie anche per il mondo reale.</p>
+    <h3>Registrati e partecipa gratuitamente</h3>
+    <p>La partecipazione è gratuita. Il Piccolo Imprenditore è un percorso imprenditoriale basato su attività, capitale e risultati reali. L’Accademia AI è facoltativa.</p>
     <p>Per iniziare scegli un nickname, inserisci la tua email e crea una password personale. Ti invieremo un link per confermare l'email: dopo la conferma entrerai automaticamente nella partita disponibile.</p>
     <label for="displayName">Nickname (visibile agli altri concorrenti)</label>
     <input id="displayName" maxlength="30" autocomplete="nickname" placeholder="Scegli il tuo nickname">
@@ -259,8 +259,7 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
     </div>
     <p class="note">
       Il reddito previsto è una proiezione al ritmo attuale.
-      Il reddito effettivo considera soltanto i flussi già maturati
-      nel mese di gioco in corso.
+      Il reddito effettivo considera i flussi registrati nel mese di gioco in corso; le ricorrenze sono calcolate sui valori dichiarati, non sugli incassi verificati dall’app.
     </p>
     <div class="trend">
       <h3>Andamento dei movimenti netti</h3>
@@ -289,7 +288,7 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
     </div>
     <progress id="gameProgress" max="180" value="1" aria-label="Avanzamento della partita"></progress>
     <button id="advanceDayButton" onclick="advanceDay()">Concludi la giornata</button>
-    <p class="note">Ogni giornata maturano i redditi e i costi ricorrenti delle attività.</p>
+    <p class="note">Il sistema registra automaticamente i redditi e i costi ricorrenti dichiarati. Verifica che corrispondano a quelli effettivi.</p>
   </div>
 
   <div class="panel competitors-panel">
@@ -322,8 +321,7 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
 
 <button onclick="addActivity()">Aggiungi attività</button>
     <p class="note">
-      Inserisci soltanto attività che generano reddito senza dipendere
-      dalle tue ore di lavoro personale.
+      Registra soltanto attività reali che generano reddito senza dipendere dalle tue ore di lavoro personale. È consentito avviare attività simili a quelle degli altri partecipanti, purché siano attività proprie effettive.
     </p>
   </div>
 
@@ -394,9 +392,9 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
 <section id="academy" class="hidden" aria-labelledby="pageTitle">
   <div class="panel academy-panel">
     <h2>Accademia finanziaria AI</h2>
-    <p><strong>Molto più di un aiuto per vincere la partita.</strong> L'Accademia AI è un percorso facoltativo di formazione e crescita finanziaria pensato per aiutarti a riconoscere, comprendere e valutare opportunità economiche concrete anche nel mondo reale.</p>
+    <p><strong>Formazione per chi investe e opera con capitale reale.</strong> L'Accademia AI è un percorso facoltativo di formazione e crescita finanziaria pensato per aiutarti a riconoscere, comprendere e valutare opportunità economiche concrete anche nel mondo reale.</p>
     <p>Puoi approfondire idee imprenditoriali, investimenti immobiliari e finanziari, partecipazioni, attività digitali, automazioni, partnership e altri modelli di reddito. L'AI ti aiuta a ragionare su capitale necessario, costi, flussi di cassa, rischi, scenari e sostenibilità, sviluppando gradualmente la tua intelligenza finanziaria.</p>
-    <p>Il gioco resta completamente gratuito anche senza usare l'Accademia. L'uso dell'AI è facoltativo e, quando verrà attivato il servizio commerciale, sarà pagato soltanto da chi lo utilizza. Le analisi non garantiscono rendimenti e non eseguono investimenti o pagamenti al posto tuo.</p>
+    <p>Il gioco resta completamente gratuito anche senza usare l'Accademia. L'uso dell'AI è facoltativo e, quando verrà attivato il servizio commerciale, sarà pagato soltanto da chi lo utilizza. Le analisi non garantiscono rendimenti. Le decisioni, gli investimenti e i pagamenti avvengono nel mondo reale, sotto la responsabilità del partecipante: l’app non esegue operazioni finanziarie.</p>
     <label for="aiMessage">Scrivi al tuo consulente</label>
     <textarea id="aiMessage" maxlength="4000" placeholder="Es. Come posso costruire un reddito ricorrente?"></textarea>
     <button id="aiSendButton" type="button" onclick="sendAIMessage()">Invia messaggio</button>
@@ -409,7 +407,7 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
   <div class="panel">
     <h2>Regolamento ufficiale</h2>
     <p><strong>Durata:</strong> 180 giorni, suddivisi in 6 mesi da 30 giorni.</p>
-    <p><strong>Capitale di riferimento:</strong> 500,00 €.</p>
+    <p><strong>Capitale di riferimento:</strong> 500,00 € di capitale reale. Il saldo nell’app rappresenta una registrazione contabile: non è denaro virtuale da investire né denaro custodito o erogato dall’app.</p>
     <p><strong>Obiettivo:</strong> costruire ricchezza e un cashflow mensile crescente e stabile.</p>
     <p><strong>Vincitore:</strong> sarà determinato da un punteggio complessivo che considera cashflow mensile, stabilità del reddito e ricchezza costruita.</p>
     <p><strong>Calcolo del punteggio nell'app:</strong> un terzo cashflow mensile netto, un terzo stabilità (percentuale dei mesi trascorsi con flussi ricorrenti netti positivi), un terzo ricchezza stimata (liquidità più valore dichiarato degli asset, ripartito secondo le quote possedute). I valori degli asset sono autodichiarati e il metodo potrà essere affinato.</p>
@@ -420,15 +418,11 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
     ma deve essere marginale: il reddito non deve dipendere dal lavoro
     diretto o dalla presenza costante del concorrente.</p>
 
-    <p><strong>2. Divieto di duplicazione.</strong><br>
-    Non è consentito aumentare il proprio risultato copiando attività,
-    format o linee di ricavo già avviate da altri concorrenti.
-    Sono ammesse le partnership formalizzate e le acquisizioni di quote.</p>
+    <p><strong>2. Libera concorrenza e attività simili.</strong><br>
+    I partecipanti possono avviare attività, prodotti, servizi e modelli di ricavo dello stesso tipo di quelli già avviati da altri concorrenti. La concorrenza incentiva il miglioramento della qualità, dell’efficienza e dell’innovazione. Ogni attività deve essere realmente avviata dal partecipante, nel rispetto dei diritti altrui e delle norme applicabili. Non è consentito contabilizzare due volte il medesimo investimento, costo o incasso. Sono ammesse le partnership e le acquisizioni di quote.</p>
 
     <p><strong>3. Registrazione dei risultati.</strong><br>
-    Ogni entrata e uscita va registrata con importo, descrizione e attività
-    collegata quando pertinente. Non è richiesta una prova documentale
-    o verificabile nell'app.</p>
+    Ogni entrata e uscita reale va registrata con importo, descrizione e attività collegata quando pertinente. Non sono ammesse operazioni puramente virtuali, risultati inventati o duplicazioni contabili. Non è richiesta una prova documentale nell’app; i valori inseriti restano autodichiarati.</p>
 
     <p><strong>4. Quote e partnership.</strong><br>
     Sono ammesse partnership e partecipazioni. Le quote possono essere
@@ -443,8 +437,7 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
     Il reddito giornaliero netto è dato dalla somma delle entrate
     ricorrenti giornaliere meno i relativi costi ricorrenti.
     Il reddito mensile previsto è il valore giornaliero netto
-    moltiplicato per 30. Il reddito mensile effettivo considera
-    quanto realmente maturato nei giorni del mese di gioco.</p>
+    moltiplicato per 30. Il reddito mensile effettivo considera i flussi registrati nel mese in corso. I movimenti ricorrenti sono calcolati sui dati dichiarati e devono corrispondere alla realtà.</p>
 
     <p><strong>7. Riservatezza.</strong><br>
     Le idee private dei concorrenti non devono essere divulgate
