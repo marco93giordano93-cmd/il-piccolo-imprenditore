@@ -1,1 +1,1 @@
-import "./edge-runtime.mjs";
+import "./research.mjs";
