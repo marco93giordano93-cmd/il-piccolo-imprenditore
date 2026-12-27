@@ -14,9 +14,11 @@ L'obiettivo non è semplicemente incassare di più nel breve periodo, ma costrui
 ## 2. Esperienza del giocatore
 
 ### Account e accesso
-- Registrazione e accesso con email e password tramite Supabase Auth.
-- Profilo con nickname visibile agli altri partecipanti.
-- Il client usa il Project URL e la Publishable Key Supabase. La Service Role Key non deve mai essere inserita nel browser.
+- La registrazione richiede soltanto email e nickname; non viene chiesta una password.
+- Supabase Auth invia un link via email. La conferma dell'indirizzo è obbligatoria prima dell'assegnazione alla partita.
+- L'accesso successivo avviene tramite un link inviato all'email, senza password.
+- Il nickname viene salvato nel profilo e mostrato agli altri partecipanti.
+- Il client è configurato con Project URL e Publishable Key pubblica del progetto; nessun utente deve inserire configurazioni tecniche. La Service Role Key non deve mai essere inserita nel browser.
 - Dopo l'accesso, il sistema assegna automaticamente l'utente alla prima partita non terminata con meno di 100 membri; non esistono codici di accesso visibili.
 
 ### Partita
@@ -104,6 +106,10 @@ Il punteggio è provvisorio e relativo agli altri partecipanti. Non è una valut
 
 ## 4. Accademia AI
 
+L'Accademia non è necessaria per giocare: il gioco, la registrazione e la partecipazione alle partite sono gratuiti. È un servizio facoltativo e un valore aggiunto distinto dal gioco.
+
+La sua proposta di valore deve essere comunicata come formazione e crescita dell'intelligenza finanziaria, non soltanto come aiuto a ottenere un punteggio migliore. Deve aiutare l'utente a comprendere e valutare opportunità del mondo reale, imparando a ragionare su investimenti, attività imprenditoriali, immobili, strumenti finanziari, partecipazioni, attività digitali, automazioni e partnership. Le analisi devono spiegare capitale necessario, costi, flussi di cassa, rischi, scenari e sostenibilità, senza promettere guadagni.
+
 L'Accademia è un consulente privato che riceve il contesto aggiornato del giocatore (giorno, liquidità, attività, flussi, movimenti e partnership attive) e può aiutarlo a:
 - comprendere i propri numeri;
 - individuare criticità e opportunità;
@@ -120,9 +126,11 @@ La regola di prodotto richiesta è che ogni proposta di investimento/affare pres
 
 ## 5. Crediti AI e modello commerciale
 
-Il modello commerciale progettato è ibrido:
-- accesso gratuito con limiti;
-- abbonamenti con quantità di crediti incluse;
+Il gioco base è completamente gratuito per tutti: registrazione, accesso, partite e tutte le funzioni competitive non richiedono abbonamento o acquisto.
+
+Il modello commerciale riguarda esclusivamente l'Accademia AI, che è facoltativa. Il modello progettato è ibrido:
+- uso dell'Accademia con crediti personali;
+- eventuali abbonamenti con quantità di crediti incluse;
 - acquisto di pacchetti di crediti aggiuntivi;
 - saldo e storico individuali;
 - crediti personali non trasferibili;
@@ -132,7 +140,8 @@ I prezzi discussi sono soltanto ipotesi di lavoro, non un listino approvato:
 - Starter: 7,99 euro/mese o 79,90 euro/anno;
 - Plus: 12,99 euro/mese o 129,90 euro/anno;
 - Pro: 24,99 euro/mese o 249,90 euro/anno;
-- Free: gratuito con limiti da definire.
+- Il gioco base: gratuito senza necessità di utilizzare l'AI.
+- L'accesso all'Accademia AI e le relative quantità di crediti/prezzi sono da definire.
 
 Le quantità di crediti, il prezzo del credito e il margine vanno stabiliti dopo aver misurato i costi reali del modello AI, i costi di pagamento, l'IVA e gli altri costi operativi.
 
@@ -154,7 +163,7 @@ Da completare prima di un rilascio pubblico: verifica completa delle policy RLS,
 
 ### Già presente nel branch di sviluppo
 - applicazione web in un unico file HTML;
-- account, nickname e Supabase Auth;
+- account, nickname e Supabase Auth (il nuovo flusso passwordless email+nickname è in sviluppo);
 - assegnazione automatica alle partite con massimo 100 membri (migrazione e client nel branch di sviluppo);
 - dashboard e riepiloghi economici;
 - registrazione attività e movimenti;
