@@ -74,6 +74,7 @@ section {scroll-margin-top:15px}
   <button onclick="showSection('activities')">Attività</button>
   <button onclick="showSection('transactions')">Movimenti</button>
   <button onclick="showSection('rules')">Regolamento</button>
+  <button onclick="showSection('academy')">Accademia AI</button>
 </nav>
 
 <section id="account">
@@ -229,6 +230,19 @@ section {scroll-margin-top:15px}
   <div class="panel">
     <h2>Storico completo</h2>
     <div id="transactionList"><p>Nessun movimento registrato.</p></div>
+  </div>
+</section>
+
+
+<section id="academy" class="hidden">
+  <div class="panel">
+    <h2>Accademia finanziaria AI</h2>
+    <p>La tua area privata di formazione e confronto con il Consulente AI.</p>
+    <label for="aiMessage">Scrivi al tuo consulente</label>
+    <textarea id="aiMessage" maxlength="4000" placeholder="Es. Come posso costruire un reddito ricorrente?"></textarea>
+    <button id="aiSendButton" type="button" onclick="sendAIMessage()">Invia messaggio</button>
+    <p id="aiStatus" class="note">Accedi al tuo account per iniziare.</p>
+    <div id="aiConversation" aria-live="polite"></div>
   </div>
 </section>
 
@@ -703,6 +717,64 @@ function totals(transactions) {
     else expense += t.amount;
   });
   return {income, expense, net:income-expense};
+}
+
+
+async function sendAIMessage() {
+  const status = document.getElementById("aiStatus");
+  const input = document.getElementById("aiMessage");
+  const button = document.getElementById("aiSendButton");
+  const conversation = document.getElementById("aiConversation");
+  const message = input.value.trim();
+
+  if (!sbClient || !sbUser) {
+    status.textContent = "Per usare l'Accademia AI, collega Supabase ed effettua l'accesso.";
+    return;
+  }
+  if (!message) {
+    status.textContent = "Scrivi prima un messaggio.";
+    return;
+  }
+  if (message.length > 4000) {
+    status.textContent = "Il messaggio supera il limite di 4.000 caratteri.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Il consulente sta preparando la risposta...";
+  const userLine = document.createElement("p");
+  userLine.textContent = "Tu: " + message;
+  conversation.appendChild(userLine);
+
+  try {
+    const { data, error } = await sbClient.functions.invoke("super-function", {
+      body: { message }
+    });
+    if (error) {
+      let detail = error.message || "Errore durante la chiamata.";
+      if (error.context && typeof error.context.json === "function") {
+        try {
+          const body = await error.context.json();
+          if (body && body.error) detail = body.error;
+        } catch (_) {}
+      }
+      status.textContent = "Non è stato possibile ottenere una risposta: " + detail;
+      return;
+    }
+    if (!data || !data.answer) {
+      status.textContent = "Il servizio ha restituito una risposta vuota.";
+      return;
+    }
+    const answerLine = document.createElement("p");
+    answerLine.textContent = "Consulente AI: " + data.answer;
+    conversation.appendChild(answerLine);
+    input.value = "";
+    status.textContent = "Risposta ricevuta.";
+  } catch (e) {
+    status.textContent = "Errore di collegamento: " + (e && e.message ? e.message : String(e));
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function render() {
