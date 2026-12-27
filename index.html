@@ -791,7 +791,7 @@ async function sendAIMessage() {
   ).map(a => {
     const share = activityShares.find(s => s.activity_id === a.id && s.user_id === sbUser.id);
     return {
-      name:a.name, description:a.description,
+      name:a.name, description:String(a.description || "").slice(0,160),
       dailyGrossIncome:a.income, dailyCost:a.cost,
       monthlyNet:(a.income-a.cost)*30,
       ownershipPercent:share ? Number(share.percentage) : (activityShares.some(s=>s.activity_id===a.id)?0:100),
