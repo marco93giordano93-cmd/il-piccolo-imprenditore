@@ -181,6 +181,120 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
 .cf-check{display:flex;align-items:center;gap:8px;margin:12px 0}.cf-check input{width:auto;margin:0}
 .academy-tabs{display:flex;flex-wrap:wrap;gap:8px}.academy-tabs button{width:auto;flex:1 1 125px;margin:0}.academy-tabs button[aria-pressed=true]{border:2px solid #ae873f}
 .cf-result{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:12px 0;border-bottom:1px solid #d8d1c5}
+/* CAPITAL FORGE — nocturnal financial workspace */
+:root{
+  color-scheme:dark;--bg:#0a1018;--panel:#131e2a;--text:#f1f5fa;
+  --muted:#a9b8cb;--green:#4bdfac;--red:#ff8291;--accent:#e7bc6c;
+  --border:#26384a;--nav:#0d1620;--nav-text:#bdc9d8;--radius:18px;
+}
+body{background:radial-gradient(ellipse at 75% 0%,#19314677 0,transparent 45%),linear-gradient(180deg,#0b141f,#0a1018 55%);color:var(--text);font-size:16px;min-height:100vh}
+.sidebar{background:#0d1722f5;border-bottom:1px solid #293a4c;padding:19px clamp(18px,3.8vw,60px);box-shadow:0 10px 28px #0003}
+.brand h1.brand-mark{background:linear-gradient(115deg,#f6d996,#c89947);color:#18202a;box-shadow:inset 0 1px 0 #fff6,0 4px 14px #c8994722;padding:10px 15px;border-radius:8px;font-weight:900;letter-spacing:.045em;font-size:17px}
+.brand p{font-size:12px;color:#aab8ca;margin-top:3px}
+nav button.nav-link{font-size:14px;color:#aab9ca;border:1px solid transparent;background:transparent;transition:background .15s,color .15s,border-color .15s}
+nav button.nav-link:hover:not(:disabled){background:#1b2b3a;color:#fff}
+nav button.nav-link[aria-current="page"]{background:#e2b96b16;color:#f5cf83;border-color:#a9834666;font-weight:750;box-shadow:inset 0 -2px 0 #d9af66}
+nav button.academy-nav:not([aria-current]){color:#e7bc6c}
+.main-content{max-width:1512px;padding-top:30px}
+.page-heading{margin-bottom:20px}
+.page-heading h2{color:#f4f7fc;font-weight:790;letter-spacing:-.04em}
+h2,h3{color:#f0f4fa;font-weight:720}
+p,.note{color:var(--muted)}
+.note{font-size:13px}
+.panel{background:linear-gradient(152deg,#172432 0%,#111b27 85%);border:1px solid #2a3b4e;box-shadow:0 12px 30px #02070c45;border-radius:var(--radius);padding:24px}
+#dashboard{grid-template-columns:minmax(0,1.65fr) minmax(295px,1fr);grid-template-areas:"summary progress" "summary goals" "report results" "competitors recent";align-items:stretch;gap:18px}
+#dashboard .dashboard-summary{grid-area:summary;align-self:stretch}
+#dashboard .game-progress{grid-area:progress}
+#dashboard .panel:has(>#monthlyGoal){grid-area:goals}
+#dashboard .panel:has(>#activityResults){grid-area:results}
+#dashboard .panel:has(>#monthlyReport){grid-area:report}
+#dashboard .competitors-panel{grid-area:competitors}
+#dashboard .recent-panel{grid-area:recent}
+.dashboard-summary h3{margin-bottom:18px}
+.cash-highlight{position:relative;overflow:hidden;padding:28px;background:radial-gradient(ellipse at 90% 10%,#a97a313d,transparent 55%),linear-gradient(133deg,#112b38,#15232f 55%,#202c36);border:1px solid #a87c435d;box-shadow:0 14px 28px #0004,inset 0 1px 0 #edc87e16;margin-bottom:15px}
+.cash-highlight .hero-label{font-size:13px;letter-spacing:.03em;color:#e7bc6c}
+.cash-highlight>strong{font-size:clamp(34px,4.7vw,56px);font-weight:780;letter-spacing:-.055em;font-variant-numeric:tabular-nums;color:#f5dc9e;text-shadow:0 2px 18px #edc87e12}
+.cash-highlight .hero-note{color:#bccbdb;font-size:12px}
+.hero-bottom{border-top:1px solid #53697c66;padding-top:15px}
+.hero-bottom small{color:#c6d1df;font-size:12px}
+.hero-bottom strong{color:#f3f6fb;font-size:clamp(20px,2.4vw,27px)!important}
+.hero-bottom .green{color:var(--green)}.hero-bottom .red{color:var(--red)}
+.metric,.game-progress .metric,#competitorDashboard .metric{background:#0d1722;border:1px solid #2b3e50;border-radius:12px;padding:14px 15px}
+.metric small{font-size:13px;color:#aab9cc}
+.metric strong{font-size:clamp(19px,2.1vw,25px);font-weight:760;color:#f3f6fa;font-variant-numeric:tabular-nums}
+.metric strong.green,.green{color:var(--green)}
+.metric strong.red,.red{color:var(--red)}
+.metric.rank-metric,.game-progress .rank-metric{background:linear-gradient(130deg,#d9af661c,#0d1722);border-color:#9c79485e}
+.metric.rank-metric strong{color:#edc87e}
+.progress,.trend-track{background:#0c1620}
+progress,progress::-webkit-progress-bar{background:#0a131d;border-radius:999px}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#ac803d,#edc87e);border-radius:999px}
+progress::-moz-progress-bar{background:#edc87e;border-radius:999px}
+.trend-row{font-size:13px;gap:10px}
+.trend-track{height:13px;border:1px solid #253747}
+.trend-track::after{background:#60738a}
+.trend-bar.positive{background:linear-gradient(90deg,#238977,#4bdfac)}
+.trend-bar.negative{background:linear-gradient(90deg,#ef7182,#98414e)}
+.trend-empty{background:#0c1722;border-color:#34485d;color:var(--muted)}
+.trend .trend-sub{font-size:13px}
+#competitorDashboard .panel{background:#0e1925;border:1px solid #2b3e50;box-shadow:none;padding:17px}
+#competitorDashboard .metric{background:#162431}
+#competitorDashboard h2{color:#f0d7a1}
+input,select,textarea{background:#0a1420;color:var(--text);border:1px solid #33475b}
+input::placeholder,textarea::placeholder{color:#8293a8}
+input:focus,select:focus,textarea:focus{border-color:#e7bc6c;box-shadow:0 0 0 3px #e7bc6c25}
+input[type="checkbox"]{accent-color:#e7bc6c}
+button{background:linear-gradient(110deg,#f0ce84,#c69a50);color:#14202b;border-color:#e2bb75;font-weight:750;box-shadow:0 4px 10px #0003}
+button:hover:not(:disabled){background:#f2d18a;color:#111a23}
+button.secondary{background:#1c2b3a;color:#e6edf6;border:1px solid #354c62;box-shadow:none}
+button.secondary:hover:not(:disabled){background:#293c50;color:#fff;border-color:#617b90}
+button.danger{background:#8c3041;color:#fff;border-color:#bb5667}
+button.danger:hover:not(:disabled){background:#a94355}
+button:disabled{opacity:.55}
+button:focus-visible{outline:2px solid #f6cf84;outline-offset:3px}
+label{color:#d5dfeb;font-size:14px}
+.status-note,#passwordGuidance{background:#101b27;border:1px solid #2d4155;color:#b9c9dd}
+.item{border-color:#2b3e50}
+.item small{color:var(--muted);font-size:13px}
+.rules-panel h3,#academy .panel h2,.opportunity-panel summary{color:#edca84}
+#rules{grid-template-columns:minmax(0,1fr)}
+#academy{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+#academy>div:first-child{grid-column:1/-1}
+#academy:has(#academyOpportunities.hidden) .academy-panel{grid-column:1/-1}
+.academy-panel{border-top:3px solid #d5ab61}
+.academy-tabs button[aria-pressed=true]{color:#f9d991;background:#b58d4320;border:1px solid #bd955a}
+#academyGuide{margin-top:19px}
+#aiConversation p,.opp-card{background:#0d1722;color:var(--text);border-color:#2a3c4e}
+.opp-preferences{background:#0e1a27;border-color:#2b3e50}
+.opp-pill{background:#dac08721;color:#f2cb82}
+.opp-pill.available{background:#184434;color:#83ebbc}
+.opp-pill.expired{background:#45232d;color:#ff9eab}
+.opp-pill.recheck{background:#463a22;color:#f5d28f}
+.opp-card a{color:#9ed6ff}
+.cf-result{border-color:#293e50;color:#d9e3ef;line-height:1.55}
+.preview-banner{background:#352b1e;border:1px solid #b68b49;border-radius:12px;padding:12px 16px;margin:0 0 16px;color:#f3d396;box-shadow:none;font-size:13px}
+.preview-banner p{color:#d7c8aa;margin:3px 0 0;font-size:12px}
+@media(max-width:1050px){
+  #dashboard{grid-template-columns:minmax(0,1fr);grid-template-areas:"summary" "progress" "goals" "report" "results" "competitors" "recent"}
+  #academy{grid-template-columns:minmax(0,1fr)}
+  .panel{padding:21px}
+}
+@media(max-width:760px){
+  .sidebar{gap:12px;padding:14px 16px 13px}
+  .brand h1.brand-mark{font-size:16px}
+  nav button.nav-link{font-size:13px;min-height:47px}
+  .main-content{padding:21px 14px 35px}
+  .panel{padding:16px;border-radius:15px}
+  #dashboard{gap:13px}
+  .cash-highlight{padding:19px}
+  .metric,.game-progress .metric,#competitorDashboard .metric{padding:11px 10px}
+  .metric strong{font-size:19px}
+  .metric small{font-size:12px}
+  .trend-row{font-size:12px;gap:6px}
+  .hero-bottom small{font-size:11px}
+}
+@media(max-width:370px){.main-content{padding-inline:10px}.panel{padding:13px}.metric small{font-size:11px}.hero-bottom strong{font-size:19px!important}}
+
 </style>
 </head>
 <body>
@@ -1451,7 +1565,7 @@ function renderCompetitorDashboard(day, month) {
   if (ownRank >= 0) rank.textContent = (ownRank + 1) + 'ª / ' + rows.length;
   box.innerHTML='<p class="note">Punteggio provvisorio su 100: un terzo cashflow ricorrente effettivo del mese, un terzo stabilità (mesi con flusso ricorrente positivo), un terzo ricchezza (liquidità + valore dichiarato degli asset posseduti). I valori degli asset sono autodichiarati.</p>'+rows.map((r,index)=>{
     const max=Math.max(1,...r.recurringByMonth.map(Math.abs));
-    const bars=r.recurringByMonth.map((v,i)=>{const height=Math.max(4,Math.min(100,Math.abs(v)/max*100));return '<div style="flex:1;min-width:0;text-align:center"><div title="'+(i+1)+'° mese: '+money(v)+'" style="height:74px;display:flex;align-items:flex-end;justify-content:center"><div style="width:70%;height:'+height+'%;background:'+(v>=0?'#167044':'#a3323b')+';border-radius:4px 4px 0 0"></div></div><small>M'+(i+1)+'</small></div>';}).join('');
+    const bars=r.recurringByMonth.map((v,i)=>{const height=Math.max(4,Math.min(100,Math.abs(v)/max*100));return '<div style="flex:1;min-width:0;text-align:center"><div title="'+(i+1)+'° mese: '+money(v)+'" style="height:74px;display:flex;align-items:flex-end;justify-content:center"><div style="width:70%;height:'+height+'%;background:'+(v>=0?'#4bdfac':'#ff8291')+';border-radius:4px 4px 0 0"></div></div><small>M'+(i+1)+'</small></div>';}).join('');
     return '<div class="panel"><h2>'+(index+1)+'. '+safe(r.p.nickname)+(sbUser&&r.p.id===sbUser.id?' (tu)':'')+'</h2><div class="grid"><div class="metric"><small>Cashflow ricorrente effettivo</small><strong>'+money(r.monthlyCashflow)+'</strong></div><div class="metric"><small>Stabilità</small><strong>'+r.stability.toFixed(0)+'%</strong></div><div class="metric"><small>Ricchezza stimata</small><strong>'+money(r.wealth)+'</strong></div><div class="metric"><small>Punteggio complessivo</small><strong>'+r.score.toFixed(1)+'/100</strong></div><div class="metric"><small>Liquidità</small><strong>'+money(r.cash)+'</strong></div><div class="metric"><small>Attività</small><strong>'+r.activities.length+'</strong></div></div><p class="note">Andamento mensile dei movimenti ricorrenti netti</p><div style="display:flex;gap:6px;align-items:flex-end">'+bars+'</div></div>';
   }).join('');
 }
