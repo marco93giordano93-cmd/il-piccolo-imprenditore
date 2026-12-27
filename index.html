@@ -480,7 +480,7 @@ a{color:#f0c77c}
     <progress id="journeyProgress" max="3" value="0" aria-label="Passaggi introduttivi completati"></progress>
     <div class="journey-row">
       <div class="journey-step"><strong id="journeyGoal">1. Definisci un obiettivo</strong><p class="note">Una meta personale, non una promessa di rendimento.</p><button type="button" class="secondary" onclick="document.getElementById('monthlyGoal').focus()">Imposta obiettivo</button></div>
-      <div class="journey-step"><strong id="journeyLearn">2. Impara i fondamenti</strong><p class="note">Completa una lezione gratuita senza costi.</p><button type="button" class="secondary" onclick="showSection('academy');academyTab('formazione')">Apri formazione</button></div>
+      <div class="journey-step"><strong id="journeyLearn">2. Studia un’opportunità</strong><p class="note">Consulta la lezione di un’opportunità assegnata o poni una domanda al tutor.</p><button type="button" class="secondary" onclick="showSection('academy');academyTab('formazione')">Apri formazione</button></div>
       <div class="journey-step"><strong id="journeyLedger">3. Esplora il registro</strong><p class="note">Registra solo incassi o spese realmente avvenuti.</p><button type="button" class="secondary" onclick="visitLedger()">Apri movimenti</button></div>
     </div>
     <p class="note">Il percorso non attribuisce denaro, punti in classifica o vantaggi competitivi. I progressi formativi sono salvati su questo dispositivo dopo l'accesso.</p>
@@ -699,14 +699,14 @@ a{color:#f0c77c}
     </div><div id="academyGuide"></div></div>
 
   <div class="panel hidden" id="academyLearning">
-    <h2>Fondamenti finanziari</h2>
-    <p class="note">Cinque lezioni gratuite, con domande di verifica. Gli esempi sono ipotetici, non opportunità di acquisto né suggerimenti finanziari personalizzati.</p>
-    <p id="learningStatus" role="status"></p><progress id="learningProgress" max="5" value="0" aria-label="Lezioni completate"></progress>
+    <h2>Formazione sulle tue opportunità</h2>
+    <p class="note">Le lezioni partono esclusivamente dalle opportunità assegnate al tuo profilo oppure dalle domande che rivolgi al tutor. Non vengono proposte lezioni generiche.</p>
+    <p id="learningStatus" role="status"></p><progress id="learningProgress" max="1" value="0" aria-label="Lezioni consultate"></progress>
     <div id="learningLessons"></div>
   </div>
   <div class="panel opportunity-panel" id="academyOpportunities">
     <h2>Opportunità condivise</h2>
-    <p>Le occasioni imprenditoriali selezionate attraverso fonti pubbliche sono condivise con tutti i concorrenti che soddisfano i requisiti dichiarati. Le categorie comprendono rivendita automatizzata, prodotti digitali, azioni, ETF, obbligazioni, immobili, beni produttivi e partnership. Ogni opportunità va verificata per fonte, prezzo, costi, liquidità, rischio di perdita e fattibilità reale prima di qualsiasi decisione. Non costituiscono una valutazione professionale di adeguatezza o una promessa di rendimento.</p>
+    <p>Le occasioni imprenditoriali selezionate attraverso fonti pubbliche sono condivise con tutti i concorrenti che soddisfano i requisiti dichiarati. Le categorie comprendono rivendita automatizzata, prodotti digitali e licenze, immobili, beni produttivi, attività d’impresa e partnership. Ogni opportunità va verificata per fonte, prezzo, costi, liquidità, rischio di perdita e fattibilità reale prima di qualsiasi decisione. Non costituiscono una valutazione professionale di adeguatezza o una promessa di rendimento.</p>
     <details class="opp-preferences" open id="oppPreferences">
       <summary>Il mio profilo di ricerca (privato)</summary>
       <label for="oppCountry">Paese in cui cerchi attività (codice ISO, es. IT)</label>
@@ -721,8 +721,8 @@ a{color:#f0c77c}
         <label><input type="checkbox" name="oppInterest" value="property"> Immobili</label>
         <label><input type="checkbox" name="oppInterest" value="partnership"> Collaborazioni imprenditoriali</label>
         <label><input type="checkbox" name="oppInterest" value="resale"> Acquisto occasioni e rivendita automatizzata</label>
-        <label><input type="checkbox" name="oppInterest" value="stocks"> Azioni ed ETF</label>
-        <label><input type="checkbox" name="oppInterest" value="bonds"> Obbligazioni e titoli di Stato</label>
+
+
         <label><input type="checkbox" name="oppInterest" value="licensing"> Prodotti digitali, licenze e royalties</label>
       </fieldset>
       <button type="button" onclick="saveOpportunityProfile()">Salva preferenze private</button>
@@ -734,7 +734,7 @@ a{color:#f0c77c}
   <div class="panel academy-panel">
     <h2>Accademia finanziaria AI</h2>
     <p><strong>Formazione per chi investe e opera con capitale reale.</strong> L'Accademia AI è un percorso facoltativo di formazione e crescita finanziaria pensato per aiutarti a riconoscere, comprendere e valutare opportunità economiche concrete anche nel mondo reale.</p>
-    <p>Puoi approfondire idee imprenditoriali, investimenti immobiliari e finanziari, partecipazioni, attività digitali, automazioni, partnership e altri modelli di reddito. L'AI ti aiuta a ragionare su capitale necessario, costi, flussi di cassa, rischi, scenari e sostenibilità, sviluppando gradualmente la tua intelligenza finanziaria.</p>
+    <p>Puoi approfondire idee imprenditoriali, investimenti immobiliari, partecipazioni in attività imprenditoriali, attività digitali, automazioni, partnership e altri modelli di reddito. L'AI ti aiuta a ragionare su capitale necessario, costi, flussi di cassa, rischi, scenari e sostenibilità, sviluppando gradualmente la tua intelligenza finanziaria.</p>
     <p>Il gioco resta completamente gratuito anche senza usare l'Accademia. L'uso dell'AI è facoltativo e, quando verrà attivato il servizio commerciale, sarà pagato soltanto da chi lo utilizza. Le analisi non garantiscono rendimenti. Le decisioni, gli investimenti e i pagamenti avvengono nel mondo reale, sotto la responsabilità del partecipante: l’app non esegue operazioni finanziarie.</p>
 
     <div class="quota-card" aria-label="Domande giornaliere">
@@ -773,7 +773,7 @@ a{color:#f0c77c}
     <h3>8. Classifica e vincitore</h3>
     <p>Il vincitore è individuato al termine dei 180 giorni attraverso il punteggio complessivo, non semplicemente l'entrata netta cumulata. Il calcolo attuale è provvisorio, su 100 punti: media di tre componenti con peso uguale. Il cashflow ricorrente netto effettivo del mese è rapportato al maggiore valore positivo nella partita (zero se non positivo o se nessun concorrente ha un valore positivo); la stabilità è la percentuale dei mesi di gioco considerati, incluso il mese in corso, con movimenti ricorrenti netti positivi; il patrimonio stimato non negativo è rapportato al maggiore patrimonio stimato della partita (zero se tutti sono a zero). I valori sono autodichiarati e il metodo sarà consolidato prima dell'eventuale lancio commerciale.</p>
     <h3>9. Accademia AI facoltativa</h3>
-    <p>L'Accademia è uno strumento di formazione finanziaria e imprenditoriale. Ogni opportunità concreta deve derivare da fonti effettivamente consultate e datate. La scheda comprende descrizione, link alla fonte originale, verifica della disponibilità, capitale necessario, costi, rischi motivati (basso, medio o alto), piano di sviluppo con azioni e tempi, scenari favorevole, intermedio e sfavorevole con possibili guadagni e perdite, ipotesi e limiti, una lezione economico-finanziaria specifica e link verificabili per approfondire. Non si inventano offerte, dati, rendimenti, probabilità, norme o fonti: in mancanza di verifica l'opportunità non è presentata come disponibile. Le indicazioni legali, fiscali e finanziarie devono basarsi su informazioni pertinenti e aggiornate. L'AI non è un consulente finanziario o legale abilitato e non garantisce guadagni; per eventuali raccomandazioni personalizzate relative a strumenti finanziari è necessaria una verifica regolamentare dedicata.</p>
+    <p>L'Accademia è uno strumento di formazione finanziaria e imprenditoriale. Ogni opportunità concreta deve derivare da fonti effettivamente consultate e datate. La scheda comprende descrizione, link alla fonte originale, verifica della disponibilità, capitale necessario, costi, rischi motivati (basso, medio o alto), piano di sviluppo con azioni e tempi, scenari favorevole, intermedio e sfavorevole con possibili guadagni e perdite, ipotesi e limiti, una lezione economico-finanziaria specifica e link verificabili per approfondire. Non si inventano offerte, dati, rendimenti, probabilità, norme o fonti: in mancanza di verifica l'opportunità non è presentata come disponibile. Le indicazioni legali, fiscali e finanziarie devono basarsi su informazioni pertinenti e aggiornate. L'AI non è un consulente finanziario o legale abilitato e non garantisce guadagni; durante la beta sono escluse proposte e raccomandazioni su azioni quotate, ETF, obbligazioni e titoli di Stato. La teoria su questi strumenti può essere trattata solo in risposta a domande esplicite, senza indicazioni operative. La formazione riguarda esclusivamente l’opportunità proposta o la domanda del concorrente.</p>
     <h3>10. Opportunità condivise e disponibilità del mercato</h3>
     <p>Il sistema previsto propone la stessa opportunità reale a tutti i concorrenti delle partite attive che soddisfano i requisiti oggettivi di accesso pertinenti (ad esempio capitale minimo dichiarato, area geografica, interesse e condizioni richieste dall'offerta), senza rivelare i profili, le conversazioni o i patrimoni individuali. L'ammissibilità tecnica non equivale a una valutazione professionale di adeguatezza. La condivisione non attribuisce esclusiva al primo concorrente e non riserva automaticamente l'opportunità.</p>
     <p><strong>Rifiuta:</strong> archivia l'opportunità individualmente senza riproporla allo stesso giocatore. <strong>Standby:</strong> sospende la decisione per un massimo di sette giorni, senza bloccare gli altri concorrenti; allo scadere occorre rivalutare la disponibilità. <strong>Accetta:</strong> manifesta l'intenzione di realizzare l'operazione nel mondo reale entro i termini indicati, senza eseguire acquisti o pagamenti. Solo dopo l'effettiva operazione il giocatore registra l'attività o il movimento reale.</p>
@@ -806,6 +806,8 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_gIT2G0DZBcqhtKt5BrCOyg_gpDpdKUp
 let sbClient = null;
 let sbUser = null;
 let oppLoadVersion=0,oppProfileUser="",oppLastSnapshot="",oppLoading=false;
+let assignedLessons=[],questionLessons=[];
+const CF_OPP_CATEGORIES=Object.freeze(["asset","digital","business","property","partnership","resale","licensing"]);
 let onlineGameId = "";
 let ledgerReady=false, scoreInputs=[], loadedAccount="", onlineLoadGeneration=0;
 const CF_AI_ENABLED=false, CF_MARKET_ENABLED=false;
@@ -1202,7 +1204,7 @@ function safe(value) {
 
 const oppLabels={available:"Disponibile",expired:"Scaduta",recheck:"Da riverificare",proposed:"Proposta",rejected:"Rifiutata · archiviata",standby:"Standby",accepted:"Accettata",realized:"Realizzata (autodichiarata)"};
 function oppClear(){
-  oppLoadVersion++;oppProfileUser="";oppLastSnapshot="";oppLoading=false;
+  oppLoadVersion++;oppProfileUser="";oppLastSnapshot="";oppLoading=false;assignedLessons=[];questionLessons=[];renderLearning();
   const feed=document.getElementById("oppFeed");if(feed)feed.replaceChildren();
   const status=document.getElementById("oppStatus");if(status)status.textContent="Accedi per consultare le opportunità.";
   const country=document.getElementById("oppCountry"),budget=document.getElementById("oppBudget");
@@ -1221,7 +1223,9 @@ function oppDate(v){const d=new Date(v);return Number.isFinite(d.getTime())?d.to
 function oppDetail(parent,title,value){const d=oppNode("details");d.append(oppNode("summary",title),oppNode("p",value||"Dato non disponibile"));parent.append(d);}
 function oppRender(rows,userId){
   const root=document.getElementById("oppFeed");root.replaceChildren();
-  if(!Array.isArray(rows)||!rows.length){root.append(oppNode("p","Nessuna opportunità verificata assegnata al tuo profilo. Le proposte non vengono inventate quando mancano fonti."));return;}
+  rows=Array.isArray(rows)?rows.filter(entry=>CF_OPP_CATEGORIES.includes(entry?.opportunity?.category)):[];
+  assignedLessons=contextLessons(rows);renderLearning();
+  if(!rows.length){root.append(oppNode("p","Nessuna opportunità verificata assegnata al tuo profilo. Le proposte non vengono inventate quando mancano fonti."));return;}
   for(const entry of rows){
     const o=entry.opportunity||{},state=entry.market_state,decision=entry.decision;
     const card=oppNode("article",undefined,"opp-card");
@@ -1275,14 +1279,14 @@ async function loadOpportunities(silent=false){
     if(result.error)throw result.error;
     const snapshot=JSON.stringify(result.data);
     if(snapshot!==oppLastSnapshot || !silent){oppRender(result.data,userId);oppLastSnapshot=snapshot;status.textContent="Elenco aggiornato. Le occasioni scadute e le lezioni rimangono nello storico.";}
-  }catch(e){if(version===oppLoadVersion&&sbUser?.id===userId){document.getElementById("oppFeed").replaceChildren();status.textContent="Archivio non ancora disponibile o collegamento non riuscito. Riprova più tardi.";oppLastSnapshot="";}}
+  }catch(e){if(version===oppLoadVersion&&sbUser?.id===userId){document.getElementById("oppFeed").replaceChildren();assignedLessons=[];renderLearning();status.textContent="Archivio non ancora disponibile o collegamento non riuscito. Riprova più tardi.";oppLastSnapshot="";}}
   finally{if(version===oppLoadVersion)oppLoading=false;}
 }
 async function saveOpportunityProfile(){
   const status=document.getElementById("oppStatus");
   if(!sbClient||!sbUser||!onlineGameId){status.textContent="Accedi alla partita per salvare il profilo.";return;}
   const country=document.getElementById("oppCountry").value.trim().toUpperCase(),rawBudget=document.getElementById("oppBudget").value;
-  const budget=Number(rawBudget),interests=[...document.querySelectorAll('input[name="oppInterest"]:checked')].map(e=>e.value);
+  const budget=Number(rawBudget),interests=[...document.querySelectorAll('input[name="oppInterest"]:checked')].map(e=>e.value).filter(value=>CF_OPP_CATEGORIES.includes(value));
   if(!/^[A-Z]{2}$/.test(country)||rawBudget===""||!Number.isFinite(budget)||budget<0||budget>100000000||!interests.length){status.textContent="Inserisci paese, capitale dichiarato e almeno un settore.";return;}
   const user=sbUser.id;
   const r=await sbClient.from("pi_opportunity_profiles").upsert({user_id:user,country,budget_eur:budget,interests,updated_at:new Date().toISOString()},{onConflict:"user_id"});
@@ -1419,6 +1423,7 @@ async function sendAIMessage() {
     if(!data?.answer){status.textContent="Risposta non disponibile.";return;}
     const userLine=document.createElement("p");userLine.textContent="Tu: "+message;
     const answer=document.createElement("p");answer.textContent=(data.mock?"Collaudo: ":"Tutor: ")+data.answer;conversation.append(userLine,answer);
+    if(!data.mock){questionLessons.push({id:request_id,title:"Domanda: "+message,body:data.answer,source:"Domanda personale"});renderLearning();}
     input.value="";status.textContent=data.mock?"Risposta dimostrativa, senza costi.":"Risposta ricevuta.";
   }catch{if(sbUser?.id===user)status.textContent="Errore di collegamento. Verifica il saldo prima di riprovare.";}
   finally{if(sbUser?.id===user){quotaSending=false;await refreshQuestionQuota();}}
@@ -1678,26 +1683,23 @@ function renderPersonalPlan(activities,transactions,day){
   });
 }
 
-const cfLessons=[
- {id:"cash", title:"Flusso di cassa", body:"Il flusso di cassa è la differenza tra incassi e pagamenti. Un ricavo previsto non è un incasso. Esempio: incassi 120 €, pagamenti 85 €.", question:"Qual è il flusso di cassa netto?", options:["35 €","120 €","205 €"], correct:0, explanation:"120 − 85 = 35 €. Non sommare incassi e uscite."},
- {id:"resale", title:"Rivendita e margine", body:"Per valutare una rivendita, sottrai al prezzo di vendita acquisto, commissioni, spedizioni, resi e imposte pertinenti. L'automazione può avere costi e non assicura vendite.", question:"Vendita 80 €, acquisto 45 €, altri costi 15 €. Margine prima di ulteriori imposte?", options:["35 €","20 €","80 €"], correct:1, explanation:"80 − 45 − 15 = 20 €. Valuta anche invenduto e resi.", link:"https://europa.eu/youreurope/business/selling-in-eu/selling-goods-services/ecommerce-distance-selling/index_en.htm", source:"Your Europe – commercio elettronico"},
- {id:"digital", title:"Prodotti digitali", body:"Valuta domanda, diritti d'uso, costi di produzione, assistenza, piattaforme e obblighi verso gli acquirenti. Un prodotto digitale può avere costi ricorrenti.", question:"Quale costo può ridurre il margine?", options:["Nessuno, il digitale è sempre gratuito","Solo il costo iniziale","Commissioni, assistenza e rimborsi"], correct:2, explanation:"Il digitale non elimina commissioni, assistenza o rischi commerciali.", link:"https://europa.eu/youreurope/business/selling-in-eu/selling-goods-services/ecommerce-distance-selling/index_en.htm", source:"Your Europe – vendita di contenuti digitali"},
- {id:"risk", title:"Azioni e rischio", body:"Le azioni rappresentano partecipazioni in società. Il loro prezzo può salire o scendere, e i dividendi non sono garantiti. La diversificazione non elimina il rischio.", question:"Un dividendo annunciato negli anni precedenti garantisce quello futuro?", options:["No","Sì, sempre","Sì, se il prezzo sale"], correct:0, explanation:"I dividendi futuri non sono garantiti; il valore può diminuire.", link:"https://www.consob.it/documents/d/investor-education/brochure_tra-quali-prodotti-investire?download=true", source:"CONSOB – prodotti finanziari"},
- {id:"bonds", title:"Obbligazioni e orizzonte", body:"Le obbligazioni sono titoli di debito; esistono rischi di insolvenza, tassi e liquidità. Vendere prima della scadenza può comportare perdite. Confronta condizioni e documentazione.", question:"Il prezzo di una obbligazione può diminuire prima della scadenza?", options:["Mai","Sì","Solo se non paga cedole"], correct:1, explanation:"Sì. Il prezzo può variare e il rimborso dipende anche dalla solvibilità dell'emittente.", link:"https://www.consob.it/documents/d/investor-education/brochure_tra-quali-prodotti-investire?download=true", source:"CONSOB – prodotti finanziari"}
-];
+function contextLessons(rows){
+  if(!Array.isArray(rows))return [];
+  return rows.filter(x=>CF_OPP_CATEGORIES.includes(x?.opportunity?.category)&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x?.opportunity?.id||"")&&typeof x.opportunity.lesson==="string"&&x.opportunity.lesson.trim()).map(x=>({id:x.opportunity.id,title:x.opportunity.title||"Opportunità",body:x.opportunity.lesson,link:x.opportunity.source_url,sources:Array.isArray(x.opportunity.sources)?x.opportunity.sources:[],source:"Opportunità assegnata · "+(oppLabels[x.market_state]||"Da riverificare")}));
+}
 function parseLearning(raw){
-  try{const parsed=JSON.parse(raw||"{}");return {completed:Array.isArray(parsed.completed)?[...new Set(parsed.completed.filter(id=>cfLessons.some(l=>l.id===id)))]:[],visited:parsed.visited===true};}catch(e){return {completed:[],visited:false};}
+  try{const parsed=JSON.parse(raw||"{}");return {completed:Array.isArray(parsed.completed)?[...new Set(parsed.completed.filter(id=>typeof id==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)))]:[],visited:parsed.visited===true};}catch(e){return {completed:[],visited:false};}
 }
 let learningPreview={completed:[],visited:false},learningRenderedKey=null;
-function learningKey(){const k=goalKey();return k?"cf-learning-v1:"+k:null;}
+function learningKey(){const k=goalKey();return k?"cf-learning-v2:"+k:null;}
 function readLearning(){
   const key=learningKey();if(!key)return parseLearning("");
-  if(key==="cf-learning-v1:demo")return parseLearning(JSON.stringify(learningPreview));
+  if(key==="cf-learning-v2:demo")return parseLearning(JSON.stringify(learningPreview));
   try{return parseLearning(localStorage.getItem(key));}catch(e){return parseLearning("");}
 }
 function writeLearning(next){
   const key=learningKey();if(!key)return false;
-  if(key==="cf-learning-v1:demo"){learningPreview=parseLearning(JSON.stringify(next));return true;}
+  if(key==="cf-learning-v2:demo"){learningPreview=parseLearning(JSON.stringify(next));return true;}
   try{localStorage.setItem(key,JSON.stringify(next));return true;}catch(e){return false;}
 }
 function visitLedger(){
@@ -1710,47 +1712,35 @@ function renderJourney(){
   const flags=[goal>0,progress.completed.length>0,progress.visited],count=flags.filter(Boolean).length;
   document.getElementById("journeyProgress").value=count;
   document.getElementById("journeyProgressText").textContent=count+" / 3 passaggi completati"+(!k?" · Accedi per salvare i progressi.":"");
-  ["journeyGoal","journeyLearn","journeyLedger"].forEach((id,i)=>{document.getElementById(id).textContent=(flags[i]?"✓ ":i+1+". ")+["Definisci un obiettivo","Impara i fondamenti","Esplora il registro"][i];});
+  ["journeyGoal","journeyLearn","journeyLedger"].forEach((id,i)=>{document.getElementById(id).textContent=(flags[i]?"✓ ":i+1+". ")+["Definisci un obiettivo","Studia un’opportunità","Esplora il registro"][i];});
   if(learningRenderedKey!==learningKey())renderLearning();
 }
 function renderLearning(){
   const progress=readLearning(), key=learningKey();learningRenderedKey=key;
   const root=document.getElementById("learningLessons");root.replaceChildren();
-  document.getElementById("learningProgress").value=progress.completed.length;
-  document.getElementById("learningStatus").textContent=progress.completed.length+" / 5 lezioni · "+(progress.completed.length===5?"Percorso base completato":progress.completed.length>=2?"Fondamenti":"Inizio")+(key?"":" · Accedi per conservare i progressi");
-  for(const lesson of cfLessons){
-    const card=document.createElement("article");card.className="learning-card";
-    const title=document.createElement("h3");title.textContent=(progress.completed.includes(lesson.id)?"✓ ":"")+lesson.title;
-    const body=document.createElement("p");body.textContent=lesson.body;
-    const question=document.createElement("strong");question.textContent=lesson.question;
-    const feedback=document.createElement("p");feedback.className="lesson-feedback note";feedback.setAttribute("role","status");
-    card.append(title,body,question);
-    const answers=document.createElement("div");
-    lesson.options.forEach((option,i)=>{
-      const button=document.createElement("button");button.type="button";button.className="secondary";button.textContent=option;
-      button.addEventListener("click",()=>{
-        if(i!==lesson.correct){feedback.textContent="Non ancora: rileggi la lezione e riprova.";return;}
-        const current=readLearning();if(!current.completed.includes(lesson.id))current.completed.push(lesson.id);
-        const saved=writeLearning(current);feedback.textContent=lesson.explanation+(saved?"":" · Risposta corretta; progresso non salvato.");
-        if(saved){
-          title.textContent="✓ "+lesson.title;
-          document.getElementById("learningProgress").value=current.completed.length;
-          document.getElementById("learningStatus").textContent=current.completed.length+" / 5 lezioni · "+(current.completed.length===5?"Percorso base completato":current.completed.length>=2?"Fondamenti":"Inizio");
-          renderJourney();
-        }
-      });answers.append(button);
-    });card.append(answers,feedback);
-    if(lesson.link){const a=document.createElement("a");a.href=lesson.link;a.target="_blank";a.rel="noopener noreferrer";a.textContent=lesson.source;card.append(a);}
-    root.append(card);
+  const lessons=[...assignedLessons,...questionLessons];
+  const count=lessons.filter(l=>progress.completed.includes(l.id)).length;
+  const meter=document.getElementById("learningProgress");meter.max=Math.max(1,lessons.length);meter.value=count;
+  document.getElementById("learningStatus").textContent=count+" / "+lessons.length+" lezioni consultate";
+  if(!lessons.length){root.append(oppNode("p","Quando riceverai un’opportunità verificata, qui troverai la lezione specifica. Puoi anche rivolgere una domanda al tutor."));return;}
+  for(const lesson of lessons){
+    const card=oppNode("article",undefined,"learning-card");
+    card.append(oppNode("h3",lesson.title),oppNode("p",lesson.source,"note"),oppNode("p",lesson.body));
+    const a=oppLink(lesson.link,"Fonte originale");if(a)card.append(a);
+    for(const src of lesson.sources||[]){const l=oppLink(src?.url,src?.title||"Approfondimento");if(l)card.append(l);}
+    const button=oppNode("button",progress.completed.includes(lesson.id)?"✓ Consultata":"Segna come consultata","secondary");
+    button.type="button";button.disabled=!key||progress.completed.includes(lesson.id);
+    button.addEventListener("click",()=>{if(learningKey()!==key)return;const current=readLearning();if(!current.completed.includes(lesson.id))current.completed.push(lesson.id);if(writeLearning(current)){renderLearning();renderJourney();}});
+    card.append(button);root.append(card);
   }
 }
 
 const academyGuides={
  opportunita:["Opportunità condivise","Consulta soltanto schede pubblicate con fonti verificate; nessuna occasione è riservata automaticamente."],
- strategia:["Strategia","Stabilisci obiettivi, capitale che puoi permetterti di impegnare, tempi, rischi e criteri per interrompere un progetto."],
- formazione:["Formazione","Flusso di cassa: incassi meno pagamenti. Punto di pareggio: costi fissi divisi per margine unitario positivo. Rischio: valuta anche perdite, costi e liquidabilità."],
- analisi:["Analisi","Confronta risultati effettivi e previsioni, individua le differenze e verifica la sostenibilità dei costi."],
- ottimizzazione:["Ottimizzazione","Valuta costi evitabili, tempo necessario, rinnovi, concentrazione delle entrate e riserve; non vincolare capitale senza verificare rischi e vincoli."]
+ strategia:["Strategia","Approfondisci la strategia di un’opportunità assegnata o chiedi al tutor chiarimenti sul tuo progetto."],
+ formazione:["Formazione","Lezioni tratte dalle tue opportunità assegnate e dalle tue domande al tutor."],
+ analisi:["Analisi","Analisi a partire dalle schede assegnate o dalle domande che rivolgi al tutor."],
+ ottimizzazione:["Ottimizzazione","Approfondimenti sui miglioramenti delle opportunità assegnate o richiesti espressamente al tutor."]
 };
 function academyTab(area){
   if(!Object.hasOwn(academyGuides,area))return;
