@@ -47,7 +47,7 @@ begin
   join public.pi_games as g on g.id = m.game_id
   where m.user_id = v_user_id
     and g.status in ('waiting', 'active')
-  order by m.joined_at asc, g.created_at asc
+  order by m.joined_at desc, g.created_at desc
   limit 1;
 
   if v_game_id is not null then
