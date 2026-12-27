@@ -9,12 +9,12 @@ create table public.pi_opportunity_profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   country text not null check (country ~ '^[A-Z]{2}$'),
   budget_eur numeric(14,2) not null check (budget_eur >= 0),
-  interests text[] not null check (cardinality(interests) between 1 and 5 and interests <@ array['asset','digital','business','property','partnership']::text[]),
+  interests text[] not null check (cardinality(interests) between 1 and 7 and interests <@ array['asset','digital','business','property','partnership','resale','licensing']::text[]),
   updated_at timestamptz not null default now()
 );
 create table public.pi_opportunity_research (
   id uuid primary key default gen_random_uuid(),
-  category text not null check (category in ('asset','digital','business','property','partnership')),
+  category text not null check (category in ('asset','digital','business','property','partnership','resale','licensing')),
   country text not null check (country ~ '^[A-Z]{2}$'),
   research_text text not null check (length(research_text) between 1 and 30000),
   sources jsonb not null check (jsonb_typeof(sources)='array' and jsonb_array_length(sources)>0),
@@ -26,7 +26,7 @@ create table public.pi_opportunities (
   source_key text not null unique check (length(source_key) between 8 and 1000),
   title text not null check (length(title) between 1 and 200),
   description text not null check (length(description) between 1 and 6000),
-  category text not null check (category in ('asset','digital','business','property','partnership')),
+  category text not null check (category in ('asset','digital','business','property','partnership','resale','licensing')),
   country text not null check (country ~ '^[A-Z]{2}$'),
   min_capital_eur numeric(14,2) not null check (min_capital_eur >= 0),
   costs text not null check (length(costs) between 1 and 6000),
