@@ -84,7 +84,7 @@ section {scroll-margin-top:15px}
     <input id="sbUrl" type="url" placeholder="https://....supabase.co">
     <label>Supabase Publishable Key</label>
     <input id="sbKey" type="password" placeholder="Publishable key">
-    <button type="button" onclick="var p=document.getElementById(\'connectionStatus\');p.textContent=\'Pulsante premuto: verifico lo script...\';if(typeof window.connectSupabase===\'function\'){window.connectSupabase();}else{p.textContent=\'Errore: lo script principale non è stato caricato.\';}">Collega Supabase</button>
+    <button type="button" onclick="document.getElementById('connectionStatus').textContent='Pulsante premuto'; connectSupabase();">Collega Supabase</button>
     <p id="connectionStatus" class="note">Non ancora collegato.</p>
   </div>
   <div class="panel">
