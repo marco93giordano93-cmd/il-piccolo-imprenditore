@@ -82,15 +82,35 @@ section {scroll-margin-top:15px}
 <section id="account">
   <div class="panel">
     <h2>Registrati e gioca gratuitamente</h2>
-    <p>Per iniziare servono soltanto un nickname e un indirizzo email valido. Ti invieremo un link per confermare l'email: dopo la conferma entrerai automaticamente nella partita disponibile. Non serve una password e non serve alcun codice partita.</p>
+    <p>Per iniziare scegli un nickname, inserisci la tua email e crea una password personale. Ti invieremo un link per confermare l'email: dopo la conferma entrerai automaticamente nella partita disponibile.</p>
     <label for="displayName">Nickname (visibile agli altri concorrenti)</label>
     <input id="displayName" maxlength="30" autocomplete="nickname" placeholder="Scegli il tuo nickname">
     <label for="authEmail">Indirizzo email</label>
     <input id="authEmail" type="email" autocomplete="email" placeholder="nome@email.it">
+    <label for="authPassword">Crea una password</label>
+    <input id="authPassword" type="password" autocomplete="new-password" placeholder="Crea una password sicura" oninput="updatePasswordGuidance()">
+    <label for="authPasswordConfirm">Conferma la password</label>
+    <input id="authPasswordConfirm" type="password" autocomplete="new-password" placeholder="Ripeti la password">
+    <div class="note" id="passwordGuidance" aria-live="polite">
+      <strong>Requisiti della password:</strong>
+      <ul>
+        <li id="pwLength">Almeno 12 caratteri</li>
+        <li id="pwUpper">Almeno una lettera maiuscola (A-Z)</li>
+        <li id="pwLower">Almeno una lettera minuscola (a-z)</li>
+        <li id="pwNumber">Almeno un numero (0-9)</li>
+        <li id="pwSymbol">Almeno un simbolo, ad esempio ! ? # $ %</li>
+      </ul>
+      Evita nome, nickname, date di nascita e password già usate altrove. Una frase lunga e originale è più facile da ricordare.
+    </div>
     <button type="button" onclick="signUp()">Crea account gratuito</button>
-    <button type="button" class="secondary" onclick="signIn()">Accedi tramite email</button>
+    <label for="loginEmail">Email per accedere</label>
+    <input id="loginEmail" type="email" autocomplete="username" placeholder="nome@email.it">
+    <label for="loginPassword">Password</label>
+    <input id="loginPassword" type="password" autocomplete="current-password" placeholder="La tua password">
+    <button type="button" class="secondary" onclick="signIn()">Accedi</button>
+    <button type="button" class="secondary" onclick="resetPassword()">Ho dimenticato la password</button>
     <button type="button" class="secondary" onclick="signOutUser()">Esci</button>
-    <p id="authStatus" class="note">Gioco gratuito. L'email deve essere confermata prima di entrare.</p>
+    <p id="authStatus" class="note">Gioco gratuito. Conferma obbligatoria dell'email prima di entrare.</p>
   </div>
   <div class="panel">
     <h2>Partita</h2>
@@ -347,6 +367,15 @@ async function connectSupabase() {
     sbClient.auth.onAuthStateChange(function(event, session) {
       sbUser = session ? session.user : null;
       updateOnlineStatus();
+      if (event === "PASSWORD_RECOVERY") {
+        const newPassword = prompt("Inserisci la nuova password (almeno 12 caratteri, maiuscola, minuscola, numero e simbolo):");
+        if (newPassword) {
+          sbClient.auth.updateUser({password:newPassword}).then(function(result) {
+            const status=document.getElementById("authStatus");
+            status.textContent=result.error ? "Cambio password non riuscito: "+result.error.message : "Password aggiornata correttamente.";
+          });
+        }
+      }
       if (sbUser) setTimeout(function(){ ensureGameAssignment(); }, 0);
     });
     if (sbUser) await ensureGameAssignment();
@@ -450,18 +479,53 @@ function getEmailRedirectUrl() {
   return window.location.origin + window.location.pathname;
 }
 
+function getPasswordChecks(password) {
+  return {
+    length: password.length >= 12,
+    upper: /[A-Z]/.test(password),
+    lower: /[a-z]/.test(password),
+    number: /[0-9]/.test(password),
+    symbol: /[^A-Za-z0-9]/.test(password)
+  };
+}
+
+function updatePasswordGuidance() {
+  const password = document.getElementById("authPassword").value;
+  const checks = getPasswordChecks(password);
+  const labels = {length:"pwLength",upper:"pwUpper",lower:"pwLower",number:"pwNumber",symbol:"pwSymbol"};
+  Object.keys(labels).forEach(function(key) {
+    const item = document.getElementById(labels[key]);
+    if (item) {
+      item.style.color = checks[key] ? "#16803c" : "";
+      item.style.fontWeight = checks[key] ? "600" : "400";
+      item.textContent = (checks[key] ? "✓ " : "○ ") + ({
+        length:"Almeno 12 caratteri",
+        upper:"Almeno una lettera maiuscola (A-Z)",
+        lower:"Almeno una lettera minuscola (a-z)",
+        number:"Almeno un numero (0-9)",
+        symbol:"Almeno un simbolo, ad esempio ! ? # $ %"
+      })[key];
+    }
+  });
+  return Object.values(checks).every(Boolean);
+}
+
 async function signUp() {
   if (!sbClient) return alert("Il servizio sta ancora caricando. Riprova tra qualche secondo.");
   const email = document.getElementById("authEmail").value.trim();
   const nickname = document.getElementById("displayName").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const confirmation = document.getElementById("authPasswordConfirm").value;
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert("Inserisci un indirizzo email valido.");
   if (!nickname || nickname.length > 30) return alert("Scegli un nickname (massimo 30 caratteri).");
+  if (!updatePasswordGuidance()) return alert("La password non rispetta ancora tutti i requisiti indicati.");
+  if (password !== confirmation) return alert("Le due password non coincidono.");
   const status = document.getElementById("authStatus");
-  status.textContent = "Invio del link di conferma...";
-  const result = await sbClient.auth.signInWithOtp({
+  status.textContent = "Creazione dell'account e invio dell'email di conferma...";
+  const result = await sbClient.auth.signUp({
     email: email,
+    password: password,
     options: {
-      shouldCreateUser: true,
       emailRedirectTo: getEmailRedirectUrl(),
       data: { display_name: nickname }
     }
@@ -470,27 +534,36 @@ async function signUp() {
     status.textContent = "Registrazione non riuscita: " + result.error.message;
     return;
   }
-  status.textContent = "Ti abbiamo inviato un'email a " + email + ". Apri il messaggio e clicca sul link per confermare l'indirizzo e completare la registrazione. Dopo la conferma entrerai automaticamente nella partita. Se non trovi il messaggio, controlla anche Spam o Posta indesiderata.";
+  status.textContent = "Account creato. Ti abbiamo inviato un'email a " + email + ". Clicca sul link per confermare l'indirizzo. Potrai entrare nella partita automaticamente dopo la conferma.";
 }
 
 async function signIn() {
   if (!sbClient) return alert("Il servizio sta ancora caricando. Riprova tra qualche secondo.");
-  const email = document.getElementById("authEmail").value.trim();
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert("Inserisci l'indirizzo email del tuo account.");
+  if (!password) return alert("Inserisci la tua password.");
   const status = document.getElementById("authStatus");
-  status.textContent = "Invio del link di accesso...";
-  const result = await sbClient.auth.signInWithOtp({
-    email: email,
-    options: {
-      shouldCreateUser: false,
-      emailRedirectTo: getEmailRedirectUrl()
-    }
-  });
+  status.textContent = "Accesso in corso...";
+  const result = await sbClient.auth.signInWithPassword({email:email,password:password});
   if (result.error) {
     status.textContent = "Accesso non riuscito: " + result.error.message;
     return;
   }
-  status.textContent = "Se l'indirizzo è associato a un account, riceverai un link per accedere. Aprilo dalla tua email: entrerai automaticamente nella tua partita.";
+  sbUser = result.data.user;
+  updateOnlineStatus();
+  await ensureGameAssignment();
+}
+
+async function resetPassword() {
+  if (!sbClient) return alert("Il servizio sta ancora caricando. Riprova tra qualche secondo.");
+  const email = document.getElementById("loginEmail").value.trim();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert("Inserisci prima l'indirizzo email del tuo account.");
+  const result = await sbClient.auth.resetPasswordForEmail(email,{redirectTo:getEmailRedirectUrl()});
+  const status = document.getElementById("authStatus");
+  status.textContent = result.error
+    ? "Non è stato possibile inviare il recupero password: " + result.error.message
+    : "Se l'indirizzo è associato a un account, riceverai le istruzioni per reimpostare la password.";
 }
 
 async function signOutUser() {
