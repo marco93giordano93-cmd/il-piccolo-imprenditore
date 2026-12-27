@@ -115,7 +115,7 @@ begin
 
   return target_game_id;
 end;
-$;
+$$;
 
 revoke all on function public.pi_join_game(text) from public;
 grant execute on function public.pi_join_game(text) to authenticated;
