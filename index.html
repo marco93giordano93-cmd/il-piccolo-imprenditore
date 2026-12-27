@@ -368,6 +368,30 @@ async function createOnlineGame() {
   if (!result || result.error) return alert("Non è stato possibile generare un codice univoco. Riprova.");
   onlineGameId = result.data.id; localStorage.setItem(SB_GAME_KEY,onlineGameId);
   document.getElementById("gameStatus").textContent = "Partita creata. Codice da condividere: " + result.data.code;
+  await loadOnlineGame();
+}
+
+async function loadOnlineGame() {
+  if (!sbClient || !sbUser || !onlineGameId) return;
+  const [game, activities, transactions] = await Promise.all([
+    sbClient.from("pi_games").select("current_day,starting_capital").eq("id",onlineGameId).single(),
+    sbClient.from("pi_activities").select("id,name,description,daily_gross_income,daily_cost,start_day,is_active").eq("game_id",onlineGameId),
+    sbClient.from("pi_transactions").select("id,activity_id,game_day,movement_type,amount,description,is_recurring").eq("game_id",onlineGameId).order("game_day",{ascending:true})
+  ]);
+  const failed=[game,activities,transactions].find(x=>x.error);
+  if(failed){alert("Caricamento online non riuscito: "+failed.error.message);return;}
+  state.day=Number(game.data.current_day||1);
+  state.activities=(activities.data||[]).filter(a=>a.is_active!==false).map(a=>({
+    id:a.id,name:a.name,description:a.description||"",
+    income:Number(a.daily_gross_income||0),cost:Number(a.daily_cost||0),startDay:Number(a.start_day||1)
+  }));
+  state.transactions=(transactions.data||[]).map(t=>({
+    id:t.id,day:Number(t.game_day),type:t.movement_type,amount:Number(t.amount),
+    description:t.description||"",activityId:t.activity_id||"",recurring:!!t.is_recurring
+  }));
+  state.cash=state.transactions.reduce((cash,t)=>cash+(t.type==="income"?t.amount:-t.amount),Number(game.data.starting_capital??500));
+  save();
+  document.getElementById("gameStatus").textContent += " Dati online caricati.";
 }
 
 async function joinOnlineGame() {
@@ -378,6 +402,7 @@ async function joinOnlineGame() {
   if (result.error) return alert("Ingresso non riuscito: " + result.error.message);
   onlineGameId = result.data; localStorage.setItem(SB_GAME_KEY,onlineGameId);
   document.getElementById("gameStatus").textContent = "Sei entrato nella partita. Codice: " + code;
+  await loadOnlineGame();
 }
 
 (function restoreSupabaseConfig() {
@@ -430,7 +455,7 @@ function showSection(id) {
   document.getElementById(id).classList.remove("hidden");
 }
 
-function addActivity() {
+async function addActivity() {
   const name = document.getElementById("activityName").value.trim();
   const description = document.getElementById("activityDescription").value.trim();
   const income = Number(document.getElementById("activityIncome").value);
@@ -441,11 +466,18 @@ if (!name || income < 0 || cost < 0 ||
     return;
   }
 
-  state.activities.push({
-    id: crypto.randomUUID(),
-    name, description, income, cost,
-    startDay: state.day
-  });
+  const activity = {
+    id: crypto.randomUUID(), name, description, income, cost, startDay: state.day
+  };
+  if (sbClient && sbUser && onlineGameId) {
+    const saved = await sbClient.from("pi_activities").insert({
+      game_id: onlineGameId, owner_user_id: sbUser.id, name, description,
+      daily_gross_income: income, daily_cost: cost, start_day: state.day, is_active: true
+    }).select("id").single();
+    if (saved.error) { alert("Attività non salvata online: " + saved.error.message); return; }
+    activity.id = saved.data.id;
+  }
+  state.activities.push(activity);
 
   ["activityName","activityDescription","activityIncome",
    "activityCost"].forEach(id =>
@@ -455,7 +487,7 @@ if (!name || income < 0 || cost < 0 ||
   save();
 }
 
-function addTransaction() {
+async function addTransaction() {
   const type = document.getElementById("transactionType").value;
   const amount = Number(document.getElementById("transactionAmount").value);
   const description = document.getElementById("transactionDescription").value.trim();
@@ -472,6 +504,14 @@ const transaction = {
     recurring: false
   };
 
+  if (sbClient && sbUser && onlineGameId) {
+    const saved = await sbClient.from("pi_transactions").insert({
+      game_id: onlineGameId, user_id: sbUser.id, activity_id: activityId || null,
+      game_day: state.day, movement_type: type, amount, description, is_recurring: false
+    }).select("id").single();
+    if (saved.error) { alert("Movimento non salvato online: " + saved.error.message); return; }
+    transaction.id = saved.data.id;
+  }
   state.transactions.push(transaction);
   state.cash += type === "income" ? amount : -amount;
 
@@ -492,37 +532,41 @@ function advanceDay() {
   if (!confirm("Vuoi concludere la giornata e maturare i redditi ricorrenti?")) return;
 
   const nextDay = state.day + 1;
+  const matured = [];
 
   state.activities.forEach(activity => {
     if (nextDay < activity.startDay) return;
 
     if (activity.income > 0) {
-      state.transactions.push({
-        id: crypto.randomUUID(),
-        day: nextDay,
-        type: "income",
-        amount: activity.income,
+      matured.push({
+        id: crypto.randomUUID(), day: nextDay, type: "income", amount: activity.income,
         description: "Reddito ricorrente: " + activity.name,
-        activityId: activity.id,
-recurring: true
+        activityId: activity.id, recurring: true
       });
-      state.cash += activity.income;
     }
 
     if (activity.cost > 0) {
-      state.transactions.push({
-        id: crypto.randomUUID(),
-        day: nextDay,
-        type: "expense",
-        amount: activity.cost,
+      matured.push({
+        id: crypto.randomUUID(), day: nextDay, type: "expense", amount: activity.cost,
         description: "Costo ricorrente: " + activity.name,
-        activityId: activity.id,
-recurring: true
+        activityId: activity.id, recurring: true
       });
-      state.cash -= activity.cost;
     }
   });
 
+  if (sbClient && sbUser && onlineGameId && matured.length) {
+    const rows = matured.map(t => ({
+      game_id: onlineGameId, user_id: sbUser.id, activity_id: t.activityId || null,
+      game_day: t.day, movement_type: t.type, amount: t.amount,
+      description: t.description, is_recurring: true
+    }));
+    const saved = await sbClient.from("pi_transactions").insert(rows);
+    if (saved.error) { alert("Redditi della giornata non salvati online: " + saved.error.message); return; }
+  }
+  matured.forEach(t => {
+    state.transactions.push(t);
+    state.cash += t.type === "income" ? t.amount : -t.amount;
+  });
   state.day = nextDay;
   save();
 }
