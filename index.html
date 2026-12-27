@@ -17,14 +17,14 @@
 * {box-sizing:border-box}
 body {margin:0;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55}
 button,input,select,textarea {font:inherit}
-.app-shell {display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100vh}
-.sidebar {position:sticky;top:0;align-self:start;min-height:100vh;padding:31px 18px;background:var(--nav);color:white}
-.brand {display:flex;align-items:center;gap:12px;padding:0 6px 27px;border-bottom:1px solid #ffffff20;margin-bottom:26px}
-.brand-mark {flex:none;display:grid;place-items:center;width:45px;height:45px;border-radius:12px;background:#d4ae50;color:#292730;font-size:19px;font-weight:850;letter-spacing:-.08em}
+.app-shell {display:block;min-height:100vh}
+.sidebar {display:flex;align-items:center;flex-wrap:wrap;gap:14px 28px;padding:17px clamp(16px,3.8vw,60px);background:var(--nav);color:white}
+.brand {display:flex;flex-direction:column;align-items:flex-start;flex:none;gap:4px;padding:0;margin:0}
+.brand h1.brand-mark {display:block;padding:9px 14px;border-radius:9px;background:var(--accent);color:var(--text);font-size:17px;font-weight:850;letter-spacing:.015em;white-space:nowrap}
 .brand h1 {font-size:17px;line-height:1.19;margin:0;font-weight:750;letter-spacing:-.025em}
-.brand p {font-size:11px;color:#d2cab9;margin:6px 0 0;white-space:normal;line-height:1.4;overflow-wrap:anywhere}
-nav {display:flex;flex-direction:column;gap:5px}
-nav button.nav-link {width:100%;margin:0;min-height:45px;text-align:left;background:transparent;color:var(--nav-text);padding:11px 13px;border-radius:9px;font-size:14px;font-weight:550;box-shadow:none;border:1px solid transparent}
+.brand p {font-size:11px;color:#d2cab9;margin:2px 0 0;white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+nav {display:flex;flex:1;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:5px;min-width:0}
+nav button.nav-link {width:auto;margin:0;min-height:43px;text-align:center;background:transparent;color:var(--nav-text);padding:11px 13px;border-radius:9px;font-size:14px;font-weight:550;box-shadow:none;border:1px solid transparent}
 nav button.nav-link:hover {background:#ffffff0d;color:white}
 nav button.nav-link[aria-current="page"] {background:#d4ae50;color:#292730;font-weight:750;border-color:#d4ae50}
 nav button.academy-nav:not([aria-current]) {color:#e7c984}
@@ -38,6 +38,8 @@ p:last-child {margin-bottom:0}
 main > section {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;scroll-margin-top:16px}
 main > section.hidden,.hidden {display:none!important}
 #account {grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+#rules {grid-template-columns:minmax(0,1fr)}
+.rules-panel h3 {margin-top:24px;margin-bottom:8px;color:#5d471c}
 .account-side {display:grid;gap:18px;min-width:0}
 #dashboard {grid-template-columns:minmax(0,1.75fr) minmax(252px,1fr)}
 .dashboard-summary {grid-column:1;grid-row:1}
@@ -117,25 +119,21 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
 #aiConversation:empty {display:none}
 @media (max-width:1050px) {
   main > section {grid-template-columns:minmax(0,1fr)}
-  .app-shell {grid-template-columns:214px minmax(0,1fr)}
-  .sidebar {padding:25px 13px}
-  .brand {gap:9px;padding-left:4px}
-  .brand-mark {width:37px;height:37px}
-  .brand h1 {font-size:15px}
-  .brand p {font-size:10px}
+  .sidebar {align-items:flex-start;flex-direction:column;gap:12px;padding:17px 24px}
+  nav {width:100%;justify-content:flex-start}
+  .brand p {font-size:11px}
   .main-content {padding:30px 24px 45px}
   #dashboard,#account {grid-template-columns:minmax(0,1fr)}
   .dashboard-summary,.game-progress,.competitors-panel,.recent-panel,.registration-panel {grid-column:auto;grid-row:auto}
 }
 @media (max-width:760px) {
   .app-shell {display:block}
-  .sidebar {position:static;min-height:auto;padding:17px 16px 13px}
-  .brand {padding:0 0 14px;margin-bottom:12px;gap:11px}
-  .brand h1 {font-size:16px}
-  .brand h1 br {display:none}
-  .brand p {font-size:11px;margin-top:3px}
+  .sidebar {padding:14px 16px 12px;gap:12px}
+  .brand {gap:4px}
+  .brand h1.brand-mark {font-size:16px}
+  .brand p {font-size:11px;margin-top:2px}
   nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-  nav button.nav-link {padding:7px 4px;min-height:43px;text-align:center;font-size:11.5px;line-height:1.2}
+  nav button.nav-link {width:100%;padding:7px 4px;min-height:43px;text-align:center;font-size:11.5px;line-height:1.2}
   .main-content {padding:22px 15px 36px}
   .page-heading {margin-bottom:17px}
   .panel {padding:16px;border-radius:13px}
@@ -164,8 +162,8 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
 <div class="app-shell">
 <aside class="sidebar">
   <header class="brand">
-    <div class="brand-mark" aria-hidden="true">CF</div>
-    <div><h1>CAPITAL<br> FORGE</h1><p>Costruisci il tuo futuro giocando.</p></div>
+    <h1 class="brand-mark">CAPITAL FORGE</h1>
+    <p>Costruisci il tuo futuro giocando.</p>
   </header>
   <nav aria-label="Navigazione del gioco">
     <button type="button" class="nav-link" data-section="account" aria-current="page" onclick="showSection('account')">Account / Partita</button>
@@ -403,51 +401,37 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
   </div>
 </section>
 
-<section id="rules" class="hidden">
-  <div class="panel">
-    <h2>Regolamento ufficiale</h2>
-    <p><strong>Durata:</strong> 180 giorni, suddivisi in 6 mesi da 30 giorni.</p>
-    <p><strong>Capitale di riferimento:</strong> 500,00 € di capitale reale. Il saldo nell’app rappresenta una registrazione contabile: non è denaro virtuale da investire né denaro custodito o erogato dall’app.</p>
-    <p><strong>Obiettivo:</strong> costruire ricchezza e un cashflow mensile crescente e stabile.</p>
-    <p><strong>Vincitore:</strong> sarà determinato da un punteggio complessivo che considera cashflow mensile, stabilità del reddito e ricchezza costruita.</p>
-    <p><strong>Calcolo del punteggio nell'app:</strong> un terzo cashflow mensile netto, un terzo stabilità (percentuale dei mesi trascorsi con flussi ricorrenti netti positivi), un terzo ricchezza stimata (liquidità più valore dichiarato degli asset, ripartito secondo le quote possedute). I valori degli asset sono autodichiarati e il metodo potrà essere affinato.</p>
-
-    <p><strong>1. Il concorrente è imprenditore.</strong><br>
-    Sono valide le entrate generate da sistemi, automazioni, deleghe,
-    asset, partecipazioni e partnership. L'apporto personale può esserci,
-    ma deve essere marginale: il reddito non deve dipendere dal lavoro
-    diretto o dalla presenza costante del concorrente.</p>
-
-    <p><strong>2. Libera concorrenza e attività simili.</strong><br>
-    I partecipanti possono avviare attività, prodotti, servizi e modelli di ricavo dello stesso tipo di quelli già avviati da altri concorrenti. La concorrenza incentiva il miglioramento della qualità, dell’efficienza e dell’innovazione. Ogni attività deve essere realmente avviata dal partecipante, nel rispetto dei diritti altrui e delle norme applicabili. Non è consentito contabilizzare due volte il medesimo investimento, costo o incasso. Sono ammesse le partnership e le acquisizioni di quote.</p>
-
-    <p><strong>3. Registrazione dei risultati.</strong><br>
-    Ogni entrata e uscita reale va registrata con importo, descrizione e attività collegata quando pertinente. Non sono ammesse operazioni puramente virtuali, risultati inventati o duplicazioni contabili. Non è richiesta una prova documentale nell’app; i valori inseriti restano autodichiarati.</p>
-
-    <p><strong>4. Quote e partnership.</strong><br>
-    Sono ammesse partnership e partecipazioni. Le quote possono essere
-    offerte in vendita dal proprietario oppure richieste in acquisto
-    da un altro concorrente. Il mercato delle quote non richiede
-    documentazione nell'app.</p>
-
-    <p><strong>5. Calcolo dell'Entrata Netta.</strong><br>
-    Entrate Totali meno Uscite Totali.</p>
-
-    <p><strong>6. Reddito ricorrente.</strong><br>
-    Il reddito giornaliero netto è dato dalla somma delle entrate
-    ricorrenti giornaliere meno i relativi costi ricorrenti.
-    Il reddito mensile previsto è il valore giornaliero netto
-    moltiplicato per 30. Il reddito mensile effettivo considera i flussi registrati nel mese in corso. I movimenti ricorrenti sono calcolati sui dati dichiarati e devono corrispondere alla realtà.</p>
-
-    <p><strong>7. Riservatezza.</strong><br>
-    Le idee private dei concorrenti non devono essere divulgate
-    agli altri giocatori.</p>
-
-    <p class="note">
-      Questa è la versione iniziale del regolamento nell'interfaccia.
-      Le modifiche ufficiali dovranno essere gestite separatamente,
-      non dai giocatori.
-    </p>
+<section id="rules" class="hidden" aria-labelledby="pageTitle">
+  <div class="panel rules-panel">
+    <h2>Regolamento di Capital Forge</h2>
+    <p class="note">Revisione del 27 dicembre 2026 · Le funzioni indicate come previste sono ancora in sviluppo.</p>
+    <h3>1. Accesso e partite</h3>
+    <p>La partecipazione è gratuita. Per giocare occorrono un nickname, un indirizzo email confermato e una password di almeno 12 caratteri, con maiuscola, minuscola, numero e simbolo. Il nickname è visibile agli altri concorrenti. L’assegnazione alla partita è automatica: ogni partita può accogliere fino a 100 concorrenti; raggiunto il limite, i nuovi iscritti sono assegnati a una nuova partita indipendente. Non è previsto un codice di invito obbligatorio.</p>
+    <h3>2. Durata, capitale e obiettivo</h3>
+    <p>La partita dura 180 giorni, suddivisi in sei mesi di 30 giorni. Il capitale reale di riferimento iniziale è di 500,00 €. L’obiettivo è costruire ricchezza e reddito ricorrente mensile crescente e stabile, attraverso attività economiche reali. Il saldo mostrato nell’app è un dato contabile autodichiarato: non è denaro erogato, custodito o trasferito dalla piattaforma, né un credito spendibile. Non esistono rendimenti garantiti.</p>
+    <h3>3. Il concorrente è imprenditore</h3>
+    <p>Sono ammesse attività basate su sistemi, automazioni, deleghe, asset, partecipazioni e partnership. Il contributo personale può essere presente, ma deve essere marginale: le entrate valide non devono dipendere prevalentemente dal lavoro a ore o dalla presenza continua del concorrente.</p>
+    <h3>4. Concorrenza libera</h3>
+    <p>È consentito sviluppare attività, prodotti, servizi e modelli di ricavo simili a quelli degli altri concorrenti, per incentivare qualità, efficienza e innovazione. Ogni attività deve essere realmente avviata e rispettare le norme applicabili, i diritti altrui e la riservatezza. La duplicazione di un modello di business è ammessa; la duplicazione della stessa registrazione contabile non lo è.</p>
+    <h3>5. Attività e movimenti reali</h3>
+    <p>Ogni entrata o uscita deve rappresentare un fatto economico realmente avvenuto ed essere registrata una sola volta, con importo, descrizione e attività collegata quando pertinente. Le attività comprendono entrate e costi ricorrenti dichiarati e, quando disponibile, una stima del valore. Non sono ammessi incassi inventati, guadagni simulati o valori presentati come verificati senza esserlo. Non si richiede documentazione nell’app: i dati restano autodichiarati. Questo non elimina eventuali obblighi documentali, fiscali o contabili esterni.</p>
+    <h3>6. Quote e partnership</h3>
+    <p>Sono consentite proposte di acquisto e vendita di quote e collaborazioni tra concorrenti. Le offerte indicano attività, percentuale e prezzo proposto; le partecipazioni economiche sono conteggiate secondo le quote effettivamente possedute. L'accettazione nell'app non esegue un pagamento bancario né dimostra il trasferimento giuridico della proprietà. Le parti devono realizzare l'accordo nel mondo reale e adempiere agli eventuali obblighi applicabili; l'app non richiede documentazione interna.</p>
+    <h3>7. Indicatori economici</h3>
+    <p><strong>Entrata netta cumulata:</strong> entrate totali meno uscite totali registrate. <strong>Liquidità:</strong> capitale iniziale più entrate meno uscite registrate. <strong>Reddito ricorrente giornaliero netto:</strong> entrate ricorrenti giornaliere meno i costi ricorrenti, in proporzione alle quote quando applicabile. <strong>Reddito mensile previsto:</strong> reddito ricorrente giornaliero netto moltiplicato per 30; è una proiezione, non un incasso. <strong>Reddito mensile effettivo:</strong> flussi registrati nel mese in corso che corrispondono a entrate e uscite effettive. <strong>Patrimonio stimato:</strong> liquidità registrata più valore dichiarato degli asset posseduti, secondo le quote; non costituisce una perizia né una valutazione verificata.</p>
+    <p><strong>Avanzamento delle giornate:</strong> la versione attuale può generare registrazioni ricorrenti dai dati dichiarati. Tali registrazioni devono corrispondere a movimenti reali e non dimostrano l'effettivo incasso. La separazione tecnica tra proiezioni e registrazioni effettive è in fase di perfezionamento.</p>
+    <h3>8. Classifica e vincitore</h3>
+    <p>Il vincitore è individuato al termine dei 180 giorni attraverso il punteggio complessivo, non semplicemente l'entrata netta cumulata. Il calcolo attuale è provvisorio, su 100 punti: media di tre componenti con peso uguale. Il cashflow mensile netto previsto è rapportato al maggiore valore positivo nella partita (zero se non positivo o se nessun concorrente ha un valore positivo); la stabilità è la percentuale dei mesi di gioco considerati, incluso il mese in corso, con movimenti ricorrenti netti positivi; il patrimonio stimato non negativo è rapportato al maggiore patrimonio stimato della partita (zero se tutti sono a zero). I valori sono autodichiarati e il metodo sarà consolidato prima dell'eventuale lancio commerciale.</p>
+    <h3>9. Accademia AI facoltativa</h3>
+    <p>L'Accademia è uno strumento di formazione finanziaria e imprenditoriale. Può aiutare a valutare attività, opportunità concrete e strategie per migliorare la gestione del capitale. Ogni opportunità deve indicare capitale necessario, costi, rischi concreti, classificazione motivata del rischio (basso, medio o alto), ipotesi e fonti verificabili; le indicazioni legali, fiscali e finanziarie devono basarsi su informazioni reali, pertinenti e aggiornate. Se una fonte o un dato non è verificabile, occorre dichiararlo senza inventarlo. L'AI non è un consulente finanziario o legale abilitato e non garantisce guadagni; il concorrente decide autonomamente e valuta il ricorso a professionisti qualificati.</p>
+    <h3>10. Opportunità proposte dall’AI</h3>
+    <p>Il flusso previsto consente tre scelte: <strong>Rifiuta</strong>, archiviando l'opportunità senza riproporla al medesimo concorrente; <strong>Standby</strong>, conservandola per un massimo di sette giorni, con scadenza visibile; <strong>Accetta</strong>, manifestando l'intenzione di realizzare l'operazione nel mondo reale entro i termini indicati e registrarla soltanto quando concretamente avviata. Alla scadenza dello standby o in caso di mancata realizzazione, l'opportunità può essere proposta ad altri concorrenti compatibili. Accettare non esegue automaticamente acquisti, investimenti o pagamenti. L'archivio e le scadenze automatiche sono in sviluppo.</p>
+    <h3>11. Crediti, abbonamenti e costi</h3>
+    <p>Il gioco resta gratuito indipendentemente dall'utilizzo dell'Accademia. Per il servizio commerciale dell'AI sono previsti crediti personali a consumo e abbonamenti facoltativi, con saldo individuale, storico e ricarica. I costi AI non saranno ripartiti sugli altri concorrenti. I crediti per il servizio non sono capitale investibile. Prezzi, modalità di acquisto e rinnovo non sono ancora definitivi; il sistema commerciale sarà attivato solo dopo il collaudo.</p>
+    <h3>12. Riservatezza e correttezza</h3>
+    <p>Il quadro riepilogativo e le informazioni condivise della partita possono essere visibili ai concorrenti secondo le funzioni del gioco. Le conversazioni con l'Accademia e le idee private non devono essere divulgate ad altri giocatori. Non inserire credenziali, chiavi API o altre informazioni sensibili nelle descrizioni pubbliche. È vietato falsificare i dati o attribuirsi i risultati di un altro concorrente.</p>
+    <h3>13. Aggiornamento del regolamento</h3>
+    <p>Le modifiche ufficiali sono decise dal titolare del progetto e pubblicate in una versione aggiornata. I giocatori possono proporre miglioramenti ma non modificare direttamente il regolamento. La versione di prova non costituisce un servizio di custodia, intermediazione o esecuzione di investimenti. I termini del servizio e l'informativa privacy per il lancio commerciale richiedono una verifica dedicata.</p>
   </div>
 
   <div class="panel">
