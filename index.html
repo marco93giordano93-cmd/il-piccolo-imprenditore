@@ -1,117 +1,544 @@
-
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101827">
-  <title>Il Piccolo Imprenditore</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      padding: 20px;
-      min-height: 100vh;
-      background: #101827;
-      color: #ffffff;
-      font-family: Arial, sans-serif;
-    }
-
-    .container {
-      max-width: 600px;
-      margin: 35px auto;
-    }
-
-    .logo {
-      font-size: 42px;
-      margin-bottom: 15px;
-    }
-
-    h1 {
-      font-size: 30px;
-      line-height: 1.2;
-      margin-bottom: 12px;
-    }
-
-    .subtitle {
-      color: #aab6c8;
-      line-height: 1.6;
-    }
-
-    .panel {
-      margin-top: 30px;
-      padding: 24px;
-      background: #1d293b;
-      border: 1px solid #344258;
-      border-radius: 18px;
-    }
-
-    .status {
-      color: #f5c66b;
-      font-size: 14px;
-      margin-bottom: 12px;
-    }
-
-    .capital {
-      font-size: 36px;
-      font-weight: bold;
-      margin: 12px 0;
-    }
-
-    .description {
-      color: #aab6c8;
-      font-size: 14px;
-      line-height: 1.6;
-    }
-
-    footer {
-      margin-top: 35px;
-      color: #8793a5;
-      font-size: 12px;
-      text-align: center;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il Piccolo Imprenditore</title>
+<style>
+:root {
+  --bg:#101827; --panel:#1c293b; --text:#f4f6fb;
+  --muted:#aab6c8; --green:#45d49a; --red:#ff7777;
+  --blue:#6ca9ff; --border:#34445b;
+}
+* {box-sizing:border-box}
+body {
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:Arial,sans-serif; padding:16px;
+}
+header {text-align:center;padding:12px 0 20px}
+h1 {font-size:25px;margin:5px 0}
+h2 {font-size:18px;margin:0 0 14px}
+p {color:var(--muted);line-height:1.5}
+.panel {
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:14px; padding:16px; margin-bottom:15px;
+}
+.grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px;
+}
+.metric {
+  background:#26364b;border-radius:11px;padding:13px;
+  min-width:0;
+}
+.metric small {display:block;color:var(--muted);font-size:12px}
+.metric strong {display:block;font-size:20px;margin-top:8px;overflow-wrap:anywhere}
+.green {color:var(--green)}
+.red {color:var(--red)}
+input,select,textarea,button {
+  width:100%;padding:12px;border-radius:9px;
+  border:1px solid var(--border);font-size:15px;margin:5px 0;
+}
+input,select,textarea {background:#111d2d;color:white}
+textarea {min-height:70px}
+button {
+  background:var(--blue);color:#071323;font-weight:bold;
+  border:0;cursor:pointer;
+}
+button.secondary {background:#34445b;color:white}
+button.danger {background:#9e3f4b;color:white}
+button:disabled {opacity:.4}
+label {font-size:13px;color:var(--muted)}
+.item {
+  border-top:1px solid var(--border);padding:12px 0;
+}
+.item:first-child {border-top:0}
+.item strong {display:block;margin-bottom:5px}
+.item small {color:var(--muted);line-height:1.5}
+nav {display:flex;gap:7px;overflow-x:auto;margin-bottom:15px}
+nav button {min-width:max-content;width:auto;padding:10px}
+section {scroll-margin-top:15px}
+.hidden {display:none}
+.note {font-size:12px;color:var(--muted)}
+</style>
 </head>
-
 <body>
-  <main class="container">
 
-    <div class="logo">💼</div>
+<header>
+  <h1>🏢 Il Piccolo Imprenditore</h1>
+  <p>Costruisci attività che generano reddito, non lavorando a ore.</p>
+</header>
 
-    <h1>Il Piccolo Imprenditore</h1>
+<nav>
+  <button onclick="showSection('dashboard')">Dashboard</button>
+  <button onclick="showSection('activities')">Attività</button>
+  <button onclick="showSection('transactions')">Movimenti</button>
+  <button onclick="showSection('rules')">Regolamento</button>
+</nav>
 
-    <p class="subtitle">
-      Sei mesi per costruire entrate,
-      creare sistemi e diventare imprenditore.
-    </p>
-
-    <section class="panel">
-
-      <div class="status">
-        ● Applicazione in preparazione
+<section id="dashboard">
+  <div class="panel">
+    <h2>La tua partita</h2>
+    <div class="grid">
+      <div class="metric">
+        <small>Giorno di gioco</small>
+        <strong id="day">1 / 180</strong>
       </div>
+      <div class="metric">
+        <small>Mese di gioco</small>
+        <strong id="month">1 / 6</strong>
+      </div>
+    </div>
+    <button onclick="advanceDay()">Concludi la giornata</button>
+    <p class="note">Ogni giornata maturano i redditi e i costi ricorrenti delle attività.</p>
+  </div>
 
-      <h2>Il tuo percorso imprenditoriale</h2>
+  <div class="panel">
+    <h2>Situazione economica complessiva</h2>
+    <div class="grid">
+      <div class="metric">
+        <small>Reddito ricorrente giornaliero netto</small>
+        <strong class="green" id="daily">0,00 €</strong>
+      </div>
+      <div class="metric">
+        <small>Reddito mensile previsto netto</small>
+        <strong class="green" id="forecast">0,00 €</strong>
+      </div>
+      <div class="metric">
+        <small>Reddito mensile effettivo netto</small>
+        <strong id="monthly">0,00 €</strong>
+      </div>
+      <div class="metric">
+        <small>Entrata netta cumulata</small>
+        <strong id="net">0,00 €</strong>
+      </div>
+      <div class="metric">
+        <small>Liquidità disponibile</small>
+        <strong id="cash">500,00 €</strong>
+      </div>
+      <div class="metric">
+        <small>Attività avviate</small>
+        <strong id="activityCount">0</strong>
+      </div>
+    </div>
+    <p class="note">
+      Il reddito previsto è una proiezione al ritmo attuale.
+      Il reddito effettivo considera soltanto i flussi già maturati
+      nel mese di gioco in corso.
+    </p>
+  </div>
 
-      <div class="capital">500,00 €</div>
+  <div class="panel">
+    <h2>Ultimi movimenti</h2>
+    <div id="recent"><p>Nessun movimento registrato.</p></div>
+  </div>
+</section>
 
-      <p class="description">
-        Capitale di riferimento iniziale.
-        L'obiettivo è ottenere la più alta
-        Entrata Netta in 180 giorni.
-      </p>
+<section id="activities" class="hidden">
+  <div class="panel">
+    <h2>Avvia una nuova attività</h2>
+    <label>Nome dell'attività</label>
+    <input id="activityName" placeholder="Es. Distributori automatici">
 
-    </section>
+    <label>Descrizione</label>
+    <textarea id="activityDescription" placeholder="Descrivi il sistema che genera reddito"></textarea>
 
-    <footer>
-      IL PICCOLO IMPRENDITORE<br>
-      Regolamento ufficiale – 6 mesi
-    </footer>
+    <label>Entrata ricorrente giornaliera lorda (€)</label>
+    <input id="activityIncome" type="number" min="0" step="0.01" placeholder="0">
 
-  </main>
+    <label>Costi ricorrenti giornalieri (€)</label>
+    <input id="activityCost" type="number" min="0" step="0.01" placeholder="0">
+
+    <label>Prova verificabile (link)</label>
+    <input id="activityEvidence" type="url" placeholder="https://...">
+
+    <button onclick="addActivity()">Aggiungi attività</button>
+    <p class="note">
+      Inserisci soltanto attività che generano reddito senza dipendere
+      dalle tue ore di lavoro personale.
+    </p>
+  </div>
+
+  <div class="panel">
+    <h2>Le tue attività</h2>
+    <div id="activityList"><p>Non hai ancora avviato attività.</p></div>
+  </div>
+</section>
+
+<section id="transactions" class="hidden">
+  <div class="panel">
+    <h2>Registra un movimento</h2>
+
+    <label>Tipo di movimento</label>
+    <select id="transactionType">
+      <option value="income">Entrata</option>
+      <option value="expense">Uscita</option>
+    </select>
+
+    <label>Importo (€)</label>
+    <input id="transactionAmount" type="number" min="0.01" step="0.01" placeholder="0,00">
+
+    <label>Descrizione</label>
+    <input id="transactionDescription" placeholder="Descrivi il movimento">
+
+    <label>Attività collegata</label>
+    <select id="transactionActivity">
+      <option value="">Nessuna attività specifica</option>
+    </select>
+
+    <label>Prova verificabile (link)</label>
+    <input id="transactionEvidence" type="url" placeholder="https://...">
+
+    <button onclick="addTransaction()">Registra movimento</button>
+  </div>
+
+  <div class="panel">
+    <h2>Storico completo</h2>
+    <div id="transactionList"><p>Nessun movimento registrato.</p></div>
+  </div>
+</section>
+
+<section id="rules" class="hidden">
+  <div class="panel">
+    <h2>Regolamento ufficiale</h2>
+    <p><strong>Durata:</strong> 180 giorni, suddivisi in 6 mesi da 30 giorni.</p>
+    <p><strong>Capitale di riferimento:</strong> 500,00 €.</p>
+    <p><strong>Obiettivo:</strong> ottenere l'Entrata Netta più alta.</p>
+
+    <p><strong>1. Il denaro deve lavorare per te.</strong><br>
+    Sono valide le entrate generate da sistemi, automazioni, deleghe,
+    asset, partecipazioni e partnership. Non sono valide le entrate
+    che dipendono dalle ore di lavoro personale del concorrente.</p>
+
+    <p><strong>2. Divieto di duplicazione.</strong><br>
+    Non è consentito aumentare il proprio risultato copiando attività,
+    format o linee di ricavo già avviate da altri concorrenti.
+    Sono ammesse le partnership formalizzate e le acquisizioni di quote.</p>
+
+    <p><strong>3. Tracciabilità.</strong><br>
+    Ogni entrata e uscita deve avere importo, descrizione, attività
+    collegata quando pertinente e prova verificabile.</p>
+
+    <p><strong>4. Calcolo dell'Entrata Netta.</strong><br>
+    Entrate Totali meno Uscite Totali.</p>
+
+    <p><strong>5. Reddito ricorrente.</strong><br>
+    Il reddito giornaliero netto è dato dalla somma delle entrate
+    ricorrenti giornaliere meno i relativi costi ricorrenti.
+    Il reddito mensile previsto è il valore giornaliero netto
+    moltiplicato per 30. Il reddito mensile effettivo considera
+    quanto realmente maturato nei giorni del mese di gioco.</p>
+
+    <p><strong>6. Riservatezza.</strong><br>
+    Le idee private dei concorrenti non devono essere divulgate
+    agli altri giocatori.</p>
+
+    <p class="note">
+      Questa è la versione iniziale del regolamento nell'interfaccia.
+      Le modifiche ufficiali dovranno essere gestite separatamente,
+      non dai giocatori.
+    </p>
+  </div>
+
+  <div class="panel">
+    <h2>Gestione dati</h2>
+    <button class="secondary" onclick="exportData()">Esporta dati JSON</button>
+    <button class="danger" onclick="resetTransactions()">Azzera solo i movimenti</button>
+    <button class="danger" onclick="resetAll()">Azzera tutta la partita</button>
+    <p class="note">Prima di un reset viene richiesta conferma.</p>
+  </div>
+</section>
+
+<script>
+const STORAGE_KEY = "piccolo_imprenditore_v1";
+
+function emptyState() {
+  return {
+    day: 1,
+    cash: 500,
+    activities: [],
+    transactions: [],
+    accruals: []
+  };
+}
+
+let state;
+
+try {
+  state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || emptyState();
+} catch(e) {
+  state = emptyState();
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  render();
+}
+
+function money(value) {
+  return Number(value || 0).toLocaleString("it-IT", {
+    style:"currency", currency:"EUR"
+  });
+}
+
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  }[c]));
+}
+
+function showSection(id) {
+  document.querySelectorAll("section").forEach(s => s.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+}
+
+function addActivity() {
+  const name = document.getElementById("activityName").value.trim();
+  const description = document.getElementById("activityDescription").value.trim();
+  const income = Number(document.getElementById("activityIncome").value);
+  const cost = Number(document.getElementById("activityCost").value);
+  const evidence = document.getElementById("activityEvidence").value.trim();
+
+  if (!name || income < 0 || cost < 0 ||
+      !Number.isFinite(income) || !Number.isFinite(cost)) {
+    alert("Inserisci un nome e importi validi.");
+    return;
+  }
+
+  state.activities.push({
+    id: crypto.randomUUID(),
+    name, description, income, cost, evidence,
+    startDay: state.day
+  });
+
+  ["activityName","activityDescription","activityIncome",
+   "activityCost","activityEvidence"].forEach(id =>
+    document.getElementById(id).value = ""
+  );
+
+  save();
+}
+
+function addTransaction() {
+  const type = document.getElementById("transactionType").value;
+  const amount = Number(document.getElementById("transactionAmount").value);
+  const description = document.getElementById("transactionDescription").value.trim();
+  const activityId = document.getElementById("transactionActivity").value;
+  const evidence = document.getElementById("transactionEvidence").value.trim();
+
+  if (!Number.isFinite(amount) || amount <= 0 || !description) {
+    alert("Inserisci un importo positivo e una descrizione.");
+    return;
+  }
+
+  if (!evidence) {
+    alert("Inserisci il link a una prova verificabile.");
+    return;
+  }
+
+  const transaction = {
+    id: crypto.randomUUID(),
+    day: state.day,
+    type, amount, description, activityId, evidence,
+    recurring: false
+  };
+
+  state.transactions.push(transaction);
+  state.cash += type === "income" ? amount : -amount;
+
+  ["transactionAmount","transactionDescription",
+   "transactionEvidence"].forEach(id =>
+    document.getElementById(id).value = ""
+  );
+
+  save();
+}
+
+function advanceDay() {
+  if (state.day >= 180) {
+    alert("La partita è terminata: hai raggiunto il giorno 180.");
+    return;
+  }
+
+  if (!confirm("Vuoi concludere la giornata e maturare i redditi ricorrenti?")) return;
+
+  const nextDay = state.day + 1;
+
+  state.activities.forEach(activity => {
+    if (nextDay < activity.startDay) return;
+
+    if (activity.income > 0) {
+      state.transactions.push({
+        id: crypto.randomUUID(),
+        day: nextDay,
+        type: "income",
+        amount: activity.income,
+        description: "Reddito ricorrente: " + activity.name,
+        activityId: activity.id,
+        evidence: activity.evidence,
+        recurring: true
+      });
+      state.cash += activity.income;
+    }
+
+    if (activity.cost > 0) {
+      state.transactions.push({
+        id: crypto.randomUUID(),
+        day: nextDay,
+        type: "expense",
+        amount: activity.cost,
+        description: "Costo ricorrente: " + activity.name,
+        activityId: activity.id,
+        evidence: activity.evidence,
+        recurring: true
+      });
+      state.cash -= activity.cost;
+    }
+  });
+
+  state.day = nextDay;
+  save();
+}
+
+function totals(transactions) {
+  let income = 0, expense = 0;
+  transactions.forEach(t => {
+    if (t.type === "income") income += t.amount;
+    else expense += t.amount;
+  });
+  return {income, expense, net:income-expense};
+}
+
+function render() {
+  const day = state.day;
+  const month = Math.min(6, Math.ceil(day / 30));
+
+  const daily = state.activities.reduce((sum, a) =>
+    sum + a.income - a.cost, 0
+  );
+
+  const forecast = daily * 30;
+  const all = totals(state.transactions);
+
+  const monthStart = (month - 1) * 30 + 1;
+  const monthEnd = month * 30;
+
+  const monthTransactions = state.transactions.filter(t =>
+    t.day >= monthStart && t.day <= Math.min(day, monthEnd)
+  );
+
+  const monthly = totals(monthTransactions);
+
+  document.getElementById("day").textContent = day + " / 180";
+  document.getElementById("month").textContent = month + " / 6";
+  document.getElementById("daily").textContent = money(daily);
+  document.getElementById("forecast").textContent = money(forecast);
+  document.getElementById("monthly").textContent = money(monthly.net);
+  document.getElementById("net").textContent = money(all.net);
+  document.getElementById("cash").textContent = money(state.cash);
+  document.getElementById("activityCount").textContent = state.activities.length;
+
+  renderActivities();
+  renderTransactions();
+  renderRecent();
+  renderActivityOptions();
+}
+
+function renderActivities() {
+  const box = document.getElementById("activityList");
+
+  if (!state.activities.length) {
+    box.innerHTML = "<p>Non hai ancora avviato attività.</p>";
+    return;
+  }
+
+  box.innerHTML = state.activities.map(a => `
+    <div class="item">
+      <strong>${safe(a.name)}</strong>
+      <small>${safe(a.description)}</small><br>
+      <small>Entrata giornaliera: ${money(a.income)}</small><br>
+      <small>Costo giornaliero: ${money(a.cost)}</small><br>
+      <small>Netto giornaliero: ${money(a.income-a.cost)}</small><br>
+      <small>Avviata al giorno ${a.startDay}</small><br>
+      ${a.evidence ? `<a href="${safe(a.evidence)}" target="_blank" rel="noopener">Apri prova</a>` : ""}
+    </div>
+  `).join("");
+}
+
+function renderTransactions() {
+  const box = document.getElementById("transactionList");
+
+  if (!state.transactions.length) {
+    box.innerHTML = "<p>Nessun movimento registrato.</p>";
+    return;
+  }
+
+  box.innerHTML = [...state.transactions].reverse().map(t => `
+    <div class="item">
+      <strong class="${t.type === "income" ? "green" : "red"}">
+        ${t.type === "income" ? "+" : "-"}${money(t.amount)}
+      </strong>
+      <small>${safe(t.description)} · Giorno ${t.day}</small><br>
+      <small>${t.recurring ? "Movimento ricorrente" : "Movimento manuale"}</small><br>
+      ${t.evidence ? `<a href="${safe(t.evidence)}" target="_blank" rel="noopener">Apri prova</a>` : ""}
+    </div>
+  `).join("");
+}
+
+function renderRecent() {
+  const recent = [...state.transactions].reverse().slice(0,5);
+  document.getElementById("recent").innerHTML = recent.length
+    ? recent.map(t => `
+      <div class="item">
+        <strong>${safe(t.description)}</strong>
+        <small>${money(t.amount)} · Giorno ${t.day}</small>
+      </div>
+    `).join("")
+    : "<p>Nessun movimento registrato.</p>";
+}
+
+function renderActivityOptions() {
+  const select = document.getElementById("transactionActivity");
+  const current = select.value;
+
+  select.innerHTML = '<option value="">Nessuna attività specifica</option>' +
+    state.activities.map(a =>
+      `<option value="${safe(a.id)}">${safe(a.name)}</option>`
+    ).join("");
+
+  select.value = current;
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {
+    type:"application/json"
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "il-piccolo-imprenditore-backup.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function resetTransactions() {
+  if (!confirm("Vuoi eliminare tutti i movimenti? La liquidità tornerà al capitale iniziale di 500 €."))
+    return;
+
+  state.transactions = [];
+  state.cash = 500;
+  save();
+}
+
+function resetAll() {
+  if (!confirm("ATTENZIONE: vuoi azzerare tutta la partita e cancellare attività e movimenti?"))
+    return;
+
+  state = emptyState();
+  save();
+}
+
+render();
+</script>
 </body>
 </html>
