@@ -95,9 +95,9 @@ test('quota uses server day, row lock, deduplication and private server reservat
  assert.match(draft,/on conflict\(request_id\) do nothing/i);
  assert.match(draft,/grant execute on function public\.pi_cf_reserve_question\(uuid,uuid\) to service_role/);
  assert.doesNotMatch(draft,/grant execute on function public\.pi_cf_reserve_question\(uuid,uuid\) to authenticated/);
- const edge=fs.readFileSync(new URL('../supabase/functions/beta-tutor/index.ts',import.meta.url),'utf8');
- assert.match(edge,/CF_BETA_TUTOR_MODE"\)!=="mock"/);
- assert.doesNotMatch(edge,/api\.openai\.com/);
+ const edge=fs.readFileSync(new URL('../supabase/functions/beta-tutor/tutor.mjs',import.meta.url),'utf8');
+ assert.match(edge,/CF_ACADEMY_LIVE"\)!=="approved"/);
+ assert.ok(edge.indexOf("pi_cf_reserve_ai")<edge.indexOf("https://api.openai.com"));
 });
 
 test('learning only uses assigned in-scope opportunities, not a generic catalogue',()=>{
