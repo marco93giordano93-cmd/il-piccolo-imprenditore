@@ -14,9 +14,11 @@ L'obiettivo non è semplicemente incassare di più nel breve periodo, ma costrui
 ## 2. Esperienza del giocatore
 
 ### Account e accesso
-- La registrazione richiede soltanto email e nickname; non viene chiesta una password.
+- La registrazione richiede email, nickname e una password personale.
+- La password deve avere almeno 12 caratteri e contenere almeno una maiuscola, una minuscola, un numero e un simbolo; il modulo mostra in tempo reale i criteri soddisfatti.
+- La password va inserita due volte per evitare errori di digitazione.
 - Supabase Auth invia un link via email. La conferma dell'indirizzo è obbligatoria prima dell'assegnazione alla partita.
-- L'accesso successivo avviene tramite un link inviato all'email, senza password.
+- L'accesso successivo avviene tramite email e password; è previsto anche il recupero password via email.
 - Il nickname viene salvato nel profilo e mostrato agli altri partecipanti.
 - Il client è configurato con Project URL e Publishable Key pubblica del progetto; nessun utente deve inserire configurazioni tecniche. La Service Role Key non deve mai essere inserita nel browser.
 - Dopo l'accesso, il sistema assegna automaticamente l'utente alla prima partita non terminata con meno di 100 membri; non esistono codici di accesso visibili.
