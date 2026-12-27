@@ -532,7 +532,7 @@ const transaction = {
   save();
 }
 
-function advanceDay() {
+async function advanceDay() {
   if (state.day >= 180) {
     alert("La partita è terminata: hai raggiunto il giorno 180.");
     return;
