@@ -69,11 +69,43 @@ section {scroll-margin-top:15px}
 </header>
 
 <nav>
+  <button onclick="showSection('account')">Account / Partita</button>
   <button onclick="showSection('dashboard')">Dashboard</button>
   <button onclick="showSection('activities')">Attività</button>
   <button onclick="showSection('transactions')">Movimenti</button>
   <button onclick="showSection('rules')">Regolamento</button>
 </nav>
+
+<section id="account">
+  <div class="panel">
+    <h2>Collegamento Supabase</h2>
+    <p>Inserisci Project URL e Publishable Key. Non inserire mai una Service Role Key.</p>
+    <label>Supabase Project URL</label>
+    <input id="sbUrl" type="url" placeholder="https://....supabase.co">
+    <label>Supabase Publishable Key</label>
+    <input id="sbKey" type="password" placeholder="Publishable key">
+    <button onclick="connectSupabase()">Collega Supabase</button>
+    <p id="connectionStatus" class="note">Non ancora collegato.</p>
+  </div>
+  <div class="panel">
+    <h2>Account</h2>
+    <label>Nome visualizzato</label><input id="displayName" placeholder="Il tuo nome">
+    <label>Email</label><input id="authEmail" type="email" placeholder="nome@email.it">
+    <label>Password</label><input id="authPassword" type="password" placeholder="Almeno 6 caratteri">
+    <button onclick="signUp()">Crea account</button>
+    <button class="secondary" onclick="signIn()">Accedi</button>
+    <button class="secondary" onclick="signOutUser()">Esci</button>
+    <p id="authStatus" class="note">Non hai effettuato l’accesso.</p>
+  </div>
+  <div class="panel">
+    <h2>Partita online</h2>
+    <label>Nome della nuova partita</label><input id="gameName" value="Il Piccolo Imprenditore">
+    <button onclick="createOnlineGame()">Crea partita e genera codice</button>
+    <label>Codice partita esistente</label><input id="joinCode" placeholder="Inserisci il codice">
+    <button class="secondary" onclick="joinOnlineGame()">Entra nella partita</button>
+    <p id="gameStatus" class="note">Nessuna partita online selezionata.</p>
+  </div>
+</section>
 
 <section id="dashboard">
   <div class="panel">
@@ -251,7 +283,110 @@ section {scroll-margin-top:15px}
   </div>
 </section>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SB_CONFIG_KEY = "pi_supabase_config_v1";
+const SB_GAME_KEY = "pi_supabase_game_v1";
+let sbClient = null;
+let sbUser = null;
+let onlineGameId = localStorage.getItem(SB_GAME_KEY) || "";
+
+function connectSupabase() {
+  const url = document.getElementById("sbUrl").value.trim();
+  const key = document.getElementById("sbKey").value.trim();
+  if (!url || !key || !window.supabase) { alert("Inserisci URL e Publishable Key validi."); return; }
+  try {
+    sbClient = window.supabase.createClient(url, key);
+    localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({url:url,key:key}));
+    document.getElementById("connectionStatus").textContent = "Configurazione salvata. Verifica in corso...";
+    sbClient.auth.getSession().then(function(result) {
+      if (result.error) document.getElementById("connectionStatus").textContent = "Errore: " + result.error.message;
+      else {
+        document.getElementById("connectionStatus").textContent = "Supabase configurato correttamente.";
+        if (result.data.session) sbUser = result.data.session.user;
+        updateOnlineStatus();
+      }
+    });
+    sbClient.auth.onAuthStateChange(function(event, session) { sbUser = session ? session.user : null; updateOnlineStatus(); });
+  } catch(e) { document.getElementById("connectionStatus").textContent = "Configurazione non valida: " + e.message; }
+}
+
+function updateOnlineStatus() {
+  if (!document.getElementById("authStatus")) return;
+  document.getElementById("authStatus").textContent = sbUser ? "Accesso effettuato: " + sbUser.email : "Non hai effettuato l’accesso.";
+  document.getElementById("gameStatus").textContent = onlineGameId ? "Partita online selezionata. ID: " + onlineGameId : "Nessuna partita online selezionata.";
+}
+
+async function saveProfile() {
+  const name = document.getElementById("displayName").value.trim();
+  const displayName = name || (sbUser.email || "").split("@")[0];
+  const result = await sbClient.from("pi_profiles").upsert({user_id:sbUser.id,display_name:displayName},{onConflict:"user_id"});
+  if (result.error) throw result.error;
+}
+
+async function signUp() {
+  if (!sbClient) return alert("Prima collega Supabase.");
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  if (!email || password.length < 6) return alert("Inserisci email e password di almeno 6 caratteri.");
+  const result = await sbClient.auth.signUp({email:email,password:password});
+  if (result.error) return alert("Registrazione non riuscita: " + result.error.message);
+  if (result.data.session) { sbUser = result.data.user; try { await saveProfile(); } catch(e) { alert("Profilo: " + e.message); } updateOnlineStatus(); }
+  else document.getElementById("authStatus").textContent = "Account creato. Controlla la posta per confermare l’email, poi accedi.";
+}
+
+async function signIn() {
+  if (!sbClient) return alert("Prima collega Supabase.");
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const result = await sbClient.auth.signInWithPassword({email:email,password:password});
+  if (result.error) return alert("Accesso non riuscito: " + result.error.message);
+  sbUser = result.data.user;
+  try { await saveProfile(); } catch(e) { alert("Profilo: " + e.message); }
+  updateOnlineStatus();
+}
+
+async function signOutUser() {
+  if (!sbClient) return;
+  const result = await sbClient.auth.signOut();
+  if (result.error) alert(result.error.message);
+  sbUser = null; updateOnlineStatus();
+}
+
+function makeGameCode() { return Math.random().toString(36).slice(2,8).toUpperCase(); }
+
+async function createOnlineGame() {
+  if (!sbClient || !sbUser) return alert("Collega Supabase ed effettua l’accesso.");
+  const name = document.getElementById("gameName").value.trim() || "Il Piccolo Imprenditore";
+  let result = null;
+  for (let attempt=0; attempt<5; attempt++) {
+    const code = makeGameCode();
+    result = await sbClient.from("pi_games").insert({code:code,name:name,owner_id:sbUser.id}).select("id,code").single();
+    if (!result.error) break;
+    if (result.error.code !== "23505") return alert("Creazione non riuscita: " + result.error.message);
+  }
+  if (!result || result.error) return alert("Non è stato possibile generare un codice univoco. Riprova.");
+  onlineGameId = result.data.id; localStorage.setItem(SB_GAME_KEY,onlineGameId);
+  document.getElementById("gameStatus").textContent = "Partita creata. Codice da condividere: " + result.data.code;
+}
+
+async function joinOnlineGame() {
+  if (!sbClient || !sbUser) return alert("Collega Supabase ed effettua l’accesso.");
+  const code = document.getElementById("joinCode").value.trim().toUpperCase();
+  if (!code) return alert("Inserisci il codice della partita.");
+  const result = await sbClient.rpc("pi_join_game",{game_code:code});
+  if (result.error) return alert("Ingresso non riuscito: " + result.error.message);
+  onlineGameId = result.data; localStorage.setItem(SB_GAME_KEY,onlineGameId);
+  document.getElementById("gameStatus").textContent = "Sei entrato nella partita. Codice: " + code;
+}
+
+(function restoreSupabaseConfig() {
+  try {
+    const config = JSON.parse(localStorage.getItem(SB_CONFIG_KEY) || "null");
+    if (config) { document.getElementById("sbUrl").value = config.url; document.getElementById("sbKey").value = config.key; connectSupabase(); }
+  } catch(e) {}
+})();
+
 const STORAGE_KEY = "piccolo_imprenditore_v1";
 
 function emptyState() {
