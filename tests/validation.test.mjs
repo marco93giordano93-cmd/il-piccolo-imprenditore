@@ -58,3 +58,23 @@ test('pending does not inflate balance or income and unlinked transactions are i
  const r=financialPeriod([tx(50,'income','legacy',1,true),tx(10,'income','confirmed',1)],1,'month',500);
  assert.equal(r.pending,1);assert.equal(r.actual.net,10);assert.equal(r.months[0].balance,510);
 });
+const learning=src.slice(src.indexOf('const cfLessons='),src.indexOf('const academyGuides='));
+test('learning state is validated and isolated by account and game',()=>{
+ const store=new Map();const ctx=vm.createContext({localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},key:'A:room1'});
+ vm.runInContext('function goalKey(){return key;}\n'+learning,ctx);
+ const run=s=>vm.runInContext(s,ctx);
+ assert.equal(run('parseLearning("{bad").completed.length'),0);
+ assert.equal(run('parseLearning(JSON.stringify({completed:["cash","cash","unknown"],visited:1})).completed.length'),1);
+ assert.equal(run('parseLearning(JSON.stringify({visited:1})).visited'),false);
+ assert.equal(run('writeLearning({completed:["cash"],visited:true})'),true);
+ assert.equal(run('readLearning().completed[0]'),'cash');
+ run('key="B:room1"');assert.equal(run('readLearning().completed.length'),0);
+ run('key="A:room2"');assert.equal(run('readLearning().visited'),false);
+ run('key=null');assert.equal(run('writeLearning({completed:["cash"]})'),false);
+ run('key="A:room1"');assert.equal(run('readLearning().visited'),true);
+ assert.equal(run('cfLessons.length'),5);
+});
+test('learning activities do not trigger payments, money records, or AI calls',()=>{
+ assert.doesNotMatch(learning,/fetch\(|\.rpc\(|\.insert\(|sendAIMessage\(|transactions\.push/);
+ assert.match(html,/id="learningProgress" max="5"/);
+});
