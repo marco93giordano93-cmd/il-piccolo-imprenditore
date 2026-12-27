@@ -365,7 +365,14 @@ async function signOutUser() {
 function makeGameCode() { return Math.random().toString(36).slice(2,8).toUpperCase(); }
 
 async function createOnlineGame() {
-  if (!sbClient || !sbUser) return alert("Collega Supabase ed effettua l’accesso.");
+  if (!sbClient) return alert("Collega Supabase ed effettua l’accesso.");
+  const authResult = await sbClient.auth.getUser();
+  if (authResult.error || !authResult.data.user) {
+    sbUser = null;
+    updateOnlineStatus();
+    return alert("Sessione non valida. Esci dall'account, accedi di nuovo e riprova.");
+  }
+  sbUser = authResult.data.user;
   const name = document.getElementById("gameName").value.trim() || "Il Piccolo Imprenditore";
   let result = null;
   for (let attempt=0; attempt<5; attempt++) {
