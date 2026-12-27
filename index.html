@@ -868,9 +868,19 @@ async function createShareOffer() {
   const rawPrice=document.getElementById('marketPrice').value, price=rawPrice===''?null:Number(rawPrice), status=document.getElementById('marketStatus');
   if(!activity) return alert('Seleziona un’attività.');
   if(!Number.isFinite(percentage)||percentage<=0||percentage>100||(price!==null&&(!Number.isFinite(price)||price<0))) return alert('Inserisci percentuale e prezzo validi.');
-  if(type==='owner_selling'&&activity.ownerId!==sbUser.id) return alert('Puoi vendere quote soltanto di una tua attività.');
-  if(type==='player_offering'&&activity.ownerId===sbUser.id) return alert('Per la tua attività puoi usare l’offerta di vendita.');
-  const result=await sbClient.from('pi_share_offers').insert({game_id:onlineGameId,activity_id:activity.id,seller_user_id:activity.ownerId,buyer_user_id:type==='player_offering'?sbUser.id:null,percentage,asking_price:price,offer_type:type,status:'open'});
+  const owners=activityShares.filter(s=>s.activity_id===activity.id);
+  let sellerUserId=activity.ownerId;
+  if(type==='owner_selling'){
+    const mine=owners.find(s=>s.user_id===sbUser.id);
+    if((mine?Number(mine.percentage):(!owners.length&&activity.ownerId===sbUser.id?100:0))<percentage) return alert('Non possiedi una quota sufficiente per questa vendita.');
+    sellerUserId=sbUser.id;
+  } else {
+    const candidates=owners.length?owners.filter(s=>s.user_id!==sbUser.id).sort((a,b)=>Number(b.percentage)-Number(a.percentage)):[];
+    if(owners.length&&!candidates.length) return alert('Non risultano altri azionisti a cui proporre l’acquisto.');
+    sellerUserId=candidates.length?candidates[0].user_id:activity.ownerId;
+    if(sellerUserId===sbUser.id) return alert('Non puoi proporti l’acquisto della tua stessa quota.');
+  }
+  const result=await sbClient.from('pi_share_offers').insert({game_id:onlineGameId,activity_id:activity.id,seller_user_id:sellerUserId,buyer_user_id:type==='player_offering'?sbUser.id:null,percentage,asking_price:price,offer_type:type,status:'open'});
   if(result.error) return status.textContent='Errore: '+result.error.message;
   status.textContent='Proposta pubblicata.'; document.getElementById('marketPercentage').value=''; document.getElementById('marketPrice').value='';
   await loadMarketData();
