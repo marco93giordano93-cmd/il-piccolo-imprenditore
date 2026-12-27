@@ -1301,6 +1301,9 @@ async function sendAIMessage() {
     message
   ].join("\n\n");
 
+  // Beta safety gate: prevent AI API consumption until a spending cap is explicitly authorized.
+  status.textContent = "Consulente AI temporaneamente sospeso durante la beta: nessun consumo API autorizzato. Il gioco e l’archivio opportunità restano accessibili.";
+  return;
   try {
     const { data, error } = await sbClient.functions.invoke("super-function", {
       body: { message: contextualMessage }
