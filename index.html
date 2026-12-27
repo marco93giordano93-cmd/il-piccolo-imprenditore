@@ -643,15 +643,13 @@ async function advanceDay() {
     dayUpdatedOnline = true;
   }
   if (sbClient && sbUser && onlineGameId && matured.length) {
-    const rows = matured.map(t => ({
-      game_id: onlineGameId, user_id: t.userId || sbUser.id, activity_id: t.activityId || null,
-      game_day: t.day, movement_type: t.type, amount: t.amount,
-      description: t.description, is_recurring: true
-    }));
-    const saved = await sbClient.from("pi_transactions").insert(rows);
+    const saved = await sbClient.rpc("pi_accrue_daily_income", {
+      p_game_id: onlineGameId,
+      p_game_day: nextDay
+    });
     if (saved.error) {
       if (dayUpdatedOnline) await sbClient.from("pi_games").update({current_day:state.day}).eq("id",onlineGameId);
-      alert("Redditi della giornata non salvati online: " + saved.error.message);
+      alert("Redditi della giornata non salvati online. È necessario installare la funzione SQL di sincronizzazione: " + saved.error.message);
       return;
     }
   }
