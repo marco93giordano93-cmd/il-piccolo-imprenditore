@@ -786,9 +786,39 @@ async function sendAIMessage() {
   userLine.textContent = "Tu: " + message;
   conversation.appendChild(userLine);
 
+  const myActivities = state.activities.filter(a =>
+    a.ownerId === sbUser.id || activityShares.some(s => s.activity_id === a.id && s.user_id === sbUser.id)
+  ).map(a => {
+    const share = activityShares.find(s => s.activity_id === a.id && s.user_id === sbUser.id);
+    return {
+      name:a.name, description:a.description,
+      dailyGrossIncome:a.income, dailyCost:a.cost,
+      monthlyNet:(a.income-a.cost)*30,
+      ownershipPercent:share ? Number(share.percentage) : (activityShares.some(s=>s.activity_id===a.id)?0:100),
+      estimatedValue:Number(a.estimatedValue)||0
+    };
+  });
+  const myTransactions = state.transactions.filter(t => t.userId === sbUser.id);
+  const aiContext = {
+    gameDay:state.day,
+    gameMonth:Math.min(6,Math.ceil(state.day/30)),
+    availableCash:state.cash,
+    recurringMonthlyNet:myActivities.reduce((sum,a)=>sum+a.monthlyNet*a.ownershipPercent/100,0),
+    activities:myActivities.slice(0,20),
+    transactionTotals:totals(myTransactions),
+    activePartnerships:gamePartnerships.filter(p=>p.status==='active').length
+  };
+  const contextualMessage = [
+    "CONTESTO AGGIORNATO DEL GIOCATORE (dati della partita):",
+    JSON.stringify(aiContext),
+    "ISTRUZIONI PER LE PROPOSTE: quando proponi investimenti o affari, indica sempre il rischio del capitale (basso, medio o alto), i rischi concreti e che non esistono rendimenti garantiti. Distingui contenuti educativi da consulenza finanziaria. Mantieni le due scelte già previste nel tuo comportamento e aggiungi sempre una terza scelta denominata «Accetta». Accettare non deve eseguire automaticamente pagamenti o operazioni: il giocatore dovrà realizzare l'operazione nel mondo reale entro i tempi indicati e registrarla nell'app con i dati effettivi.",
+    "RICHIESTA DEL GIOCATORE:",
+    message
+  ].join("\n\n");
+
   try {
     const { data, error } = await sbClient.functions.invoke("super-function", {
-      body: { message }
+      body: { message: contextualMessage }
     });
     if (error) {
       let detail = error.message || "Errore durante la chiamata.";
