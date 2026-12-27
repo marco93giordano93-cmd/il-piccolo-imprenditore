@@ -314,7 +314,12 @@ async function connectSupabase() {
     status.textContent = "Supabase collegato correttamente. Ora puoi creare un account o accedere.";
     if (result.data.session) sbUser = result.data.session.user;
     updateOnlineStatus();
-    sbClient.auth.onAuthStateChange(function(event, session) { sbUser = session ? session.user : null; updateOnlineStatus(); });
+    if (sbUser && onlineGameId) await loadOnlineGame();
+    sbClient.auth.onAuthStateChange(function(event, session) {
+      sbUser = session ? session.user : null;
+      updateOnlineStatus();
+      if (sbUser && onlineGameId) loadOnlineGame();
+    });
   } catch(e) {
     status.textContent = "Errore di collegamento: " + (e && e.message ? e.message : String(e));
   }
@@ -392,15 +397,22 @@ async function createOnlineGame() {
   await loadOnlineGame();
 }
 
-async function loadOnlineGame() {
-  if (!sbClient || !sbUser || !onlineGameId) return;
+let onlineLoadInProgress = false;
+
+async function loadOnlineGame(silent = false) {
+  if (!sbClient || !sbUser || !onlineGameId || onlineLoadInProgress) return;
+  onlineLoadInProgress = true;
   const [game, activities, transactions] = await Promise.all([
     sbClient.from("pi_games").select("current_day,starting_capital").eq("id",onlineGameId).single(),
     sbClient.from("pi_activities").select("id,name,description,daily_gross_income,daily_cost,start_day,is_active").eq("game_id",onlineGameId),
     sbClient.from("pi_transactions").select("id,activity_id,game_day,movement_type,amount,description,is_recurring").eq("game_id",onlineGameId).order("game_day",{ascending:true})
   ]);
   const failed=[game,activities,transactions].find(x=>x.error);
-  if(failed){alert("Caricamento online non riuscito: "+failed.error.message);return;}
+  if(failed){
+    onlineLoadInProgress = false;
+    if (!silent) alert("Caricamento online non riuscito: "+failed.error.message);
+    return;
+  }
   state.day=Number(game.data.current_day||1);
   state.activities=(activities.data||[]).filter(a=>a.is_active!==false).map(a=>({
     id:a.id,name:a.name,description:a.description||"",
@@ -412,7 +424,8 @@ async function loadOnlineGame() {
   }));
   state.cash=state.transactions.reduce((cash,t)=>cash+(t.type==="income"?t.amount:-t.amount),Number(game.data.starting_capital??500));
   save();
-  document.getElementById("gameStatus").textContent += " Dati online caricati.";
+  onlineLoadInProgress = false;
+  if (!silent) document.getElementById("gameStatus").textContent += " Dati online caricati.";
 }
 
 async function joinOnlineGame() {
@@ -432,6 +445,11 @@ async function joinOnlineGame() {
     if (config) { document.getElementById("sbUrl").value = config.url; document.getElementById("sbKey").value = config.key; connectSupabase(); }
   } catch(e) {}
 })();
+
+// Aggiorna i dati condivisi anche quando un altro giocatore modifica la partita.
+setInterval(function() {
+  if (!document.hidden && sbClient && sbUser && onlineGameId) loadOnlineGame(true);
+}, 8000);
 
 const STORAGE_KEY = "piccolo_imprenditore_v1";
 
