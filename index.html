@@ -103,13 +103,8 @@ section {scroll-margin-top:15px}
     <p id="authStatus" class="note">Non hai effettuato l’accesso.</p>
   </div>
   <div class="panel">
-    <h2>Partita online</h2>
-    <label>Nome della nuova partita</label><input id="gameName" value="Il Piccolo Imprenditore">
-    <button onclick="createOnlineGame()">Crea partita e genera codice</button>
-    <label>Codice partita esistente</label><input id="joinCode" placeholder="Inserisci il codice">
-    <button class="secondary" onclick="joinOnlineGame()">Entra nella partita</button>
-    <p id="gameStatus" class="note">Nessuna partita online selezionata.</p>
-    <button id="leaveGameButton" class="danger hidden" onclick="leaveOnlineGame()">Esci dalla partita</button>
+    <h2>Partita</h2>
+    <p id="gameStatus" class="note">Accedi o crea un account: il sistema ti assegnerà automaticamente alla partita disponibile. Ogni partita può avere al massimo 100 partecipanti.</p>
   </div>
 </section>
 
@@ -369,12 +364,12 @@ async function connectSupabase() {
     document.getElementById("supabasePanel").classList.add("hidden");
     if (result.data.session) sbUser = result.data.session.user;
     updateOnlineStatus();
-    if (sbUser && onlineGameId) await loadOnlineGame();
     sbClient.auth.onAuthStateChange(function(event, session) {
       sbUser = session ? session.user : null;
       updateOnlineStatus();
-      if (sbUser && onlineGameId) loadOnlineGame();
+      if (sbUser) setTimeout(function(){ ensureGameAssignment(); }, 0);
     });
+    if (sbUser) await ensureGameAssignment();
   } catch(e) {
     status.textContent = "Errore di collegamento: " + (e && e.message ? e.message : String(e));
     document.getElementById("supabasePanel").classList.remove("hidden");
@@ -384,19 +379,42 @@ async function connectSupabase() {
 function updateOnlineStatus() {
   if (!document.getElementById("authStatus")) return;
   document.getElementById("authStatus").textContent = sbUser ? "Accesso effettuato: " + sbUser.email : "Non hai effettuato l’accesso.";
-  document.getElementById("gameStatus").textContent = onlineGameId ? "Partita online selezionata. I dati verranno caricati automaticamente." : "Nessuna partita online selezionata.";
-  document.getElementById("leaveGameButton").classList.toggle("hidden", !onlineGameId);
+  document.getElementById("gameStatus").textContent = sbUser
+    ? (onlineGameId ? "Partita assegnata automaticamente. Caricamento dei dati..." : "Assegnazione automatica della partita in corso...")
+    : "Accedi per essere assegnato automaticamente a una partita.";
 }
 
-function leaveOnlineGame() {
-  if (!onlineGameId) return;
-  if (!confirm("Vuoi uscire da questa partita su questo dispositivo? La partita e i dati online non verranno cancellati.")) return;
-  onlineGameId = "";
-  localStorage.removeItem(SB_GAME_KEY);
-  state = emptyState();
-  save();
-  updateOnlineStatus();
-  document.getElementById("gameStatus").textContent = "Sei uscito dalla partita. Per rientrare, inserisci nuovamente il codice.";
+let assignmentPromise = null;
+async function ensureGameAssignment() {
+  if (!sbClient || !sbUser) return;
+  if (assignmentPromise) return assignmentPromise;
+  assignmentPromise = (async function() {
+    const status = document.getElementById("gameStatus");
+    status.textContent = "Ricerca della partita disponibile...";
+    const auth = await sbClient.auth.getUser();
+    if (auth.error || !auth.data.user) {
+      sbUser = null;
+      updateOnlineStatus();
+      throw (auth.error || new Error("Sessione non valida."));
+    }
+    sbUser = auth.data.user;
+    const assigned = await sbClient.rpc("pi_assign_game");
+    if (assigned.error || !assigned.data) {
+      status.textContent = "Assegnazione non riuscita: " + (assigned.error ? assigned.error.message : "nessuna partita restituita.");
+      throw (assigned.error || new Error("Assegnazione della partita non riuscita."));
+    }
+    onlineGameId = assigned.data;
+    localStorage.setItem(SB_GAME_KEY, onlineGameId);
+    updateOnlineStatus();
+    await loadOnlineGame();
+  })();
+  try {
+    await assignmentPromise;
+  } catch(e) {
+    console.error("Automatic game assignment:", e);
+  } finally {
+    assignmentPromise = null;
+  }
 }
 
 async function saveProfile() {
@@ -442,8 +460,12 @@ async function signUp() {
   if (!email || password.length < 6) return alert("Inserisci email e password di almeno 6 caratteri.");
   const result = await sbClient.auth.signUp({email:email,password:password});
   if (result.error) return alert("Registrazione non riuscita: " + result.error.message);
-  if (result.data.session) { sbUser = result.data.user; try { await saveProfile(); } catch(e) { alert("Profilo: " + e.message); } updateOnlineStatus(); }
-  else document.getElementById("authStatus").textContent = "Account creato. Controlla la posta per confermare l’email, poi accedi.";
+  if (result.data.session) {
+    sbUser = result.data.user;
+    try { await saveProfile(); } catch(e) { alert("Profilo: " + e.message); }
+    updateOnlineStatus();
+    await ensureGameAssignment();
+  } else document.getElementById("authStatus").textContent = "Account creato. Controlla la posta per confermare l’email, poi accedi.";
 }
 
 async function signIn() {
@@ -455,6 +477,7 @@ async function signIn() {
   sbUser = result.data.user;
   try { await saveProfile(); } catch(e) { alert("Profilo: " + e.message); }
   updateOnlineStatus();
+  await ensureGameAssignment();
 }
 
 async function signOutUser() {
@@ -464,36 +487,7 @@ async function signOutUser() {
   sbUser = null; updateOnlineStatus();
 }
 
-function makeGameCode() { return Math.random().toString(36).slice(2,8).toUpperCase(); }
 
-async function createOnlineGame() {
-  if (!sbClient) return alert("Collega Supabase ed effettua l’accesso.");
-  const authResult = await sbClient.auth.getUser();
-  if (authResult.error || !authResult.data.user) {
-    sbUser = null;
-    updateOnlineStatus();
-    return alert("Sessione non valida. Esci dall'account, accedi di nuovo e riprova.");
-  }
-  sbUser = authResult.data.user;
-  const name = document.getElementById("gameName").value.trim() || "Il Piccolo Imprenditore";
-  let result = null;
-  for (let attempt=0; attempt<5; attempt++) {
-    const code = makeGameCode();
-    const inserted = await sbClient.from("pi_games").insert({code:code,name:name,owner_id:sbUser.id});
-    if (inserted.error) {
-      result = inserted;
-    } else {
-      result = await sbClient.from("pi_games").select("id,code").eq("code",code).single();
-    }
-    if (!result.error) break;
-    if (result.error.code !== "23505") return alert("Creazione non riuscita: " + result.error.message);
-  }
-  if (!result || result.error) return alert("Non è stato possibile generare un codice univoco. Riprova.");
-  onlineGameId = result.data.id; localStorage.setItem(SB_GAME_KEY,onlineGameId);
-  updateOnlineStatus();
-  document.getElementById("gameStatus").textContent = "Partita creata. Codice da condividere: " + result.data.code;
-  await loadOnlineGame();
-}
 
 let onlineLoadInProgress = false;
 let gameParticipants = [];
@@ -505,7 +499,7 @@ async function loadOnlineGame(silent = false) {
   if (!sbClient || !sbUser || !onlineGameId || onlineLoadInProgress) return;
   onlineLoadInProgress = true;
   const [game, activities, transactions, members] = await Promise.all([
-    sbClient.from("pi_games").select("current_day,starting_capital").eq("id",onlineGameId).single(),
+    sbClient.from("pi_games").select("name,status,current_day,starting_capital").eq("id",onlineGameId).single(),
     sbClient.from("pi_activities").select("id,owner_user_id,name,description,daily_gross_income,daily_cost,estimated_value,start_day,is_active").eq("game_id",onlineGameId),
     sbClient.from("pi_transactions").select("id,user_id,activity_id,game_day,movement_type,amount,description,is_recurring").eq("game_id",onlineGameId).order("game_day",{ascending:true}),
     sbClient.from("pi_game_members").select("user_id,role").eq("game_id",onlineGameId)
@@ -522,6 +516,9 @@ async function loadOnlineGame(silent = false) {
   if (!profileResult.error) gameParticipants=gameParticipants.map(p=>({...p,nickname:(profileResult.data||[]).find(x=>x.user_id===p.id)?.display_name || (sbUser && p.id===sbUser.id ? (sbUser.email||"").split("@")[0] : "Concorrente")}));
   else gameParticipants=gameParticipants.map(p=>({...p,nickname:sbUser && p.id===sbUser.id ? (sbUser.email||"").split("@")[0] : "Concorrente"}));
   const myProfile=(profileResult.data||[]).find(x=>x.user_id===sbUser.id);
+  document.getElementById("gameStatus").textContent =
+    (game.data.name || "Il Piccolo Imprenditore") + " · " +
+    gameParticipants.length + "/100 partecipanti. Partita assegnata automaticamente.";
   const nicknameInput=document.getElementById("displayName");
   if (myProfile && document.activeElement!==nicknameInput) nicknameInput.value=myProfile.display_name||"";
   state.activities=(activities.data||[]).filter(a=>a.is_active!==false).map(a=>({
@@ -537,18 +534,6 @@ async function loadOnlineGame(silent = false) {
   onlineLoadInProgress = false;
   await loadMarketData();
   if (!silent) document.getElementById("gameStatus").textContent += " Dati online caricati.";
-}
-
-async function joinOnlineGame() {
-  if (!sbClient || !sbUser) return alert("Collega Supabase ed effettua l’accesso.");
-  const code = document.getElementById("joinCode").value.trim().toUpperCase();
-  if (!code) return alert("Inserisci il codice della partita.");
-  const result = await sbClient.rpc("pi_join_game",{game_code:code});
-  if (result.error) return alert("Ingresso non riuscito: " + result.error.message);
-  onlineGameId = result.data; localStorage.setItem(SB_GAME_KEY,onlineGameId);
-  updateOnlineStatus();
-  document.getElementById("gameStatus").textContent = "Sei entrato nella partita. Codice: " + code;
-  await loadOnlineGame();
 }
 
 (function restoreSupabaseConfig() {
