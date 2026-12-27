@@ -291,24 +291,33 @@ let sbClient = null;
 let sbUser = null;
 let onlineGameId = localStorage.getItem(SB_GAME_KEY) || "";
 
-function connectSupabase() {
+async function connectSupabase() {
+  const status = document.getElementById("connectionStatus");
   const url = document.getElementById("sbUrl").value.trim();
   const key = document.getElementById("sbKey").value.trim();
-  if (!url || !key || !window.supabase) { alert("Inserisci URL e Publishable Key validi."); return; }
+  status.textContent = "Controllo dei dati inseriti...";
+  if (!url || !key) { status.textContent = "Errore: inserisci sia Project URL sia Publishable Key."; return; }
+  if (!/^https:\/\/[a-zA-Z0-9-]+\.supabase\.co\/?$/.test(url)) {
+    status.textContent = "Errore: il Project URL deve essere nel formato https://nome-progetto.supabase.co";
+    return;
+  }
+  if (!window.supabase || !window.supabase.createClient) {
+    status.textContent = "Errore: libreria Supabase non caricata. Ricarica la pagina e riprova.";
+    return;
+  }
   try {
-    sbClient = window.supabase.createClient(url, key);
-    localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({url:url,key:key}));
-    document.getElementById("connectionStatus").textContent = "Configurazione salvata. Verifica in corso...";
-    sbClient.auth.getSession().then(function(result) {
-      if (result.error) document.getElementById("connectionStatus").textContent = "Errore: " + result.error.message;
-      else {
-        document.getElementById("connectionStatus").textContent = "Supabase configurato correttamente.";
-        if (result.data.session) sbUser = result.data.session.user;
-        updateOnlineStatus();
-      }
-    });
+    sbClient = window.supabase.createClient(url.replace(/\/$/, ""), key);
+    localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({url:url.replace(/\/$/, ""),key:key}));
+    status.textContent = "Dati salvati. Verifico la connessione...";
+    const result = await sbClient.auth.getSession();
+    if (result.error) { status.textContent = "Errore Supabase: " + result.error.message; return; }
+    status.textContent = "Supabase collegato correttamente. Ora puoi creare un account o accedere.";
+    if (result.data.session) sbUser = result.data.session.user;
+    updateOnlineStatus();
     sbClient.auth.onAuthStateChange(function(event, session) { sbUser = session ? session.user : null; updateOnlineStatus(); });
-  } catch(e) { document.getElementById("connectionStatus").textContent = "Configurazione non valida: " + e.message; }
+  } catch(e) {
+    status.textContent = "Errore di collegamento: " + (e && e.message ? e.message : String(e));
+  }
 }
 
 function updateOnlineStatus() {
