@@ -443,7 +443,8 @@ body::before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradi
 @media(max-width:600px){body::before{background-position:56% center}.panel{background:linear-gradient(155deg,rgba(17,26,40,.91),rgba(11,19,31,.89))}}
 </style>
 <meta name="theme-color" content="#0b1019">
-<link rel="manifest" href="./manifest.webmanifest">
+<link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
+<script>window.cfInstallPrompt=null;window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();window.cfInstallPrompt=event;});</script>
 <link rel="apple-touch-icon" href="./icons/icon-180.png">
 </head>
 <body>
@@ -2032,12 +2033,37 @@ setInterval(()=>{if(!document.hidden && !document.getElementById("academy")?.cla
 setInterval(()=>{if(!document.hidden&&!document.getElementById("academy")?.classList.contains("hidden")&&sbUser&&!quotaSending)refreshQuestionQuota();},60000);
 </script>
 <script>
-(()=>{let deferred=null;const b=document.getElementById("installCapitalForge"),m=document.getElementById("installMessage");
-if("serviceWorker" in navigator && location.protocol==="https:")navigator.serviceWorker.register("./sw.js").catch(()=>{});
-if(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true){b.hidden=true;return;}
-window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferred=event;});
-b.addEventListener("click",async()=>{if(deferred){try{await deferred.prompt();await deferred.userChoice;}catch{}deferred=null;return;}m.textContent=/iPhone|iPad|iPod/i.test(navigator.userAgent)?"Apri con Safari, tocca Condividi e Aggiungi alla schermata Home.":"Apri in Chrome, menu ⋮, Installa app o Aggiungi a schermata Home.";});
-window.addEventListener("appinstalled",()=>{b.hidden=true;m.textContent="";});
+(()=>{
+ const b=document.getElementById("installCapitalForge"),m=document.getElementById("installMessage");
+ const android=/Android/i.test(navigator.userAgent),apple=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+ const instructions=()=>apple?"Safari: tocca Condividi, poi Aggiungi alla schermata Home.":android?"Chrome: tocca ⋮ in alto a destra, scegli Aggiungi a schermata Home, quindi Installa (se disponibile).":"Dal menu del browser seleziona Installa app o Aggiungi a schermata Home.";
+ if(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true){b.hidden=true;return;}
+ let registrationError=false,workerState="non ancora verificata";
+ if("serviceWorker" in navigator && location.protocol==="https:"){
+  navigator.serviceWorker.register("./sw.js").then(()=>{workerState="registrata";}).catch(()=>{registrationError=true;workerState="non disponibile";});
+ }else{registrationError=true;workerState="non supportata";}
+ window.addEventListener("appinstalled",()=>{b.hidden=true;m.textContent="CAPITAL FORGE è stata installata.";});
+ b.addEventListener("click",async()=>{
+  if(window.top!==window.self){m.textContent="Apri questo indirizzo direttamente in Chrome o Safari, fuori dalla finestra di anteprima. "+instructions();return;}
+  const prompt=window.cfInstallPrompt;
+  if(prompt){
+   window.cfInstallPrompt=null;
+   try{
+    await prompt.prompt();
+    const choice=await prompt.userChoice;
+    m.textContent=choice?.outcome==="accepted"?"Installazione richiesta al browser. Controlla la schermata Home.":"Installazione annullata. "+instructions();
+    return;
+   }catch{m.textContent="Chrome non ha aperto la finestra di installazione. "+instructions();}
+  }else{m.textContent=instructions();}
+  if(registrationError)m.textContent+=" Il servizio di installazione non è stato registrato: prova ad aprire il link in una nuova scheda normale (non in incognito).";
+  try{
+   const response=await fetch("./manifest.webmanifest",{credentials:"include",cache:"no-store"});
+   const valid=response.ok&&response.headers.get("content-type")?.includes("json");
+   if(!valid){m.textContent+=" Il file di installazione non è accessibile (controlla di essere connesso al sito privato).";return;}
+   const manifest=await response.json();
+   if(!manifest?.name||!Array.isArray(manifest.icons))m.textContent+=" Il file di installazione non è valido.";
+  }catch{m.textContent+=" Impossibile leggere il file di installazione; verifica la connessione e l’accesso.";}
+ });
 })();
 </script>
 </body>
