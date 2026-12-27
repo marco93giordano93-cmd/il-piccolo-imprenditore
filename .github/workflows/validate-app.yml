@@ -1,0 +1,31 @@
+name: Validate app JavaScript
+on:
+  push:
+    branches:
+      - sviluppo-accademia-ai
+  pull_request:
+    branches:
+      - main
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract inline JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>", html, re.S)
+          if not scripts:
+              raise SystemExit("No inline script found")
+          Path("/tmp/app.js").write_text(scripts[-1], encoding="utf-8")
+          PY
+      - name: Check JavaScript syntax
+        run: node --check /tmp/app.js
