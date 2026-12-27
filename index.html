@@ -485,7 +485,7 @@ function getPasswordChecks(password) {
     upper: /[A-Z]/.test(password),
     lower: /[a-z]/.test(password),
     number: /[0-9]/.test(password),
-    symbol: /[^A-Za-z0-9]/.test(password)
+    symbol: Array.from(password).some(function(ch){ return "!@#$%^&*()_+-=[]{};':\"|<>?,./`~\\".includes(ch); })
   };
 }
 
