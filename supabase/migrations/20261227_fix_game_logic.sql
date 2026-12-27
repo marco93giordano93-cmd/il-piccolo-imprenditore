@@ -47,9 +47,17 @@ begin
   insert into public.pi_transactions (
     game_id, user_id, activity_id, game_day, movement_type, amount, description, is_recurring
   )
-  select a.game_id, a.owner_user_id, a.id, p_game_day,
-    movements.movement_type, movements.amount, movements.description, true
+  select a.game_id, owners.user_id, a.id, p_game_day,
+    movements.movement_type, round(movements.amount * owners.percentage / 100, 2),
+    movements.description, true
   from public.pi_activities a
+  cross join lateral (
+    select sh.user_id, sh.percentage
+    from public.pi_activity_shares sh where sh.activity_id = a.id
+    union all
+    select a.owner_user_id, 100::numeric
+    where not exists (select 1 from public.pi_activity_shares sh where sh.activity_id = a.id)
+  ) owners
   cross join lateral (
     values
       ('income'::text, a.daily_gross_income, 'Reddito ricorrente: ' || a.name),
@@ -57,6 +65,7 @@ begin
   ) as movements(movement_type, amount, description)
   where a.game_id = p_game_id and a.is_active = true
     and a.start_day <= p_game_day and movements.amount > 0
+    and round(movements.amount * owners.percentage / 100, 2) > 0
   on conflict (game_id, user_id, activity_id, game_day, movement_type)
     where is_recurring = true do nothing;
 end;
