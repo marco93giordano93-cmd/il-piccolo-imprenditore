@@ -97,7 +97,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   target_game_id uuid;
 begin
