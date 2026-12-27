@@ -1,4 +1,4 @@
-export const CATEGORIES=Object.freeze(["asset","digital","business","property","partnership"]);
+export const CATEGORIES=Object.freeze(["asset","digital","business","property","partnership","resale","licensing"]);
 export function safeHttps(value) {
   if(typeof value!=="string"||value.length>2000) return null;
   try { const u=new URL(value); if(u.protocol!=="https:"||u.username||u.password||!u.hostname.includes("."))return null; return u.href; }
@@ -52,7 +52,7 @@ export function effectiveMarketStatus(card,now=Date.now()){
   if(card.market_status!=="available"||!Number.isFinite(Date.parse(card.recheck_at))||Date.parse(card.recheck_at)<=now)return "recheck";
   return "available";
 }
-export function eligible(card,profile){return !!profile&&profile.country===card.country&&Number(profile.budget_eur)>=Number(card.min_capital_eur)&&Array.isArray(profile.interests)&&profile.interests.includes(card.category);}
+export function eligible(card,profile){return CATEGORIES.includes(card.category)&&!!profile&&profile.country===card.country&&Number(profile.budget_eur)>=Number(card.min_capital_eur)&&Array.isArray(profile.interests)&&profile.interests.includes(card.category);}
 export function decide(current,action,card,profile,now=Date.now()){
   if(!["rejected","standby","accepted","realized"].includes(action))throw Error("Scelta non valida");
   if(["rejected","realized"].includes(current.decision))throw Error("Scelta definitiva");
