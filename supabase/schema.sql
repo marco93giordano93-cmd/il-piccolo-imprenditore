@@ -23,6 +23,10 @@ create table if not exists public.game_members (
   unique (game_id, id)
 );
 
+-- Garantisce la chiave univoca richiesta dalle chiavi esterne, anche se game_members esisteva già.
+create unique index if not exists game_members_game_id_id_uidx
+  on public.game_members (game_id, id);
+
 create table if not exists public.activities (
   id uuid primary key default gen_random_uuid(),
   game_id uuid not null references public.games(id) on delete cascade,
