@@ -63,7 +63,6 @@ revoke all on public.pi_ai_wallets, public.pi_ai_requests, public.pi_ai_credit_l
   from anon, authenticated;
 grant select on public.pi_ai_wallets, public.pi_ai_requests, public.pi_ai_credit_ledger
   to authenticated;
-grant usage, select on sequence public.pi_ai_credit_ledger_id_seq to authenticated;
 
 create or replace function public.pi_ai_get_wallet()
 returns table(balance_credits bigint)
