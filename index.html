@@ -626,6 +626,7 @@ if (!Number.isFinite(amount) || amount <= 0 || !description) {
 
 const transaction = {
     id: crypto.randomUUID(),
+    userId: sbUser ? sbUser.id : "",
     day: state.day,
     type, amount, description, activityId,
     recurring: false
