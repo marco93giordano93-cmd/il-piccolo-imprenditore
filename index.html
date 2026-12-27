@@ -38,7 +38,7 @@ p:last-child {margin-bottom:0}
 main > section {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;scroll-margin-top:16px}
 main > section.hidden,.hidden {display:none!important}
 #account {grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
-.registration-panel {grid-row:span 2}
+.account-side {display:grid;gap:18px;min-width:0}
 #dashboard {grid-template-columns:minmax(0,1.75fr) minmax(252px,1fr)}
 .dashboard-summary {grid-column:1;grid-row:1}
 .game-progress {grid-column:2;grid-row:1}
@@ -118,6 +118,7 @@ label {display:block;font-size:13px;font-weight:650;color:#3a525c}
   .main-content {padding:22px 15px 36px}
   .page-heading {margin-bottom:17px}
   .panel {padding:16px;border-radius:13px}
+  .account-side {gap:13px}
   main > section {grid-template-columns:minmax(0,1fr);gap:13px}
   .cash-highlight {padding:18px}
   .metric {padding:11px 10px}
@@ -184,6 +185,7 @@ label {display:block;font-size:13px;font-weight:650;color:#3a525c}
     </div>
     <button type="button" onclick="signUp()">Crea account gratuito</button>
   </div>
+  <div class="account-side">
   <div class="panel login-panel">
     <h3>Hai già un account?</h3>
     <label for="loginEmail">Email per accedere</label>
@@ -198,6 +200,7 @@ label {display:block;font-size:13px;font-weight:650;color:#3a525c}
   <div class="panel assignment-panel">
     <h3>Partita</h3>
     <p id="gameStatus" class="note">Dopo la conferma dell'email, il sistema ti assegnerà automaticamente a una partita con meno di 100 partecipanti.</p>
+  </div>
   </div>
 </section>
 
