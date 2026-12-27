@@ -398,7 +398,7 @@ async function ensureGameAssignment() {
       throw (auth.error || new Error("Sessione non valida."));
     }
     sbUser = auth.data.user;
-    const assigned = await sbClient.rpc("pi_assign_game");
+    const assigned = await sbClient.rpc("pi_assign_game", {preferred_game_id: onlineGameId || null});
     if (assigned.error || !assigned.data) {
       status.textContent = "Assegnazione non riuscita: " + (assigned.error ? assigned.error.message : "nessuna partita restituita.");
       throw (assigned.error || new Error("Assegnazione della partita non riuscita."));
