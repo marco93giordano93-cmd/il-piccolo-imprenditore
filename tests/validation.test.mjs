@@ -78,3 +78,24 @@ test('learning activities do not trigger payments, money records, or AI calls',(
  assert.doesNotMatch(learning,/fetch\(|\.rpc\(|\.insert\(|sendAIMessage\(|transactions\.push/);
  assert.match(html,/id="learningProgress" max="5"/);
 });
+test('daily quota validates server counts and fails closed at zero',()=>{
+ const code=src.slice(src.indexOf('function parseQuota('),src.indexOf('async function refreshQuestionQuota('));
+ const {parseQuota}=vm.runInNewContext(code+'\n({parseQuota})');
+ for(const n of [0,1,10])assert.equal(parseQuota([{daily_limit:10,remaining:n}]).remaining,n);
+ for(const n of [-1,11,0.5,'10',null])assert.equal(parseQuota([{daily_limit:10,remaining:n}]),null);
+ assert.equal(parseQuota([{daily_limit:20,remaining:10}]),null);
+ assert.match(src,/quotaRemaining<=0/);
+ assert.match(src,/functions\.invoke\("beta-tutor"/);
+});
+test('quota uses server day, row lock, deduplication and private server reservation',()=>{
+ const draft=fs.readFileSync(new URL('../supabase/drafts/beta-daily-quota.sql',import.meta.url),'utf8');
+ assert.match(draft,/Europe\/Rome/);
+ assert.match(draft,/for update;/i);
+ assert.match(draft,/check\(used between 0 and 10\)/i);
+ assert.match(draft,/on conflict\(request_id\) do nothing/i);
+ assert.match(draft,/grant execute on function public\.pi_cf_reserve_question\(uuid,uuid\) to service_role/);
+ assert.doesNotMatch(draft,/grant execute on function public\.pi_cf_reserve_question\(uuid,uuid\) to authenticated/);
+ const edge=fs.readFileSync(new URL('../supabase/functions/beta-tutor/index.ts',import.meta.url),'utf8');
+ assert.match(edge,/CF_BETA_TUTOR_MODE"\)!=="mock"/);
+ assert.doesNotMatch(edge,/api\.openai\.com/);
+});
