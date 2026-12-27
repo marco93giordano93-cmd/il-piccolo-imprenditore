@@ -189,7 +189,7 @@ section {scroll-margin-top:15px}
   </div>
 
   <div class="panel">
-    <h2>Le tue attività</h2>
+    <h2>Attività della partita</h2>
     <div id="activityList"><p>Non hai ancora avviato attività.</p></div>
   </div>
 </section>
@@ -420,7 +420,7 @@ async function loadOnlineGame(silent = false) {
   onlineLoadInProgress = true;
   const [game, activities, transactions] = await Promise.all([
     sbClient.from("pi_games").select("current_day,starting_capital").eq("id",onlineGameId).single(),
-    sbClient.from("pi_activities").select("id,name,description,daily_gross_income,daily_cost,start_day,is_active").eq("game_id",onlineGameId),
+    sbClient.from("pi_activities").select("id,owner_user_id,name,description,daily_gross_income,daily_cost,start_day,is_active").eq("game_id",onlineGameId),
     sbClient.from("pi_transactions").select("id,activity_id,game_day,movement_type,amount,description,is_recurring").eq("game_id",onlineGameId).order("game_day",{ascending:true})
   ]);
   const failed=[game,activities,transactions].find(x=>x.error);
@@ -431,7 +431,7 @@ async function loadOnlineGame(silent = false) {
   }
   state.day=Number(game.data.current_day||1);
   state.activities=(activities.data||[]).filter(a=>a.is_active!==false).map(a=>({
-    id:a.id,name:a.name,description:a.description||"",
+    id:a.id,ownerId:a.owner_user_id,name:a.name,description:a.description||"",
     income:Number(a.daily_gross_income||0),cost:Number(a.daily_cost||0),startDay:Number(a.start_day||1)
   }));
   state.transactions=(transactions.data||[]).map(t=>({
@@ -534,7 +534,7 @@ if (!name || income < 0 || cost < 0 ||
   }
 
   const activity = {
-    id: crypto.randomUUID(), name, description, income, cost, startDay: state.day
+    id: crypto.randomUUID(), ownerId: sbUser ? sbUser.id : "", name, description, income, cost, startDay: state.day
   };
   if (sbClient && sbUser && onlineGameId) {
     const saved = await sbClient.from("pi_activities").insert({
@@ -707,6 +707,7 @@ function renderActivities() {
   box.innerHTML = state.activities.map(a => `
     <div class="item">
       <strong>${safe(a.name)}</strong>
+      <small>${a.ownerId && sbUser && a.ownerId === sbUser.id ? "Creata da te" : "Creata da un altro concorrente"}</small><br>
       <small>${safe(a.description)}</small><br>
       <small>Entrata giornaliera: ${money(a.income)}</small><br>
       <small>Costo giornaliero: ${money(a.cost)}</small><br>
