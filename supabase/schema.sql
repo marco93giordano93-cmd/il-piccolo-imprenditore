@@ -417,3 +417,6 @@ using (
 )
 with check (seller_user_id=auth.uid() or buyer_user_id=auth.uid());
 
+alter table public.pi_activities
+add column if not exists estimated_value numeric(12,2) not null default 0
+check (estimated_value >= 0);
