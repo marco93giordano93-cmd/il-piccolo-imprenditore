@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://xlgdhdphwcbapkvkkopu.supabase.co wss://xlgdhdphwcbapkvkkopu.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none';">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Capital Forge — Costruisci il tuo futuro giocando</title>
 <style>
@@ -433,7 +434,17 @@ a{color:#f0c77c}
 .journey-step strong{grid-column:1;margin:0}.journey-step p{grid-column:1;margin:0}.journey-step button{grid-column:2;grid-row:1/3;margin:0;text-wrap:wrap}
 @media(max-width:1050px){#dashboard{grid-template-columns:minmax(0,1fr);grid-template-areas:"summary" "next" "goals" "progress" "journey" "recent" "analysis" "results" "report" "competitors"}}
 @media(max-width:560px){.journey-step{grid-template-columns:1fr}.journey-step button{grid-column:1;grid-row:auto;width:100%}.dashboard-summary .cash-highlight{padding:18px}}
+/* Capital Forge: selected executive office background, no modification to image. */
+body{background:#0b1019;position:relative;}
+.app-shell{position:relative;z-index:1}
+body::before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,rgba(8,13,22,.06),rgba(8,13,22,.18)),url('./office-background.webp?v=2') center center / cover no-repeat;pointer-events:none}
+.panel{background:linear-gradient(155deg,rgba(17,26,40,.86),rgba(11,19,31,.85));border-color:#69728066;box-shadow:0 12px 32px #0005}
+.navbar,nav{background-color:rgba(13,20,32,.92)}
+@media(max-width:600px){body::before{background-position:56% center}.panel{background:linear-gradient(155deg,rgba(17,26,40,.91),rgba(11,19,31,.89))}}
 </style>
+<meta name="theme-color" content="#0b1019">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
 </head>
 <body>
 
@@ -454,6 +465,7 @@ a{color:#f0c77c}
   </nav>
 </aside>
 <main id="mainContent" class="main-content">
+<div class="simple-insight" role="status">Beta privata · Accesso riservato ai 10 invitati nel periodo autorizzato dal proprietario. <button id="installCapitalForge" class="secondary" type="button" style="width:auto;min-height:38px;margin:6px 0 0">Installa app</button><p class="note" id="installMessage" aria-live="polite"></p></div>
   <div class="page-heading">
     <h2 id="pageTitle" tabindex="-1">Account / Partita</h2>
   </div>
@@ -737,6 +749,7 @@ a{color:#f0c77c}
   </div>
   <div class="panel opportunity-panel" id="academyOpportunities">
     <h2>Opportunità condivise</h2>
+    <div class="simple-insight" id="oppProgress" role="status">4 occasioni verificate al giorno per 10 concorrenti, cumulabili nel mese. Accedi per consultare i conteggi.</div>
     <p>Le occasioni imprenditoriali selezionate attraverso fonti pubbliche sono condivise con tutti i concorrenti che soddisfano i requisiti dichiarati. Le categorie comprendono rivendita automatizzata, prodotti digitali e licenze, immobili, beni produttivi, attività d’impresa e partnership. Ogni opportunità va verificata per fonte, prezzo, costi, liquidità, rischio di perdita e fattibilità reale prima di qualsiasi decisione. Non costituiscono una valutazione professionale di adeguatezza o una promessa di rendimento.</p>
     <details class="opp-preferences" open id="oppPreferences">
       <summary>Il mio profilo di ricerca (privato)</summary>
@@ -806,6 +819,7 @@ a{color:#f0c77c}
     <h3>9. Accademia AI facoltativa</h3>
     <p>L'Accademia è uno strumento di formazione finanziaria e imprenditoriale. Ogni opportunità concreta deve derivare da fonti effettivamente consultate e datate. La scheda comprende descrizione, link alla fonte originale, verifica della disponibilità, capitale necessario, costi, rischi motivati (basso, medio o alto), piano di sviluppo con azioni e tempi, scenari favorevole, intermedio e sfavorevole con possibili guadagni e perdite, ipotesi e limiti, una lezione economico-finanziaria specifica e link verificabili per approfondire. Non si inventano offerte, dati, rendimenti, probabilità, norme o fonti: in mancanza di verifica l'opportunità non è presentata come disponibile. Le indicazioni legali, fiscali e finanziarie devono basarsi su informazioni pertinenti e aggiornate. L'AI non è un consulente finanziario o legale abilitato e non garantisce guadagni; durante la beta sono escluse proposte e raccomandazioni su azioni quotate, ETF, obbligazioni e titoli di Stato. La teoria su questi strumenti può essere trattata solo in risposta a domande esplicite, senza indicazioni operative. La formazione riguarda esclusivamente l’opportunità proposta o la domanda del concorrente.</p>
     <h3>10. Opportunità condivise e disponibilità del mercato</h3>
+    <p>Per ogni gruppo beta di 10 concorrenti maturano quattro opportunità al giorno, cumulabili per 30 giorni (120 schede distinte, quando verificabili). Le ricerche privilegiano i profili con meno occasioni accessibili, la pubblicazione raggiunge tutti gli idonei. Se un’occasione viene rifiutata o persa per inattività resta conteggiata; una perdita indipendente dalla volontà del concorrente, confermata sulla base di evidenze, genera un recupero individuale. Nessuna garanzia di realizzazione o guadagno.</p>
     <p>Il sistema previsto propone la stessa opportunità reale a tutti i concorrenti delle partite attive che soddisfano i requisiti oggettivi di accesso pertinenti (ad esempio capitale minimo dichiarato, area geografica, interesse e condizioni richieste dall'offerta), senza rivelare i profili, le conversazioni o i patrimoni individuali. L'ammissibilità tecnica non equivale a una valutazione professionale di adeguatezza. La condivisione non attribuisce esclusiva al primo concorrente e non riserva automaticamente l'opportunità.</p>
     <p><strong>Rifiuta:</strong> archivia l'opportunità individualmente senza riproporla allo stesso giocatore. <strong>Standby:</strong> sospende la decisione per un massimo di sette giorni, senza bloccare gli altri concorrenti; allo scadere occorre rivalutare la disponibilità. <strong>Accetta:</strong> manifesta l'intenzione di realizzare l'operazione nel mondo reale entro i termini indicati, senza eseguire acquisti o pagamenti. Solo dopo l'effettiva operazione il giocatore registra l'attività o il movimento reale.</p>
     <p>Se il mercato consente ulteriori partecipazioni, l'opportunità rimane disponibile per gli altri concorrenti idonei. Se fonti aggiornate o fatti verificati indicano che l'offerta è esaurita o non più accessibile, i concorrenti che non ne hanno beneficiato visualizzano lo stato <strong>Scaduta</strong>, con motivazione e data dell'ultima verifica; la lezione resta consultabile. Per chi ha già beneficiato dell'operazione rimane lo storico personale. Quando la disponibilità non è accertabile, lo stato è <strong>Da riverificare</strong>: non si dichiarano esaurimento o disponibilità senza riscontro. Il registro condiviso e gli aggiornamenti di stato sono in collaudo; la funzione sarà resa disponibile dopo la verifica delle fonti, delle autorizzazioni e dei costi della ricerca.</p>
@@ -829,7 +843,7 @@ a{color:#f0c77c}
 </main>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 <script>
 const SB_GAME_KEY = "pi_supabase_game_v1";
 const SUPABASE_URL = "https://xlgdhdphwcbapkvkkopu.supabase.co";
@@ -841,7 +855,7 @@ let assignedLessons=[],questionLessons=[];
 const CF_OPP_CATEGORIES=Object.freeze(["asset","digital","business","property","partnership","resale","licensing"]);
 let onlineGameId = "";
 let ledgerReady=false, scoreInputs=[], loadedAccount="", onlineLoadGeneration=0;
-const CF_AI_ENABLED=false, CF_MARKET_ENABLED=false;
+let CF_AI_ENABLED=false; const CF_MARKET_ENABLED=false;
 
 const CF_QUOTA_PREVIEW=false;
 let quotaRemaining=null,quotaLoading=false,quotaSending=false,quotaRevision=0;
@@ -860,15 +874,16 @@ function parseQuota(data){
 }
 async function refreshQuestionQuota(){
   if(CF_QUOTA_PREVIEW){if(quotaRemaining===null)quotaRemaining=10;document.getElementById("quotaNotice").textContent="Esempio interattivo: saldo dimostrativo, nessun consumo API. Al ricaricamento si azzera.";renderQuota();return;}
-  if(!sbUser||!sbClient){quotaRemaining=null;renderQuota();return;}
+  if(!sbUser||!sbClient){CF_AI_ENABLED=false;quotaRemaining=null;renderQuota();return;}
   const user=sbUser.id,revision=++quotaRevision;quotaLoading=true;renderQuota();
   try{
-    const result=await sbClient.rpc("pi_cf_question_quota");
+    const [result,enabled]=await Promise.all([sbClient.rpc("pi_cf_question_quota"),sbClient.rpc("pi_cf_ai_status")]);
     if(sbUser?.id!==user||revision!==quotaRevision)return;
+    CF_AI_ENABLED=!enabled.error&&enabled.data===true;
     const quota=!result.error&&parseQuota(result.data);
     quotaRemaining=quota?quota.remaining:null;
     document.getElementById("quotaNotice").textContent=quota?(!CF_AI_ENABLED?"Saldo letto dal server. Tutor sospeso fino al collaudo.":"Ogni domanda accettata scala una unità."):"Contatore server non ancora disponibile.";
-  }catch{if(sbUser?.id===user&&revision===quotaRevision){quotaRemaining=null;document.getElementById("quotaNotice").textContent="Non è possibile leggere il saldo."}}
+  }catch{if(sbUser?.id===user&&revision===quotaRevision){CF_AI_ENABLED=false;quotaRemaining=null;document.getElementById("quotaNotice").textContent="Non è possibile leggere il saldo."}}
   finally{if(revision===quotaRevision){quotaLoading=false;renderQuota();}}
 }
 
@@ -910,7 +925,7 @@ async function connectSupabase() {
 function updateOnlineStatus() {
   const identity=sbUser?.id||"";
   if(identity!==loadedAccount) {
-    loadedAccount=identity; quotaRevision++; quotaRemaining=null; quotaLoading=false; quotaSending=false; document.getElementById("quotaNotice").textContent="Accedi per consultare il saldo personale.";renderQuota(); dashboardPeriod="month"; onlineLoadGeneration++; onlineGameId=""; ledgerReady=false; scoreInputs=[];
+    loadedAccount=identity; CF_AI_ENABLED=false;quotaRevision++; quotaRemaining=null; quotaLoading=false; quotaSending=false; document.getElementById("quotaNotice").textContent="Accedi per consultare il saldo personale.";renderQuota(); dashboardPeriod="month"; onlineLoadGeneration++; onlineGameId=""; ledgerReady=false; scoreInputs=[];
     state=emptyState(); gameParticipants=[]; activityShares=[]; marketOffers=[]; gamePartnerships=[];
     document.getElementById("aiConversation").replaceChildren();
     document.getElementById("aiMessage").value="";
@@ -1238,6 +1253,7 @@ function oppClear(){
   oppLoadVersion++;oppProfileUser="";oppLastSnapshot="";oppLoading=false;assignedLessons=[];questionLessons=[];renderLearning();
   const feed=document.getElementById("oppFeed");if(feed)feed.replaceChildren();
   const status=document.getElementById("oppStatus");if(status)status.textContent="Accedi per consultare le opportunità.";
+  const progress=document.getElementById("oppProgress");if(progress)progress.textContent="4 occasioni verificate al giorno per 10 concorrenti, cumulabili nel mese.";
   const country=document.getElementById("oppCountry"),budget=document.getElementById("oppBudget");
   if(country)country.value="";if(budget)budget.value="";
   document.querySelectorAll('input[name="oppInterest"]').forEach(x=>x.checked=false);
@@ -1266,6 +1282,7 @@ function oppRender(rows,userId){
     card.append(oppNode("p","Stato mercato: "+(oppLabels[state]||"Da riverificare")+" · Verifica: "+oppDate(o.checked_at),"note"),oppNode("p",o.market_reason||"","note"));
     if(decision==="standby")card.append(oppNode("p","Standby fino al "+oppDate(entry.standby_until)+". Nessuna prenotazione.","note"));
     if(decision==="accepted")card.append(oppNode("p","Intenzione registrata. Non è stato eseguito alcun investimento.","note"));
+    if(entry.market_blocked_at)card.append(oppNode("p",entry.replacement_id?"Occasione esterna non sfruttabile: sostituita.":"Occasione esterna non sfruttabile: recupero in attesa.","note"),oppNode("p",entry.market_blocked_reason||"","note"));
     if(entry.eligible===false&&decision!=="realized"&&decision!=="rejected")card.append(oppNode("p","Il profilo dichiarato non soddisfa più i requisiti attuali.","note"));
     const original=oppLink(o.source_url,"Fonte originale");if(original)card.append(original);
     const evidence=oppLink(o.market_evidence_url,"Fonte dell'ultima verifica del mercato");if(evidence)card.append(evidence);
@@ -1278,7 +1295,7 @@ function oppRender(rows,userId){
     const links=oppNode("details");links.append(oppNode("summary","Fonti e approfondimenti"));
     for(const src of Array.isArray(o.sources)?o.sources:[]){const a=oppLink(src.url,src.title||src.url);if(a)links.append(a);}
     card.append(links);
-    if(decision!=="rejected"&&decision!=="realized"){
+    if(decision!=="rejected"&&decision!=="realized"&&!entry.market_blocked_at){
       const actions=oppNode("div",undefined,"opp-actions");
       const add=(name,action,style)=>{const b=oppNode("button",name,style);b.type="button";b.addEventListener("click",()=>oppDecide(o.id,action,userId));actions.append(b);};
       if(state==="available"&&entry.eligible&&decision!=="accepted"){add("Accetta","accepted");if(decision!=="standby")add("Standby","standby","secondary");}
@@ -1305,9 +1322,11 @@ async function loadOpportunities(silent=false){
       oppProfileUser=userId;document.getElementById("oppPreferences").open=!p.data;
     }
     const refreshed=await sbClient.rpc("pi_opportunity_refresh");if(refreshed.error)throw refreshed.error;
-    const result=await sbClient.rpc("pi_opportunity_feed");
+    const [result,quota]=await Promise.all([sbClient.rpc("pi_opportunity_feed"),sbClient.rpc("pi_cf_opportunity_progress")]);
     if(version!==oppLoadVersion||sbUser?.id!==userId)return;
     if(result.error)throw result.error;
+    const q=quota.data;const qp=document.getElementById("oppProgress");
+    if(qp){if(!quota.error&&q&&Number.isInteger(q.published)&&Number.isInteger(q.target_today)){qp.textContent="Gruppo: "+q.published+" / "+q.target_today+" opportunità maturate; obiettivo mensile "+q.month_target+". Da recuperare: "+Math.max(0,q.target_today-q.published)+". Le tue occasioni: "+q.personal_received+". Sostituzioni in attesa: "+q.personal_recovery+".";}else qp.textContent="Quota non disponibile; nessuna occasione verrà inventata."; }
     const snapshot=JSON.stringify(result.data);
     if(snapshot!==oppLastSnapshot || !silent){oppRender(result.data,userId);oppLastSnapshot=snapshot;status.textContent="Elenco aggiornato. Le occasioni scadute e le lezioni rimangono nello storico.";}
   }catch(e){if(version===oppLoadVersion&&sbUser?.id===userId){document.getElementById("oppFeed").replaceChildren();assignedLessons=[];renderLearning();status.textContent="Archivio non ancora disponibile o collegamento non riuscito. Riprova più tardi.";oppLastSnapshot="";}}
@@ -1434,7 +1453,7 @@ async function advanceDay(){
 
 
 async function sendAIMessage() {
-  if(!CF_AI_ENABLED)return; // No paid API calls in this build.
+  if(!CF_AI_ENABLED)return; // Server must also authorize launch and positive budget.
   const input=document.getElementById("aiMessage"),status=document.getElementById("aiStatus"),conversation=document.getElementById("aiConversation");
   const message=input.value.trim();
   if(quotaSending||quotaLoading||quotaRemaining===null||quotaRemaining<=0)return;
@@ -2011,6 +2030,15 @@ renderQuota();
 render();
 setInterval(()=>{if(!document.hidden && !document.getElementById("academy")?.classList.contains("hidden") && sbUser && onlineGameId)loadOpportunities(true);},60000);
 setInterval(()=>{if(!document.hidden&&!document.getElementById("academy")?.classList.contains("hidden")&&sbUser&&!quotaSending)refreshQuestionQuota();},60000);
+</script>
+<script>
+(()=>{let deferred=null;const b=document.getElementById("installCapitalForge"),m=document.getElementById("installMessage");
+if("serviceWorker" in navigator && location.protocol==="https:")navigator.serviceWorker.register("./sw.js").catch(()=>{});
+if(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true){b.hidden=true;return;}
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferred=event;});
+b.addEventListener("click",async()=>{if(deferred){try{await deferred.prompt();await deferred.userChoice;}catch{}deferred=null;return;}m.textContent=/iPhone|iPad|iPod/i.test(navigator.userAgent)?"Apri con Safari, tocca Condividi e Aggiungi alla schermata Home.":"Apri in Chrome, menu ⋮, Installa app o Aggiungi a schermata Home.";});
+window.addEventListener("appinstalled",()=>{b.hidden=true;m.textContent="";});
+})();
 </script>
 </body>
 </html>
