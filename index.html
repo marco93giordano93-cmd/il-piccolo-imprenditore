@@ -403,6 +403,36 @@ a{color:#f0c77c}
 .quota-count{font-size:clamp(25px,4vw,36px);font-weight:780;letter-spacing:-.04em;color:#eac67e;font-variant-numeric:tabular-nums}
 .quota-card progress{display:block;width:100%;margin:12px 0;color:#4bdfac;accent-color:#4bdfac}
 .quota-card p{margin:5px 0;font-size:13px}
+
+/* Beginner-first dashboard: essential figures first; analysis on demand. */
+#dashboard{grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);grid-template-areas:"summary next" "summary goals" "journey progress" "analysis analysis" "results report" "recent competitors";align-items:start}
+#dashboard .next-step-panel{grid-area:next}
+#dashboard .journey-panel{grid-area:journey}
+#dashboard .dashboard-summary{align-self:start}
+#dashboard .next-step-panel h3{margin-bottom:8px}
+.next-step-panel{border-color:#b08b5277;background:linear-gradient(150deg,#233244,#141f2b 82%)}
+.next-step-panel .next-title{font-size:clamp(20px,2.4vw,25px);line-height:1.25;color:#f3d396;letter-spacing:-.02em;margin:8px 0}
+.next-step-panel p{font-size:14px}
+.next-step-panel .next-actions{display:grid;grid-template-columns:1fr;gap:7px}
+.next-step-panel button{margin:0}
+.dashboard-summary .cash-highlight{padding:24px;margin-bottom:12px}
+.dashboard-summary .cash-highlight>strong{font-variant-numeric:tabular-nums}
+.dashboard-summary .hero-bottom>div strong{color:#f4f6fb}
+.dashboard-summary .hero-bottom>div strong.green{color:var(--green)}
+.dashboard-summary .hero-bottom>div strong.red{color:var(--red)}
+.metric-explainer{display:block;color:var(--muted);font-size:12px;margin:6px 0 0;line-height:1.35}
+.simple-insight{padding:12px 14px;background:#0d1925;border:1px solid #2a4356;border-radius:12px;margin:0 0 12px;color:#c6d6e5;font-size:14px}
+.dashboard-more{padding-top:12px;border-top:1px solid #314356;margin-top:12px}
+.dashboard-more summary,.dashboard-collapsible>summary{cursor:pointer;list-style-position:inside;color:#f0d195;font-weight:700;font-size:15px;line-height:1.5}
+.dashboard-more summary:focus-visible,.dashboard-collapsible>summary:focus-visible{outline:2px solid #efcc89;outline-offset:3px;border-radius:4px}
+.dashboard-more[open] summary,.dashboard-collapsible[open]>summary{margin-bottom:14px}
+.dashboard-collapsible:not([open]){padding-top:19px;padding-bottom:19px}
+.dashboard-collapsible>summary small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin:5px 0 0}
+.journey-row{display:flex;flex-direction:column;gap:8px}
+.journey-step{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;padding:12px}
+.journey-step strong{grid-column:1;margin:0}.journey-step p{grid-column:1;margin:0}.journey-step button{grid-column:2;grid-row:1/3;margin:0;text-wrap:wrap}
+@media(max-width:1050px){#dashboard{grid-template-columns:minmax(0,1fr);grid-template-areas:"summary" "next" "goals" "progress" "journey" "recent" "analysis" "results" "report" "competitors"}}
+@media(max-width:560px){.journey-step{grid-template-columns:1fr}.journey-step button{grid-column:1;grid-row:auto;width:100%}.dashboard-summary .cash-highlight{padding:18px}}
 </style>
 </head>
 <body>
@@ -474,99 +504,55 @@ a{color:#f0c77c}
 </section>
 
 <section id="dashboard" class="hidden" aria-labelledby="pageTitle">
-  <div class="panel journey-panel">
-    <h3>Il tuo percorso</h3>
-    <p id="journeyProgressText" class="note" role="status">Inizia senza investire denaro.</p>
-    <progress id="journeyProgress" max="3" value="0" aria-label="Passaggi introduttivi completati"></progress>
-    <div class="journey-row">
-      <div class="journey-step"><strong id="journeyGoal">1. Definisci un obiettivo</strong><p class="note">Una meta personale, non una promessa di rendimento.</p><button type="button" class="secondary" onclick="document.getElementById('monthlyGoal').focus()">Imposta obiettivo</button></div>
-      <div class="journey-step"><strong id="journeyLearn">2. Studia un’opportunità</strong><p class="note">Consulta la lezione di un’opportunità assegnata o poni una domanda al tutor.</p><button type="button" class="secondary" onclick="showSection('academy');academyTab('formazione')">Apri formazione</button></div>
-      <div class="journey-step"><strong id="journeyLedger">3. Esplora il registro</strong><p class="note">Registra solo incassi o spese realmente avvenuti.</p><button type="button" class="secondary" onclick="visitLedger()">Apri movimenti</button></div>
-    </div>
-    <p class="note">Il percorso non attribuisce denaro, punti in classifica o vantaggi competitivi. I progressi formativi sono salvati su questo dispositivo dopo l'accesso.</p>
-  </div>
-
   <div class="panel dashboard-summary">
-    <h3>Il mio quadro della situazione</h3>
+    <h3>I miei soldi</h3>
     <div class="cash-highlight">
-      <small class="hero-label">Patrimonio stimato</small>
-      <strong id="estimatedWealth">500,00 €</strong>
-      <p class="hero-note">Liquidità registrata + valore dichiarato delle attività possedute. Non è una valutazione verificata.</p>
+      <small class="hero-label">Quanto mi resta</small>
+      <strong id="cash">—</strong>
+      <p class="hero-note">Capitale iniziale + soldi incassati − soldi spesi. È il saldo che hai registrato, non quello della banca.</p>
       <div class="hero-bottom">
-        <div><small>Liquidità disponibile</small><strong id="cash">500,00 €</strong></div>
-        <div><small>Entrata netta cumulata</small><strong id="net">0,00 €</strong></div>
+        <div><small>Risultato di questo mese</small><strong id="monthly">—</strong><span class="metric-explainer">Incassi meno spese del mese.</span></div>
+        <div><small>Risultato dall’inizio</small><strong id="net">—</strong><span class="metric-explainer">Incassi meno spese di tutta la partita.</span></div>
       </div>
     </div>
+    <p id="simpleInsight" class="simple-insight" role="status">Accedi per consultare i tuoi risultati.</p>
     <div class="grid">
-      <div class="metric">
-        <small>Reddito giornaliero previsto netto</small>
-        <strong class="green" id="daily">0,00 €</strong>
-      </div>
-      <div class="metric">
-        <small>Reddito mensile previsto netto</small>
-        <strong class="green" id="forecast">0,00 €</strong>
-      </div>
-      <div class="metric">
-        <small>Reddito mensile effettivo netto</small>
-        <strong id="monthly">0,00 €</strong>
-      </div>
-      <div class="metric">
-        <small>Attività avviate</small>
-        <strong id="activityCount">0</strong>
-      </div>
+      <div class="metric"><small>Le mie attività</small><strong id="activityCount">0</strong><span class="metric-explainer">Progetti già avviati.</span></div>
+      <div class="metric"><small>Totale di ciò che possiedo (stima)</small><strong id="estimatedWealth">—</strong><span class="metric-explainer">Saldo + valore dichiarato delle attività.</span></div>
     </div>
-    <p class="note">
-      Il reddito previsto è una proiezione al ritmo attuale.
-      Il reddito effettivo considera esclusivamente i movimenti confermati dal concorrente. Le registrazioni pregresse non confermate restano nello storico, escluse dai risultati. La piattaforma non verifica gli incassi presso la banca.
-    </p>
-
-    <div id="forecastComparison" class="note"></div>
+    <details class="dashboard-more">
+      <summary>Quanto potrei guadagnare? <span class="metric-explainer">Previsioni, non soldi già incassati</span></summary>
+      <div class="grid">
+        <div class="metric"><small>Stima al giorno</small><strong id="daily">—</strong></div>
+        <div class="metric"><small>Stima al mese</small><strong id="forecast">—</strong></div>
+      </div>
+      <p class="note">Stime ricavate dai dati dichiarati sulle attività. I risultati possono essere diversi, anche negativi.</p>
+      <div id="forecastComparison" class="note"></div>
+    </details>
     <div class="ledger-quality">
       <div><strong id="ledgerQualityTitle">Stato del registro</strong><p id="ledgerQualityText">Verifica i movimenti registrati.</p></div>
-      <button type="button" class="secondary" onclick="showSection('transactions')">Vai ai movimenti</button>
+      <button type="button" class="secondary" onclick="showSection('transactions')">I miei movimenti</button>
     </div>
   </div>
-  <div class="panel dashboard-analysis">
-    <div class="dashboard-section-head">
-      <div><h3>Analisi del flusso di cassa</h3><p class="note" id="periodLabel">Seleziona un periodo</p></div>
-      <div class="dashboard-periods" role="group" aria-label="Periodo di analisi">
-        <button type="button" data-period="week" aria-pressed="false" onclick="setDashboardPeriod('week')">7 giorni</button>
-        <button type="button" data-period="month" aria-pressed="true" onclick="setDashboardPeriod('month')">Mese</button>
-        <button type="button" data-period="all" aria-pressed="false" onclick="setDashboardPeriod('all')">Partita</button>
-      </div>
+  <div class="panel next-step-panel">
+    <h3>Da dove comincio?</h3>
+    <p id="nextStepTitle" class="next-title">Fai un passo alla volta</p>
+    <p id="nextStepText">Esplora il progetto prima di decidere se impegnare capitale reale.</p>
+    <div class="next-actions">
+      <button id="nextStepButton" type="button" onclick="openNextStep()">Esplora le opportunità</button>
+      <button type="button" class="secondary" onclick="showSection('academy');academyTab('opportunita')">Vai all’Accademia AI</button>
     </div>
-    <div class="period-figures">
-      <div class="metric"><small>Entrate effettive</small><strong class="green" id="periodIncome">—</strong></div>
-      <div class="metric"><small>Uscite effettive</small><strong class="red" id="periodExpense">—</strong></div>
-      <div class="metric"><small>Netto effettivo</small><strong id="periodNet">—</strong></div>
-    </div>
-    <div id="cashflowCompare" class="cashflow-compare" aria-label="Entrate e uscite nel periodo"></div>
-    <p id="periodRecurring" class="note"></p>
-    <div class="trend">
-      <h3>Liquidità per mese di gioco</h3>
-      <p class="trend-sub">Capitale iniziale più flussi effettivi confermati. Non è un saldo bancario.</p>
-      <div id="balanceSeries" class="balance-series"></div>
-    </div>
-    <div class="trend">
-      <h3>Andamento dei movimenti netti</h3>
-      <p class="trend-sub">Entrate meno uscite registrate per mese di gioco.</p>
-      <div id="personalTrend" class="trend-chart">
-        <p class="trend-empty">Il grafico si aggiornerà quando registrerai i tuoi movimenti.</p>
-      </div>
-    </div>
+    <p class="note" style="margin-top:12px">Non devi spendere per partecipare. Valuta sempre costi e rischi prima di decidere.</p>
   </div>
-
   <div class="panel">
-    <h3>I miei obiettivi</h3>
-    <label for="monthlyGoal">Obiettivo mensile di reddito effettivo netto (€)</label>
+    <h3>Il mio obiettivo mensile</h3>
+    <label for="monthlyGoal">Quanto vorrei ottenere al mese, dopo le spese (€)</label>
     <input id="monthlyGoal" type="number" min="0" max="100000000" step="0.01" placeholder="Imposta un obiettivo">
-    <button class="secondary" onclick="savePersonalGoal()">Salva obiettivo</button>
+    <button class="secondary" onclick="savePersonalGoal()">Salva obiettivo</button><p class="note">Un obiettivo non è un obbligo di investimento né una promessa di rendimento.</p>
     <p id="goalStatus" class="note"></p>
     <progress id="goalProgress" max="100" value="0" aria-label="Obiettivo mensile"></progress>
     <p id="weeklyReview" class="note"></p>
   </div>
-  <div class="panel"><h3>Risultati delle mie attività</h3><div id="activityResults"></div></div>
-  <div class="panel"><h3>Report mensile</h3><div id="monthlyReport"></div><p class="note">Il patrimonio corrente è una stima; senza rilevazioni storiche non ricostruiamo patrimoni passati.</p></div>
   <div class="panel game-progress">
     <h3>La tua partita</h3>
     <div class="grid">
@@ -588,15 +574,60 @@ a{color:#f0c77c}
     <p class="note">Avanzare il giorno non produce incassi o spese: registra ogni movimento realmente avvenuto nella sezione Movimenti.</p>
   </div>
 
-  <div class="panel competitors-panel">
-    <h3>Situazione degli altri concorrenti</h3>
-    <div id="competitorDashboard"><p>Le situazioni degli altri partecipanti verranno mostrate qui.</p></div>
+  <div class="panel journey-panel">
+    <h3>Il tuo percorso</h3>
+    <p id="journeyProgressText" class="note" role="status">Inizia senza investire denaro.</p>
+    <progress id="journeyProgress" max="3" value="0" aria-label="Passaggi introduttivi completati"></progress>
+    <div class="journey-row">
+      <div class="journey-step"><strong id="journeyGoal">1. Definisci un obiettivo</strong><p class="note">Una meta personale, non una promessa di rendimento.</p><button type="button" class="secondary" onclick="document.getElementById('monthlyGoal').focus()">Imposta obiettivo</button></div>
+      <div class="journey-step"><strong id="journeyLearn">2. Studia un’opportunità</strong><p class="note">Consulta la lezione di un’opportunità assegnata o poni una domanda al tutor.</p><button type="button" class="secondary" onclick="showSection('academy');academyTab('formazione')">Apri formazione</button></div>
+      <div class="journey-step"><strong id="journeyLedger">3. Esplora il registro</strong><p class="note">Registra solo incassi o spese realmente avvenuti.</p><button type="button" class="secondary" onclick="visitLedger()">Apri movimenti</button></div>
+    </div>
+    <p class="note">Il percorso non attribuisce denaro, punti in classifica o vantaggi competitivi. I progressi formativi sono salvati su questo dispositivo dopo l'accesso.</p>
   </div>
+
 
   <div class="panel recent-panel">
     <h3>I miei ultimi movimenti</h3>
     <div id="recent"><p>Nessun movimento registrato.</p></div>
   </div>
+  <details class="panel dashboard-analysis dashboard-collapsible"><summary>Grafici e analisi <small>Scopri quanto hai incassato, speso e come cambia il saldo.</small></summary>
+    <div class="dashboard-section-head">
+      <div><h3>Incassi e spese nel tempo</h3><p class="note" id="periodLabel">Seleziona un periodo</p></div>
+      <div class="dashboard-periods" role="group" aria-label="Periodo di analisi">
+        <button type="button" data-period="week" aria-pressed="false" onclick="setDashboardPeriod('week')">7 giorni</button>
+        <button type="button" data-period="month" aria-pressed="true" onclick="setDashboardPeriod('month')">Mese</button>
+        <button type="button" data-period="all" aria-pressed="false" onclick="setDashboardPeriod('all')">Partita</button>
+      </div>
+    </div>
+    <div class="period-figures">
+      <div class="metric"><small>Entrate effettive</small><strong class="green" id="periodIncome">—</strong></div>
+      <div class="metric"><small>Uscite effettive</small><strong class="red" id="periodExpense">—</strong></div>
+      <div class="metric"><small>Netto effettivo</small><strong id="periodNet">—</strong></div>
+    </div>
+    <div id="cashflowCompare" class="cashflow-compare" aria-label="Entrate e uscite nel periodo"></div>
+    <p id="periodRecurring" class="note"></p>
+    <div class="trend">
+      <h3>Soldi rimasti, mese per mese</h3>
+      <p class="trend-sub">Capitale iniziale più flussi effettivi confermati. Non è un saldo bancario.</p>
+      <div id="balanceSeries" class="balance-series"></div>
+    </div>
+    <div class="trend">
+      <h3>Quanto hai guadagnato o perso</h3>
+      <p class="trend-sub">Entrate meno uscite registrate per mese di gioco.</p>
+      <div id="personalTrend" class="trend-chart">
+        <p class="trend-empty">Il grafico si aggiornerà quando registrerai i tuoi movimenti.</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="panel dashboard-collapsible"><summary>Come vanno le mie attività?</summary><div id="activityResults"></div></details>
+  <details class="panel dashboard-collapsible"><summary>Riepiloghi dei mesi precedenti</summary><div id="monthlyReport"></div><p class="note">Il patrimonio corrente è una stima; senza rilevazioni storiche non ricostruiamo patrimoni passati.</p></details>
+  <details class="panel competitors-panel dashboard-collapsible">
+    <summary>Situazione degli altri concorrenti</summary>
+    <div id="competitorDashboard"><p>Le situazioni degli altri partecipanti verranno mostrate qui.</p></div>
+  </details>
+
 </section>
 
 <section id="activities" class="hidden">
@@ -1752,6 +1783,26 @@ function academyTab(area){
   if(area==="formazione")renderLearning();
   document.querySelectorAll("[data-academy]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.academy===area)));
 }
+
+function beginnerStep(hasAccount,ready,activityCount,rows,net){
+  if(!hasAccount)return {section:"account",title:"Inizia dal tuo account",text:"Registrati gratuitamente e conferma l’indirizzo email. Potrai esplorare il gioco senza investire.",button:"Registrati o accedi",insight:"Accedi per vedere i tuoi soldi registrati."};
+  if(!ready)return {section:"academy",title:"Conosci le opportunità",text:"Puoi imparare come funziona il progetto mentre viene verificato il registro dei movimenti.",button:"Esplora le opportunità",insight:"I risultati non sono ancora disponibili. Non mostriamo cifre incomplete."};
+  const insight=!rows.length?"Non hai ancora registrato incassi o spese. Il saldo mostra il capitale iniziale.":net>0?"Dall’inizio hai incassato più di quanto hai speso.":net<0?"Dall’inizio hai speso più di quanto hai incassato. Puoi riesaminare i costi senza fare nuovi acquisti.":"Dall’inizio incassi e spese si equivalgono.";
+  if(!activityCount)return {section:"academy",title:"Esplora senza impegno",text:"Consulta le opportunità e le relative analisi. Registra un’attività solo se l’hai realmente avviata.",button:"Esplora le opportunità",insight};
+  if(!rows.length)return {section:"transactions",title:"Tieni traccia dei tuoi soldi",text:"Quando ricevi o spendi denaro per un’attività, registralo. Non inserire movimenti ipotetici.",button:"Apri il registro",insight};
+  return {section:"transactions",title:"Controlla come sta andando",text:"Rivedi incassi e spese; verifica il risultato reale prima di considerare altre opportunità.",button:"Rivedi i movimenti",insight};
+}
+let nextDashboardSection="account";
+function openNextStep(){showSection(nextDashboardSection);if(nextDashboardSection==="academy")academyTab("opportunita");}
+function renderBeginnerDashboard(activities,rows,net){
+  const step=beginnerStep(!!sbUser,!!ledgerReady,activities.length,rows,net);
+  nextDashboardSection=step.section;
+  document.getElementById("nextStepTitle").textContent=step.title;
+  document.getElementById("nextStepText").textContent=step.text;
+  document.getElementById("nextStepButton").textContent=step.button;
+  document.getElementById("simpleInsight").textContent=step.insight;
+}
+
 function render() {
   const day = state.day;
   const month = Math.min(6, Math.ceil(day / 30));
@@ -1780,8 +1831,8 @@ function render() {
   document.getElementById("day").textContent = day + " / 180";
   document.getElementById("gameProgress").value = Math.max(0, Math.min(180, Number(day) || 0));
   document.getElementById("month").textContent = month + " / 6";
-  document.getElementById("daily").textContent = money(daily);
-  document.getElementById("forecast").textContent = money(forecast);
+  document.getElementById("daily").textContent = ledgerReady?money(daily):"—";
+  document.getElementById("forecast").textContent = ledgerReady?money(forecast):"—";
   document.getElementById("monthly").textContent = ledgerReady?money(monthly.net):"—";
   document.getElementById("net").textContent = ledgerReady?(all.net > 0 ? "+" : "") + money(all.net):"—";
   document.getElementById("cash").textContent = ledgerReady?money(state.cash):"—";
@@ -1790,8 +1841,8 @@ function render() {
   renderPersonalTrend(myTransactions, day);
   [["daily", daily], ["forecast", forecast], ["monthly", monthly.net], ["net", all.net]].forEach(([id, value]) => {
     const element = document.getElementById(id);
-    element.classList.toggle("green", value > 0);
-    element.classList.toggle("red", value < 0);
+    element.classList.toggle("green", ledgerReady&&value > 0);
+    element.classList.toggle("red", ledgerReady&&value < 0);
   });
 
   const onlineMode = Boolean(sbClient && sbUser && onlineGameId);
@@ -1800,6 +1851,7 @@ function render() {
   document.getElementById("transactionSubmit").disabled=!ledgerReady;
   renderPersonalPlan(myActivities,myTransactions,day);
   renderJourney();
+  renderBeginnerDashboard(myActivities,myTransactions,all.net);
   renderAdvancedDashboard(myActivities,state.transactions.filter(t=>sbUser&&t.userId===sbUser.id),day,daily);
   document.getElementById("resetTransactionsButton").disabled = onlineMode;
   document.getElementById("resetAllButton").disabled = onlineMode;
