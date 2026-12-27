@@ -377,7 +377,12 @@ async function createOnlineGame() {
   let result = null;
   for (let attempt=0; attempt<5; attempt++) {
     const code = makeGameCode();
-    result = await sbClient.from("pi_games").insert({code:code,name:name,owner_id:sbUser.id}).select("id,code").single();
+    const inserted = await sbClient.from("pi_games").insert({code:code,name:name,owner_id:sbUser.id});
+    if (inserted.error) {
+      result = inserted;
+    } else {
+      result = await sbClient.from("pi_games").select("id,code").eq("code",code).single();
+    }
     if (!result.error) break;
     if (result.error.code !== "23505") return alert("Creazione non riuscita: " + result.error.message);
   }
