@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const src=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
+const src=[...html.matchAll(/<script>\s*([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(x=>x.includes('const SUPABASE_URL'));
 const sql=fs.readFileSync(new URL('../supabase/drafts/real-ledger-security.sql',import.meta.url),'utf8');
 const funcs=src.slice(src.indexOf('function confirmedTransactions'),src.indexOf('async function addTransaction'));
 const series=src.slice(src.indexOf('function monthlyNetSeries'),src.indexOf('function renderPersonalTrend'));
