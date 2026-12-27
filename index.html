@@ -397,6 +397,12 @@ a{color:#f0c77c}
 .learning-card a{color:#8edfc7;overflow-wrap:anywhere}
 .learning-card .lesson-feedback{min-height:1.2em;margin:8px 0}
 @media(max-width:1050px){#dashboard{grid-template-areas:"summary" "progress" "analysis" "goals" "journey" "report" "results" "competitors" "recent"}}
+
+.quota-card{background:#101b28;border:1px solid #3b5062;border-radius:14px;padding:17px;margin:17px 0}
+.quota-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.quota-count{font-size:clamp(25px,4vw,36px);font-weight:780;letter-spacing:-.04em;color:#eac67e;font-variant-numeric:tabular-nums}
+.quota-card progress{display:block;width:100%;margin:12px 0;color:#4bdfac;accent-color:#4bdfac}
+.quota-card p{margin:5px 0;font-size:13px}
 </style>
 </head>
 <body>
@@ -730,6 +736,13 @@ a{color:#f0c77c}
     <p><strong>Formazione per chi investe e opera con capitale reale.</strong> L'Accademia AI è un percorso facoltativo di formazione e crescita finanziaria pensato per aiutarti a riconoscere, comprendere e valutare opportunità economiche concrete anche nel mondo reale.</p>
     <p>Puoi approfondire idee imprenditoriali, investimenti immobiliari e finanziari, partecipazioni, attività digitali, automazioni, partnership e altri modelli di reddito. L'AI ti aiuta a ragionare su capitale necessario, costi, flussi di cassa, rischi, scenari e sostenibilità, sviluppando gradualmente la tua intelligenza finanziaria.</p>
     <p>Il gioco resta completamente gratuito anche senza usare l'Accademia. L'uso dell'AI è facoltativo e, quando verrà attivato il servizio commerciale, sarà pagato soltanto da chi lo utilizza. Le analisi non garantiscono rendimenti. Le decisioni, gli investimenti e i pagamenti avvengono nel mondo reale, sotto la responsabilità del partecipante: l’app non esegue operazioni finanziarie.</p>
+
+    <div class="quota-card" aria-label="Domande giornaliere">
+      <div class="quota-head"><div><strong>Domande AI disponibili oggi</strong><p id="quotaUsage">10 domande per concorrente ogni giorno.</p></div><strong class="quota-count" id="quotaRemaining" role="status">— / 10</strong></div>
+      <progress id="quotaProgress" max="10" value="0" aria-label="Domande ancora disponibili"></progress>
+      <p id="quotaReset">Rinnovo alle 00:00 (ora italiana), senza accumulo.</p>
+      <p id="quotaNotice" class="note">Accedi per consultare il saldo personale.</p>
+    </div>
     <label for="aiMessage">Scrivi al tutor AI</label>
     <textarea id="aiMessage" maxlength="4000" placeholder="Es. Come posso costruire un reddito ricorrente?"></textarea>
     <button id="aiSendButton" type="button" disabled onclick="sendAIMessage()">Invia messaggio (sospeso)</button><p class="note">Nel ramo di collaudo le chiamate AI sono sospese per evitare costi. I contenuti formativi e i registri sono consultabili senza chiamate AI.</p>
@@ -797,6 +810,36 @@ let onlineGameId = "";
 let ledgerReady=false, scoreInputs=[], loadedAccount="", onlineLoadGeneration=0;
 const CF_AI_ENABLED=false, CF_MARKET_ENABLED=false;
 
+const CF_QUOTA_PREVIEW=false;
+let quotaRemaining=null,quotaLoading=false,quotaSending=false,quotaRevision=0;
+function renderQuota(){
+  document.getElementById("quotaRemaining").textContent=quotaRemaining===null?"— / 10":quotaRemaining+" / 10";
+  document.getElementById("quotaProgress").value=quotaRemaining??0;
+  document.getElementById("quotaUsage").textContent=quotaRemaining===null?"10 domande per concorrente ogni giorno.":(10-quotaRemaining)+" utilizzate · "+quotaRemaining+" disponibili";
+  const send=document.getElementById("aiSendButton");
+  send.disabled=quotaLoading||quotaSending||quotaRemaining===null||quotaRemaining<=0||(!CF_AI_ENABLED&&!CF_QUOTA_PREVIEW);
+  if(quotaRemaining===0)send.textContent="Limite giornaliero raggiunto";
+  else send.textContent=CF_QUOTA_PREVIEW?"Prova il contatore (demo)":CF_AI_ENABLED?"Invia domanda":"Invia domanda (sospeso)";
+}
+function parseQuota(data){
+  const row=Array.isArray(data)?data[0]:data;
+  return row&&row.daily_limit===10&&Number.isInteger(row.remaining)&&row.remaining>=0&&row.remaining<=10?row:null;
+}
+async function refreshQuestionQuota(){
+  if(CF_QUOTA_PREVIEW){if(quotaRemaining===null)quotaRemaining=10;document.getElementById("quotaNotice").textContent="Esempio interattivo: saldo dimostrativo, nessun consumo API. Al ricaricamento si azzera.";renderQuota();return;}
+  if(!sbUser||!sbClient){quotaRemaining=null;renderQuota();return;}
+  const user=sbUser.id,revision=++quotaRevision;quotaLoading=true;renderQuota();
+  try{
+    const result=await sbClient.rpc("pi_cf_question_quota");
+    if(sbUser?.id!==user||revision!==quotaRevision)return;
+    const quota=!result.error&&parseQuota(result.data);
+    quotaRemaining=quota?quota.remaining:null;
+    document.getElementById("quotaNotice").textContent=quota?(!CF_AI_ENABLED?"Saldo letto dal server. Tutor sospeso fino al collaudo.":"Ogni domanda accettata scala una unità."):"Contatore server non ancora disponibile.";
+  }catch{if(sbUser?.id===user&&revision===quotaRevision){quotaRemaining=null;document.getElementById("quotaNotice").textContent="Non è possibile leggere il saldo."}}
+  finally{if(revision===quotaRevision){quotaLoading=false;renderQuota();}}
+}
+
+
 async function connectSupabase() {
   if (!window.supabase || !window.supabase.createClient) {
     document.getElementById("authStatus").textContent = "Servizio temporaneamente non disponibile. Ricarica la pagina.";
@@ -834,7 +877,7 @@ async function connectSupabase() {
 function updateOnlineStatus() {
   const identity=sbUser?.id||"";
   if(identity!==loadedAccount) {
-    loadedAccount=identity; dashboardPeriod="month"; onlineLoadGeneration++; onlineGameId=""; ledgerReady=false; scoreInputs=[];
+    loadedAccount=identity; quotaRevision++; quotaRemaining=null; quotaLoading=false; quotaSending=false; document.getElementById("quotaNotice").textContent="Accedi per consultare il saldo personale.";renderQuota(); dashboardPeriod="month"; onlineLoadGeneration++; onlineGameId=""; ledgerReady=false; scoreInputs=[];
     state=emptyState(); gameParticipants=[]; activityShares=[]; marketOffers=[]; gamePartnerships=[];
     document.getElementById("aiConversation").replaceChildren();
     document.getElementById("aiMessage").value="";
@@ -1267,7 +1310,7 @@ function showSection(id) {
   });
   document.getElementById("pageTitle").textContent = selected.textContent.trim();
   window.scrollTo({top: 0, behavior: "instant"});
-  if(id==="academy")loadOpportunities();
+  if(id==="academy"){loadOpportunities();refreshQuestionQuota();}
 }
 
 async function addActivity() {
@@ -1354,97 +1397,32 @@ async function advanceDay(){
   }finally{render();}
 }
 
+
 async function sendAIMessage() {
   if(!CF_AI_ENABLED)return; // No paid API calls in this build.
-  const status = document.getElementById("aiStatus");
-  const input = document.getElementById("aiMessage");
-  const button = document.getElementById("aiSendButton");
-  const conversation = document.getElementById("aiConversation");
-  const message = input.value.trim();
-
-  if (!sbClient || !sbUser) {
-    status.textContent = "Per usare l'Accademia AI, collega Supabase ed effettua l'accesso.";
+  const input=document.getElementById("aiMessage"),status=document.getElementById("aiStatus"),conversation=document.getElementById("aiConversation");
+  const message=input.value.trim();
+  if(quotaSending||quotaLoading||quotaRemaining===null||quotaRemaining<=0)return;
+  if(!message||message.length>4000){status.textContent="Scrivi una domanda valida (massimo 4.000 caratteri).";return;}
+  if(CF_QUOTA_PREVIEW){
+    quotaRemaining--;renderQuota();input.value="";
+    status.textContent="Domanda dimostrativa registrata. Nessuna risposta AI o spesa: "+quotaRemaining+" disponibili.";
     return;
   }
-  if (!message) {
-    status.textContent = "Scrivi prima un messaggio.";
-    return;
-  }
-  if (message.length > 4000) {
-    status.textContent = "Il messaggio supera il limite di 4.000 caratteri.";
-    return;
-  }
-
-  button.disabled = true;
-  status.textContent = "Il consulente sta preparando la risposta...";
-  const userLine = document.createElement("p");
-  userLine.textContent = "Tu: " + message;
-  conversation.appendChild(userLine);
-
-  const myActivities = state.activities.filter(a =>
-    a.ownerId === sbUser.id || activityShares.some(s => s.activity_id === a.id && s.user_id === sbUser.id)
-  ).map(a => {
-    const share = activityShares.find(s => s.activity_id === a.id && s.user_id === sbUser.id);
-    return {
-      name:a.name, description:String(a.description || "").slice(0,160),
-      dailyGrossIncome:a.income, dailyCost:a.cost,
-      monthlyNet:(a.income-a.cost)*30,
-      ownershipPercent:share ? Number(share.percentage) : (activityShares.some(s=>s.activity_id===a.id)?0:100),
-      estimatedValue:Number(a.estimatedValue)||0
-    };
-  });
-  const myTransactions = confirmedTransactions(state.transactions.filter(t => t.userId === sbUser.id));
-  const aiContext = {
-    gameDay:state.day,
-    gameMonth:Math.min(6,Math.ceil(state.day/30)),
-    availableCash:state.cash,
-    recurringMonthlyNet:myActivities.reduce((sum,a)=>sum+a.monthlyNet*a.ownershipPercent/100,0),
-    activities:myActivities.slice(0,20),
-    transactionTotals:totals(myTransactions),
-    activePartnerships:gamePartnerships.filter(p=>p.status==='active').length
-  };
-  const contextualMessage = [
-    "CONTESTO AGGIORNATO DEL GIOCATORE (dati della partita):",
-    JSON.stringify(aiContext),
-    "ISTRUZIONI PER LE PROPOSTE: rispondi a fini informativi e formativi; non dare raccomandazioni personalizzate di acquisto o vendita di strumenti finanziari. Per una opportunità concreta richiedi fonte originale effettivamente consultata, data della verifica, disponibilità e condizioni reali. Se non hai consultato fonti aggiornate, dichiaralo e non inventare alcuna offerta, URL, dato di mercato, probabilità, norma o rendimento. Includi capitale, costi, piano di sviluppo per fasi e tempi, scenari favorevole, intermedio e sfavorevole con guadagni e perdite possibili e ipotesi esplicite, rischio motivato (basso, medio o alto), lezione specifica e link alle fonti effettivamente consultate per approfondire. La scheda è condivisibile con tutti i concorrenti che soddisfano requisiti oggettivi, senza dati privati; Rifiuta, Standby (massimo 7 giorni), Accetta sono scelte individuali, non prenotazioni. Non dichiarare la scadenza per la sola accettazione: occorre verifica del mercato. Non eseguire operazioni o pagamenti.",
-    "RICHIESTA DEL GIOCATORE:",
-    message
-  ].join("\n\n");
-
-  // Beta safety gate: prevent AI API consumption until a spending cap is explicitly authorized.
-  status.textContent = "Consulente AI temporaneamente sospeso durante la beta: nessun consumo API autorizzato. Il gioco e l’archivio opportunità restano accessibili.";
-  return;
-  try {
-    const { data, error } = await sbClient.functions.invoke("super-function", {
-      body: { message: contextualMessage }
-    });
-    if (error) {
-      let detail = error.message || "Errore durante la chiamata.";
-      if (error.context && typeof error.context.json === "function") {
-        try {
-          const body = await error.context.json();
-          if (body && body.error) detail = body.error;
-        } catch (_) {}
-      }
-      status.textContent = "Non è stato possibile ottenere una risposta: " + detail;
-      return;
-    }
-    if (!data || !data.answer) {
-      status.textContent = "Il servizio ha restituito una risposta vuota.";
-      return;
-    }
-    const answerLine = document.createElement("p");
-    answerLine.textContent = "Consulente AI: " + data.answer;
-    conversation.appendChild(answerLine);
-    input.value = "";
-    status.textContent = "Risposta ricevuta.";
-  } catch (e) {
-    status.textContent = "Errore di collegamento: " + (e && e.message ? e.message : String(e));
-  } finally {
-    button.disabled = false;
-  }
+  if(!sbUser||!sbClient)return;
+  const user=sbUser.id;quotaSending=true;renderQuota();
+  status.textContent="Domanda in corso...";const request_id=crypto.randomUUID();
+  try{
+    const {data,error}=await sbClient.functions.invoke("beta-tutor",{body:{message,request_id}});
+    if(sbUser?.id!==user)return;
+    if(error){status.textContent="Richiesta non riuscita. Il saldo viene aggiornato dal server.";return;}
+    if(!data?.answer){status.textContent="Risposta non disponibile.";return;}
+    const userLine=document.createElement("p");userLine.textContent="Tu: "+message;
+    const answer=document.createElement("p");answer.textContent=(data.mock?"Collaudo: ":"Tutor: ")+data.answer;conversation.append(userLine,answer);
+    input.value="";status.textContent=data.mock?"Risposta dimostrativa, senza costi.":"Risposta ricevuta.";
+  }catch{if(sbUser?.id===user)status.textContent="Errore di collegamento. Verifica il saldo prima di riprovare.";}
+  finally{if(sbUser?.id===user){quotaSending=false;await refreshQuestionQuota();}}
 }
-
 async function loadMarketData() {
   if (!sbClient || !sbUser || !onlineGameId) return;
   const user=sbUser.id,game=onlineGameId;
@@ -1987,8 +1965,10 @@ function resetAll() {
 
 document.getElementById("transactionList").addEventListener("click",event=>{const button=event.target.closest("[data-confirm-transaction]");if(button)confirmLegacy(button.dataset.confirmTransaction);});
 academyTab("opportunita");
+renderQuota();
 render();
 setInterval(()=>{if(!document.hidden && !document.getElementById("academy")?.classList.contains("hidden") && sbUser && onlineGameId)loadOpportunities(true);},60000);
+setInterval(()=>{if(!document.hidden&&!document.getElementById("academy")?.classList.contains("hidden")&&sbUser&&!quotaSending)refreshQuestionQuota();},60000);
 </script>
 </body>
 </html>
