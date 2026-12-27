@@ -334,6 +334,56 @@ a{color:#f0c77c}
 :focus-visible{outline-color:#f0c77c}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* Personal dashboard: financial clarity and independent periods */
+#dashboard{grid-template-areas:"summary progress" "summary goals" "analysis analysis" "report results" "competitors recent";align-items:start}
+#dashboard .dashboard-analysis{grid-area:analysis}
+#dashboard .dashboard-summary{grid-area:summary}
+#dashboard .dashboard-analysis .trend{margin-top:20px}
+.dashboard-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.dashboard-section-head h3{margin:0;font-size:19px}
+.dashboard-section-head .note{margin:4px 0 0}
+.dashboard-periods{display:flex;gap:5px;flex-wrap:wrap;background:#0a1420;border:1px solid #2c4054;border-radius:10px;padding:4px}
+.dashboard-periods button{width:auto;min-height:36px;padding:7px 10px;margin:0;font-size:12px;box-shadow:none;background:transparent;color:#aab8ca;border:1px solid transparent;flex:1;white-space:nowrap}
+.dashboard-periods button[aria-pressed=true]{color:#f5d894;background:#d6aa5820;border-color:#a9834666}
+.period-figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:13px 0 16px}
+.period-figures .metric{padding:10px 12px}
+.period-figures .metric strong{font-size:clamp(17px,2vw,24px)}
+.cashflow-compare{display:grid;gap:10px;margin:12px 0}
+.cashflow-bar-row{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(78px,auto);align-items:center;gap:10px;font-size:13px;color:#c1cedd}
+.cashflow-bar-row strong{text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.cashflow-bar-track{height:11px;background:#0b1520;border:1px solid #2c3d50;border-radius:9px;overflow:hidden}
+.cashflow-bar-fill{height:100%;border-radius:8px}
+.cashflow-bar-fill.income{background:linear-gradient(90deg,#1d8f6c,#4bdfac)}
+.cashflow-bar-fill.expense{background:linear-gradient(90deg,#aa4457,#ff8291)}
+.balance-series{display:grid;gap:11px;margin:10px 0 4px}
+.balance-row{display:grid;grid-template-columns:65px minmax(0,1fr) minmax(90px,auto);gap:8px;align-items:center;font-size:13px;color:#bfccdb}
+.balance-row strong{text-align:right;font-variant-numeric:tabular-nums}
+.balance-track{height:9px;background:#0b1520;border-radius:6px;border:1px solid #2c3d50;overflow:hidden}
+.balance-fill{height:100%;background:#c9a260;border-radius:5px}
+.balance-fill.negative{background:#ff8291}
+.ledger-quality{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#0c1925;border:1px solid #304658;border-radius:12px;padding:13px;margin:12px 0 0}
+.ledger-quality strong{display:block;color:#ecd08f;font-size:14px}
+.ledger-quality p{font-size:12px;margin:3px 0 0}
+.ledger-quality button{width:auto;min-height:40px;padding:9px 12px;margin:0;white-space:normal;font-size:13px;flex:none}
+.activity-result-card{border:1px solid #2b3f53;background:#0e1925;border-radius:12px;padding:14px;margin:10px 0}
+.activity-result-card h4{margin:0 0 12px;font-size:15px;overflow-wrap:anywhere}
+.activity-result-data{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.activity-result-data div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.activity-result-data small{color:#aab9cc;font-size:12px}
+.activity-result-data strong{font-size:14px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.activity-result-card .note{margin:9px 0 0}
+.month-report-card{padding:14px 0;border-bottom:1px solid #2a3c4e}
+.month-report-card:last-child{border-bottom:0}
+.month-report-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px}
+.month-report-head strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.month-report-detail{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px;color:#adbdcf}
+.month-report-detail span{white-space:normal}
+#forecastComparison{background:#0d1925;border:1px solid #304458;border-radius:11px;padding:12px;margin-top:12px}
+#forecastComparison strong{color:#f2d394}
+@media(max-width:1050px){#dashboard{grid-template-areas:"summary" "progress" "analysis" "goals" "report" "results" "competitors" "recent"}}
+@media(max-width:520px){.period-figures{grid-template-columns:repeat(2,minmax(0,1fr))}.period-figures .metric:last-child{grid-column:1/-1}.dashboard-periods{width:100%}.cashflow-bar-row{grid-template-columns:63px minmax(0,1fr) minmax(70px,auto);gap:6px}.ledger-quality{align-items:flex-start;flex-direction:column}.ledger-quality button{width:100%}.balance-row{grid-template-columns:52px minmax(0,1fr) minmax(76px,auto);gap:6px}}
+
 </style>
 </head>
 <body>
@@ -438,6 +488,34 @@ a{color:#f0c77c}
       Il reddito previsto è una proiezione al ritmo attuale.
       Il reddito effettivo considera esclusivamente i movimenti confermati dal concorrente. Le registrazioni pregresse non confermate restano nello storico, escluse dai risultati. La piattaforma non verifica gli incassi presso la banca.
     </p>
+
+    <div id="forecastComparison" class="note"></div>
+    <div class="ledger-quality">
+      <div><strong id="ledgerQualityTitle">Stato del registro</strong><p id="ledgerQualityText">Verifica i movimenti registrati.</p></div>
+      <button type="button" class="secondary" onclick="showSection('transactions')">Vai ai movimenti</button>
+    </div>
+  </div>
+  <div class="panel dashboard-analysis">
+    <div class="dashboard-section-head">
+      <div><h3>Analisi del flusso di cassa</h3><p class="note" id="periodLabel">Seleziona un periodo</p></div>
+      <div class="dashboard-periods" role="group" aria-label="Periodo di analisi">
+        <button type="button" data-period="week" aria-pressed="false" onclick="setDashboardPeriod('week')">7 giorni</button>
+        <button type="button" data-period="month" aria-pressed="true" onclick="setDashboardPeriod('month')">Mese</button>
+        <button type="button" data-period="all" aria-pressed="false" onclick="setDashboardPeriod('all')">Partita</button>
+      </div>
+    </div>
+    <div class="period-figures">
+      <div class="metric"><small>Entrate effettive</small><strong class="green" id="periodIncome">—</strong></div>
+      <div class="metric"><small>Uscite effettive</small><strong class="red" id="periodExpense">—</strong></div>
+      <div class="metric"><small>Netto effettivo</small><strong id="periodNet">—</strong></div>
+    </div>
+    <div id="cashflowCompare" class="cashflow-compare" aria-label="Entrate e uscite nel periodo"></div>
+    <p id="periodRecurring" class="note"></p>
+    <div class="trend">
+      <h3>Liquidità per mese di gioco</h3>
+      <p class="trend-sub">Capitale iniziale più flussi effettivi confermati. Non è un saldo bancario.</p>
+      <div id="balanceSeries" class="balance-series"></div>
+    </div>
     <div class="trend">
       <h3>Andamento dei movimenti netti</h3>
       <p class="trend-sub">Entrate meno uscite registrate per mese di gioco.</p>
@@ -724,7 +802,7 @@ async function connectSupabase() {
 function updateOnlineStatus() {
   const identity=sbUser?.id||"";
   if(identity!==loadedAccount) {
-    loadedAccount=identity; onlineLoadGeneration++; onlineGameId=""; ledgerReady=false; scoreInputs=[];
+    loadedAccount=identity; dashboardPeriod="month"; onlineLoadGeneration++; onlineGameId=""; ledgerReady=false; scoreInputs=[];
     state=emptyState(); gameParticipants=[]; activityShares=[]; marketOffers=[]; gamePartnerships=[];
     document.getElementById("aiConversation").replaceChildren();
     document.getElementById("aiMessage").value="";
@@ -1483,24 +1561,111 @@ function savePersonalGoal(){
   try{localStorage.setItem(key,String(v));}catch(e){return;}
   render();
 }
+
+// Pure dashboard analytics: no forecasts in actual totals.
+function financialPeriod(rows,day,period,startingCapital=500) {
+  const end=Math.max(1,Math.min(180,Math.floor(Number(day)||1)));
+  const start=period==="week"?Math.max(1,end-6):period==="all"?1:Math.floor((end-1)/30)*30+1;
+  const eligible=confirmedTransactions(rows).filter(t=>Number.isInteger(Number(t.day))&&Number(t.day)>=1&&Number(t.day)<=end);
+  const selected=eligible.filter(t=>Number(t.day)>=start);
+  const actual=totals(selected);
+  const recurring=totals(selected.filter(t=>t.recurring===true));
+  const pending=rows.filter(t=>t.confirmation!=="confirmed"&&Number(t.day)>=1&&Number(t.day)<=end).length;
+  let balance=Number(startingCapital);
+  if(!Number.isFinite(balance))balance=500;
+  const months=Array.from({length:Math.ceil(end/30)},(_,i)=>{
+    const from=i*30+1,to=Math.min(end,(i+1)*30);
+    const movements=eligible.filter(t=>Number(t.day)>=from&&Number(t.day)<=to);
+    const t=totals(movements);balance+=t.net;
+    return {month:i+1,from,to,...t,recurring:totals(movements.filter(t=>t.recurring===true)).net,count:movements.length,balance,partial:to<(i+1)*30};
+  });
+  return {start,end,actual,recurring,selected,pending,confirmed:eligible.length,months};
+}
+let dashboardPeriod="month";
+function setDashboardPeriod(period){
+  if(!["week","month","all"].includes(period))return;
+  dashboardPeriod=period;
+  document.querySelectorAll("[data-period]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.period===period)));
+  render();
+}
+function renderAdvancedDashboard(activities,rows,day,daily){
+  const root=document.getElementById("cashflowCompare"),balance=document.getElementById("balanceSeries");
+  const x=financialPeriod(rows,day,dashboardPeriod,state.startingCapital??500);
+  const current=financialPeriod(rows,day,"month",state.startingCapital??500);
+  const ready=!!ledgerReady;
+  document.getElementById("periodLabel").textContent=ready?"Giorni "+x.start+"–"+x.end+" · "+x.selected.length+(x.selected.length===1?" movimento confermato":" movimenti confermati"):"Dati effettivi non disponibili";
+  [["periodIncome",x.actual.income],["periodExpense",x.actual.expense],["periodNet",x.actual.net]].forEach(([id,value])=>{
+    const el=document.getElementById(id);el.textContent=ready?money(value):"—";
+    if(id==="periodNet"){el.classList.toggle("green",ready&&value>0);el.classList.toggle("red",ready&&value<0);}
+  });
+  root.replaceChildren();balance.replaceChildren();
+  document.getElementById("ledgerQualityTitle").textContent=ready?(x.pending?x.pending+(x.pending===1?" movimento da confermare":" movimenti da confermare"):"Registro aggiornato"):"Registro da collaudare";
+  document.getElementById("ledgerQualityText").textContent=ready?x.confirmed+" movimenti confermati. Le dichiarazioni non sono verificate dalla banca.":"Nessun dato incompleto viene mostrato come risultato reale.";
+  const comparison=document.getElementById("forecastComparison");comparison.replaceChildren();
+  document.getElementById("periodRecurring").textContent=ready?"Flusso ricorrente netto effettivo: "+money(x.recurring.net):"I risultati effettivi saranno disponibili dopo il collaudo.";
+  if(!ready){root.textContent="Registro reale non ancora disponibile.";balance.textContent="Storico non disponibile.";comparison.textContent="Confronto disponibile quando il registro sarà collaudato.";return;}
+  const elapsed=current.end-current.start+1;
+  const strong=document.createElement("strong");
+  strong.textContent="Ricorrente effettivo del mese: "+money(current.recurring.net);
+  const p=document.createElement("p");p.textContent="Ritmo attuale proiettato sui "+elapsed+" giorni trascorsi: "+money(daily*elapsed)+". Stima calcolata sui valori dichiarati oggi, non previsione storica.";
+  comparison.append(strong,p);
+  const scale=Math.max(1,x.actual.income,x.actual.expense);
+  [["Entrate","income",x.actual.income],["Uscite","expense",x.actual.expense]].forEach(([label,tone,value])=>{
+    const row=document.createElement("div");row.className="cashflow-bar-row";
+    const name=document.createElement("span");name.textContent=label;
+    const track=document.createElement("div");track.className="cashflow-bar-track";track.setAttribute("aria-hidden","true");
+    const fill=document.createElement("div");fill.className="cashflow-bar-fill "+tone;fill.style.width=Math.max(0,Math.min(100,value/scale*100))+"%";track.append(fill);
+    const amount=document.createElement("strong");amount.textContent=money(value);amount.className=tone==="income"?"green":"red";row.append(name,track,amount);root.append(row);
+  });
+  const max=Math.max(1,...x.months.map(m=>Math.abs(m.balance)));
+  x.months.forEach(m=>{
+    const row=document.createElement("div");row.className="balance-row";
+    const label=document.createElement("span");label.textContent="Mese "+m.month+(m.partial?"*":"");
+    const track=document.createElement("div");track.className="balance-track";track.setAttribute("aria-hidden","true");
+    const fill=document.createElement("div");fill.className="balance-fill"+(m.balance<0?" negative":"");fill.style.width=(Math.abs(m.balance)/max*100)+"%";track.append(fill);
+    const value=document.createElement("strong");value.textContent=money(m.balance);if(m.balance<0)value.className="red";row.append(label,track,value);balance.append(row);
+  });
+  if(x.months.some(m=>m.partial)){const p=document.createElement("p");p.className="note";p.textContent="* Mese in corso.";balance.append(p);}
+}
+
 function renderPersonalPlan(activities,transactions,day){
   let goal=0;try{const key=goalKey();if(key)goal=Number(localStorage.getItem(key))||0;}catch(e){}
-  const month=Math.ceil(day/30),monthRows=transactions.filter(t=>Math.ceil(t.day/30)===month);
-  const net=totals(monthRows).net;
+  const x=financialPeriod(transactions,day,dashboardPeriod,state.startingCapital??500);
+  const current=financialPeriod(transactions,day,"month",state.startingCapital??500);
+  const week=financialPeriod(transactions,day,"week",state.startingCapital??500);
+  const net=current.actual.net;
   const input=document.getElementById("monthlyGoal");
   if(document.activeElement!==input&&goal>0)input.value=goal;
-  document.getElementById("goalStatus").textContent=goal>0?money(net)+" / "+money(goal)+" · Obiettivo salvato solo su questo dispositivo.":"Nessun obiettivo impostato. Il risultato effettivo può essere negativo.";
-  document.getElementById("goalProgress").value=goal>0?Math.max(0,Math.min(100,net/goal*100)):0;
-  const weekStart=Math.floor((day-1)/7)*7+1;
-  const weekRows=transactions.filter(t=>t.day>=weekStart&&t.day<=day);
-  document.getElementById("weeklyReview").textContent="Revisione settimanale: "+money(totals(weekRows).net)+" netti registrati. Controlla costi, liquidità e rischi, senza inseguire transazioni.";
+  document.getElementById("goalStatus").textContent=!ledgerReady?"I risultati saranno disponibili dopo il collaudo del registro.":goal>0?money(net)+" / "+money(goal)+" · Obiettivo salvato solo su questo dispositivo.":"Nessun obiettivo impostato. Il risultato effettivo può essere negativo.";
+  document.getElementById("goalProgress").value=ledgerReady&&goal>0?Math.max(0,Math.min(100,net/goal*100)):0;
+  document.getElementById("weeklyReview").textContent=ledgerReady?"Ultimi 7 giorni: "+money(week.actual.net)+" netti effettivi.":"Revisione settimanale non disponibile.";
   const root=document.getElementById("activityResults");root.replaceChildren();
-  activities.forEach(a=>{const row=document.createElement("div");row.className="cf-result";row.textContent=a.name+" · Netto effettivo personale: "+money(totals(transactions.filter(t=>t.activityId===a.id)).net);root.append(row);});
-  if(!activities.length)root.textContent="Nessuna attività personale registrata.";
   const report=document.getElementById("monthlyReport");report.replaceChildren();
-  if(!ledgerReady){report.textContent="Report disponibile dopo il collaudo del registro reale.";return;}
-  let liquid=Number(state.startingCapital??500);
-  monthlyNetSeries(transactions,day).forEach(m=>{liquid+=m.net;const row=document.createElement("div");row.className="cf-result";row.textContent="Mese "+m.month+" · Netto "+(m.count?money(m.net):"nessun movimento")+" · Liquidità contabile "+money(liquid);report.append(row);});
+  if(!ledgerReady){root.textContent="Risultati disponibili dopo il collaudo del registro reale.";report.textContent="Report disponibile dopo il collaudo del registro reale.";return;}
+  const scope=document.createElement("p");scope.className="note";scope.textContent="Periodo selezionato: giorni "+x.start+"–"+x.end;root.append(scope);
+  activities.forEach(a=>{
+    const lines=x.selected.filter(t=>t.activityId===a.id),t=totals(lines);
+    const card=document.createElement("div");card.className="activity-result-card";
+    const title=document.createElement("h4");title.textContent=a.name;card.append(title);
+    const data=document.createElement("div");data.className="activity-result-data";
+    [["Entrate",t.income,"green"],["Uscite",t.expense,"red"],["Netto",t.net,t.net<0?"red":t.net>0?"green":""]].forEach(([name,value,tone])=>{
+      const col=document.createElement("div"),small=document.createElement("small"),amount=document.createElement("strong");
+      small.textContent=name;amount.textContent=lines.length?money(value):"—";amount.className=tone;col.append(small,amount);data.append(col);
+    });
+    card.append(data);
+    const note=document.createElement("p");note.className="note";note.textContent=lines.length?lines.length+(lines.length===1?" movimento effettivo collegato.":" movimenti effettivi collegati."):"Nessun movimento confermato nel periodo.";card.append(note);root.append(card);
+  });
+  if(!activities.length)root.textContent="Nessuna attività personale registrata.";
+  const unlinked=x.selected.filter(t=>!t.activityId);
+  if(unlinked.length){const p=document.createElement("p");p.className="note";p.textContent="Movimenti senza attività collegata: "+money(totals(unlinked).net)+" netti.";root.append(p);}
+  current.months.forEach(m=>{
+    const card=document.createElement("div");card.className="month-report-card";
+    const heading=document.createElement("div");heading.className="month-report-head";
+    const label=document.createElement("strong");label.textContent="Mese "+m.month+(m.partial?" · in corso":"");
+    const amount=document.createElement("strong");amount.textContent=m.count?money(m.net):"—";amount.className=m.net<0?"red":m.net>0?"green":"";heading.append(label,amount);card.append(heading);
+    const details=document.createElement("div");details.className="month-report-detail";
+    ["Entrate "+money(m.income),"Uscite "+money(m.expense),"Liquidità "+money(m.balance)].forEach(value=>{const span=document.createElement("span");span.textContent=value;details.append(span);});card.append(details);report.append(card);
+  });
 }
 const academyGuides={
  opportunita:["Opportunità condivise","Consulta soltanto schede pubblicate con fonti verificate; nessuna occasione è riservata automaticamente."],
@@ -1522,7 +1687,8 @@ function render() {
   const month = Math.min(6, Math.ceil(day / 30));
 
   const myActivities = state.activities.filter(a=>!sbUser || activityShares.some(s=>s.activity_id===a.id&&s.user_id===sbUser.id) || (!activityShares.some(s=>s.activity_id===a.id)&&a.ownerId===sbUser.id));
-  const myTransactions = confirmedTransactions(state.transactions.filter(t=>sbUser && t.userId===sbUser.id));
+  const myTransactions = confirmedTransactions(state.transactions.filter(t=>sbUser && t.userId===sbUser.id&&Number(t.day)>=1&&Number(t.day)<=day));
+  if(ledgerReady)state.cash=Number(state.startingCapital??500)+totals(myTransactions).net;
   const daily = myActivities.reduce((sum, a) => {
     const share=sbUser&&activityShares.find(s=>s.activity_id===a.id&&s.user_id===sbUser.id);
     const pct=share?Number(share.percentage)/100:(!activityShares.some(s=>s.activity_id===a.id)&&a.ownerId===sbUser.id?1:(!sbUser?1:0));
@@ -1563,6 +1729,7 @@ function render() {
   document.getElementById("advanceDayButton").disabled = !ledgerReady || !isGameOwner || day>=180;
   document.getElementById("transactionSubmit").disabled=!ledgerReady;
   renderPersonalPlan(myActivities,myTransactions,day);
+  renderAdvancedDashboard(myActivities,state.transactions.filter(t=>sbUser&&t.userId===sbUser.id),day,daily);
   document.getElementById("resetTransactionsButton").disabled = onlineMode;
   document.getElementById("resetAllButton").disabled = onlineMode;
   document.getElementById("dataToolsNote").textContent = onlineMode
