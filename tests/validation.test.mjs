@@ -110,3 +110,19 @@ test('learning only uses assigned in-scope opportunities, not a generic catalogu
  assert.doesNotMatch(html,/name="oppInterest" value="(?:stocks|bonds)"/);
  assert.doesNotMatch(src,/const cfLessons=/);
 });
+test('beginner dashboard guides without urging spending or inventing results',()=>{
+ const code=src.slice(src.indexOf('function beginnerStep('),src.indexOf('let nextDashboardSection='));
+ const {beginnerStep}=vm.runInNewContext(code+'\n({beginnerStep})');
+ assert.equal(beginnerStep(false,false,0,[],0).section,'account');
+ assert.equal(beginnerStep(true,false,0,[],0).section,'academy');
+ assert.match(beginnerStep(true,false,0,[],0).insight,/non sono ancora disponibili/);
+ assert.equal(beginnerStep(true,true,0,[],0).section,'academy');
+ assert.equal(beginnerStep(true,true,1,[],0).section,'transactions');
+ assert.match(beginnerStep(true,true,1,[{}],-20).insight,/speso più/);
+ assert.match(beginnerStep(true,true,1,[{}],20).insight,/incassato più/);
+ assert.match(beginnerStep(true,true,1,[{}],0).insight,/si equivalgono/);
+ assert.match(html,/<details class="dashboard-more">/);
+ assert.match(html,/<details class="panel dashboard-analysis dashboard-collapsible">/);
+ assert.match(html,/Soldi.*incassati|soldi incassati/);
+ assert.match(src,/("daily"\)\.textContent = ledgerReady\?money\(daily\):"—")/);
+});
