@@ -384,6 +384,19 @@ a{color:#f0c77c}
 @media(max-width:1050px){#dashboard{grid-template-areas:"summary" "progress" "analysis" "goals" "report" "results" "competitors" "recent"}}
 @media(max-width:520px){.period-figures{grid-template-columns:repeat(2,minmax(0,1fr))}.period-figures .metric:last-child{grid-column:1/-1}.dashboard-periods{width:100%}.cashflow-bar-row{grid-template-columns:63px minmax(0,1fr) minmax(70px,auto);gap:6px}.ledger-quality{align-items:flex-start;flex-direction:column}.ledger-quality button{width:100%}.balance-row{grid-template-columns:52px minmax(0,1fr) minmax(76px,auto);gap:6px}}
 
+
+#dashboard .journey-panel{grid-column:1/-1;grid-row:auto}
+#dashboard{grid-template-areas:"summary progress" "summary goals" "analysis analysis" "report results" "competitors recent" "journey journey"}
+#dashboard .journey-panel{grid-area:journey}
+.journey-row{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.journey-step{flex:1 1 190px;background:#0d1925;border:1px solid #304357;border-radius:12px;padding:14px;min-width:0}
+.journey-step strong{display:block;color:#f4d28e;margin-bottom:5px}
+.journey-step button{width:auto;margin:8px 0 0}
+.learning-card{border:1px solid #304357;border-radius:12px;padding:17px;margin-top:12px;background:#101b28}
+.learning-card h3{margin:0 0 8px}.learning-card button{width:auto;margin:5px 5px 5px 0;text-align:left;white-space:normal}
+.learning-card a{color:#8edfc7;overflow-wrap:anywhere}
+.learning-card .lesson-feedback{min-height:1.2em;margin:8px 0}
+@media(max-width:1050px){#dashboard{grid-template-areas:"summary" "progress" "analysis" "goals" "journey" "report" "results" "competitors" "recent"}}
 </style>
 </head>
 <body>
@@ -455,6 +468,18 @@ a{color:#f0c77c}
 </section>
 
 <section id="dashboard" class="hidden" aria-labelledby="pageTitle">
+  <div class="panel journey-panel">
+    <h3>Il tuo percorso</h3>
+    <p id="journeyProgressText" class="note" role="status">Inizia senza investire denaro.</p>
+    <progress id="journeyProgress" max="3" value="0" aria-label="Passaggi introduttivi completati"></progress>
+    <div class="journey-row">
+      <div class="journey-step"><strong id="journeyGoal">1. Definisci un obiettivo</strong><p class="note">Una meta personale, non una promessa di rendimento.</p><button type="button" class="secondary" onclick="document.getElementById('monthlyGoal').focus()">Imposta obiettivo</button></div>
+      <div class="journey-step"><strong id="journeyLearn">2. Impara i fondamenti</strong><p class="note">Completa una lezione gratuita senza costi.</p><button type="button" class="secondary" onclick="showSection('academy');academyTab('formazione')">Apri formazione</button></div>
+      <div class="journey-step"><strong id="journeyLedger">3. Esplora il registro</strong><p class="note">Registra solo incassi o spese realmente avvenuti.</p><button type="button" class="secondary" onclick="visitLedger()">Apri movimenti</button></div>
+    </div>
+    <p class="note">Il percorso non attribuisce denaro, punti in classifica o vantaggi competitivi. I progressi formativi sono salvati su questo dispositivo dopo l'accesso.</p>
+  </div>
+
   <div class="panel dashboard-summary">
     <h3>Il mio quadro della situazione</h3>
     <div class="cash-highlight">
@@ -666,6 +691,13 @@ a{color:#f0c77c}
     <button type="button" class="secondary" data-academy="analisi" onclick="academyTab('analisi')">Analisi</button>
     <button type="button" class="secondary" data-academy="ottimizzazione" onclick="academyTab('ottimizzazione')">Ottimizzazione</button>
     </div><div id="academyGuide"></div></div>
+
+  <div class="panel hidden" id="academyLearning">
+    <h2>Fondamenti finanziari</h2>
+    <p class="note">Cinque lezioni gratuite, con domande di verifica. Gli esempi sono ipotetici, non opportunità di acquisto né suggerimenti finanziari personalizzati.</p>
+    <p id="learningStatus" role="status"></p><progress id="learningProgress" max="5" value="0" aria-label="Lezioni completate"></progress>
+    <div id="learningLessons"></div>
+  </div>
   <div class="panel opportunity-panel" id="academyOpportunities">
     <h2>Opportunità condivise</h2>
     <p>Le occasioni imprenditoriali selezionate attraverso fonti pubbliche sono condivise con tutti i concorrenti che soddisfano i requisiti dichiarati. Le categorie comprendono rivendita automatizzata, prodotti digitali, azioni, ETF, obbligazioni, immobili, beni produttivi e partnership. Ogni opportunità va verificata per fonte, prezzo, costi, liquidità, rischio di perdita e fattibilità reale prima di qualsiasi decisione. Non costituiscono una valutazione professionale di adeguatezza o una promessa di rendimento.</p>
@@ -1667,6 +1699,74 @@ function renderPersonalPlan(activities,transactions,day){
     ["Entrate "+money(m.income),"Uscite "+money(m.expense),"Liquidità "+money(m.balance)].forEach(value=>{const span=document.createElement("span");span.textContent=value;details.append(span);});card.append(details);report.append(card);
   });
 }
+
+const cfLessons=[
+ {id:"cash", title:"Flusso di cassa", body:"Il flusso di cassa è la differenza tra incassi e pagamenti. Un ricavo previsto non è un incasso. Esempio: incassi 120 €, pagamenti 85 €.", question:"Qual è il flusso di cassa netto?", options:["35 €","120 €","205 €"], correct:0, explanation:"120 − 85 = 35 €. Non sommare incassi e uscite."},
+ {id:"resale", title:"Rivendita e margine", body:"Per valutare una rivendita, sottrai al prezzo di vendita acquisto, commissioni, spedizioni, resi e imposte pertinenti. L'automazione può avere costi e non assicura vendite.", question:"Vendita 80 €, acquisto 45 €, altri costi 15 €. Margine prima di ulteriori imposte?", options:["35 €","20 €","80 €"], correct:1, explanation:"80 − 45 − 15 = 20 €. Valuta anche invenduto e resi.", link:"https://europa.eu/youreurope/business/selling-in-eu/selling-goods-services/ecommerce-distance-selling/index_en.htm", source:"Your Europe – commercio elettronico"},
+ {id:"digital", title:"Prodotti digitali", body:"Valuta domanda, diritti d'uso, costi di produzione, assistenza, piattaforme e obblighi verso gli acquirenti. Un prodotto digitale può avere costi ricorrenti.", question:"Quale costo può ridurre il margine?", options:["Nessuno, il digitale è sempre gratuito","Solo il costo iniziale","Commissioni, assistenza e rimborsi"], correct:2, explanation:"Il digitale non elimina commissioni, assistenza o rischi commerciali.", link:"https://europa.eu/youreurope/business/selling-in-eu/selling-goods-services/ecommerce-distance-selling/index_en.htm", source:"Your Europe – vendita di contenuti digitali"},
+ {id:"risk", title:"Azioni e rischio", body:"Le azioni rappresentano partecipazioni in società. Il loro prezzo può salire o scendere, e i dividendi non sono garantiti. La diversificazione non elimina il rischio.", question:"Un dividendo annunciato negli anni precedenti garantisce quello futuro?", options:["No","Sì, sempre","Sì, se il prezzo sale"], correct:0, explanation:"I dividendi futuri non sono garantiti; il valore può diminuire.", link:"https://www.consob.it/documents/d/investor-education/brochure_tra-quali-prodotti-investire?download=true", source:"CONSOB – prodotti finanziari"},
+ {id:"bonds", title:"Obbligazioni e orizzonte", body:"Le obbligazioni sono titoli di debito; esistono rischi di insolvenza, tassi e liquidità. Vendere prima della scadenza può comportare perdite. Confronta condizioni e documentazione.", question:"Il prezzo di una obbligazione può diminuire prima della scadenza?", options:["Mai","Sì","Solo se non paga cedole"], correct:1, explanation:"Sì. Il prezzo può variare e il rimborso dipende anche dalla solvibilità dell'emittente.", link:"https://www.consob.it/documents/d/investor-education/brochure_tra-quali-prodotti-investire?download=true", source:"CONSOB – prodotti finanziari"}
+];
+function parseLearning(raw){
+  try{const parsed=JSON.parse(raw||"{}");return {completed:Array.isArray(parsed.completed)?[...new Set(parsed.completed.filter(id=>cfLessons.some(l=>l.id===id)))]:[],visited:parsed.visited===true};}catch(e){return {completed:[],visited:false};}
+}
+let learningPreview={completed:[],visited:false},learningRenderedKey=null;
+function learningKey(){const k=goalKey();return k?"cf-learning-v1:"+k:null;}
+function readLearning(){
+  const key=learningKey();if(!key)return parseLearning("");
+  if(key==="cf-learning-v1:demo")return parseLearning(JSON.stringify(learningPreview));
+  try{return parseLearning(localStorage.getItem(key));}catch(e){return parseLearning("");}
+}
+function writeLearning(next){
+  const key=learningKey();if(!key)return false;
+  if(key==="cf-learning-v1:demo"){learningPreview=parseLearning(JSON.stringify(next));return true;}
+  try{localStorage.setItem(key,JSON.stringify(next));return true;}catch(e){return false;}
+}
+function visitLedger(){
+  const progress=readLearning();progress.visited=true;
+  writeLearning(progress);renderJourney();showSection("transactions");
+}
+function renderJourney(){
+  const progress=readLearning(),k=goalKey();let goal=0;
+  try{if(k==="demo")goal=demoGoal;else if(k)goal=Number(localStorage.getItem(k))||0;}catch(e){}
+  const flags=[goal>0,progress.completed.length>0,progress.visited],count=flags.filter(Boolean).length;
+  document.getElementById("journeyProgress").value=count;
+  document.getElementById("journeyProgressText").textContent=count+" / 3 passaggi completati"+(!k?" · Accedi per salvare i progressi.":"");
+  ["journeyGoal","journeyLearn","journeyLedger"].forEach((id,i)=>{document.getElementById(id).textContent=(flags[i]?"✓ ":i+1+". ")+["Definisci un obiettivo","Impara i fondamenti","Esplora il registro"][i];});
+  if(learningRenderedKey!==learningKey())renderLearning();
+}
+function renderLearning(){
+  const progress=readLearning(), key=learningKey();learningRenderedKey=key;
+  const root=document.getElementById("learningLessons");root.replaceChildren();
+  document.getElementById("learningProgress").value=progress.completed.length;
+  document.getElementById("learningStatus").textContent=progress.completed.length+" / 5 lezioni · "+(progress.completed.length===5?"Percorso base completato":progress.completed.length>=2?"Fondamenti":"Inizio")+(key?"":" · Accedi per conservare i progressi");
+  for(const lesson of cfLessons){
+    const card=document.createElement("article");card.className="learning-card";
+    const title=document.createElement("h3");title.textContent=(progress.completed.includes(lesson.id)?"✓ ":"")+lesson.title;
+    const body=document.createElement("p");body.textContent=lesson.body;
+    const question=document.createElement("strong");question.textContent=lesson.question;
+    const feedback=document.createElement("p");feedback.className="lesson-feedback note";feedback.setAttribute("role","status");
+    card.append(title,body,question);
+    const answers=document.createElement("div");
+    lesson.options.forEach((option,i)=>{
+      const button=document.createElement("button");button.type="button";button.className="secondary";button.textContent=option;
+      button.addEventListener("click",()=>{
+        if(i!==lesson.correct){feedback.textContent="Non ancora: rileggi la lezione e riprova.";return;}
+        const current=readLearning();if(!current.completed.includes(lesson.id))current.completed.push(lesson.id);
+        const saved=writeLearning(current);feedback.textContent=lesson.explanation+(saved?"":" · Risposta corretta; progresso non salvato.");
+        if(saved){
+          title.textContent="✓ "+lesson.title;
+          document.getElementById("learningProgress").value=current.completed.length;
+          document.getElementById("learningStatus").textContent=current.completed.length+" / 5 lezioni · "+(current.completed.length===5?"Percorso base completato":current.completed.length>=2?"Fondamenti":"Inizio");
+          renderJourney();
+        }
+      });answers.append(button);
+    });card.append(answers,feedback);
+    if(lesson.link){const a=document.createElement("a");a.href=lesson.link;a.target="_blank";a.rel="noopener noreferrer";a.textContent=lesson.source;card.append(a);}
+    root.append(card);
+  }
+}
+
 const academyGuides={
  opportunita:["Opportunità condivise","Consulta soltanto schede pubblicate con fonti verificate; nessuna occasione è riservata automaticamente."],
  strategia:["Strategia","Stabilisci obiettivi, capitale che puoi permetterti di impegnare, tempi, rischi e criteri per interrompere un progetto."],
@@ -1680,6 +1780,8 @@ function academyTab(area){
   const heading=document.createElement("h3");heading.textContent=academyGuides[area][0];
   const paragraph=document.createElement("p");paragraph.textContent=academyGuides[area][1];guide.append(heading,paragraph);
   document.getElementById("academyOpportunities").classList.toggle("hidden",area!=="opportunita");
+  document.getElementById("academyLearning").classList.toggle("hidden",area!=="formazione");
+  if(area==="formazione")renderLearning();
   document.querySelectorAll("[data-academy]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.academy===area)));
 }
 function render() {
@@ -1729,6 +1831,7 @@ function render() {
   document.getElementById("advanceDayButton").disabled = !ledgerReady || !isGameOwner || day>=180;
   document.getElementById("transactionSubmit").disabled=!ledgerReady;
   renderPersonalPlan(myActivities,myTransactions,day);
+  renderJourney();
   renderAdvancedDashboard(myActivities,state.transactions.filter(t=>sbUser&&t.userId===sbUser.id),day,daily);
   document.getElementById("resetTransactionsButton").disabled = onlineMode;
   document.getElementById("resetAllButton").disabled = onlineMode;
