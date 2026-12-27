@@ -1,0 +1,181 @@
+-- Il Piccolo Imprenditore: schema applicativo isolato.
+-- Usa tabelle con prefisso pi_ per non modificare le tabelle già presenti.
+-- Eseguire una sola volta nel Supabase SQL Editor.
+
+create extension if not exists pgcrypto;
+
+create table if not exists public.pi_profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  display_name text not null default '',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.pi_games (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique,
+  name text not null default 'Il Piccolo Imprenditore',
+  owner_id uuid not null references auth.users(id) on delete restrict,
+  status text not null default 'waiting' check (status in ('waiting','active','finished')),
+  current_day integer not null default 1 check (current_day between 1 and 180),
+  starting_capital numeric(12,2) not null default 500 check (starting_capital >= 0),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.pi_game_members (
+  id uuid primary key default gen_random_uuid(),
+  game_id uuid not null references public.pi_games(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  role text not null default 'player' check (role in ('owner','player')),
+  joined_at timestamptz not null default now(),
+  unique (game_id,user_id)
+);
+
+create table if not exists public.pi_activities (
+  id uuid primary key default gen_random_uuid(),
+  game_id uuid not null references public.pi_games(id) on delete cascade,
+  owner_user_id uuid not null references auth.users(id) on delete cascade,
+  name text not null,
+  description text not null default '',
+  daily_gross_income numeric(12,2) not null default 0 check (daily_gross_income >= 0),
+  daily_cost numeric(12,2) not null default 0 check (daily_cost >= 0),
+  start_day integer not null default 1 check (start_day between 1 and 180),
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.pi_transactions (
+  id uuid primary key default gen_random_uuid(),
+  game_id uuid not null references public.pi_games(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  activity_id uuid references public.pi_activities(id) on delete set null,
+  game_day integer not null check (game_day between 1 and 180),
+  movement_type text not null check (movement_type in ('income','expense')),
+  amount numeric(12,2) not null check (amount > 0),
+  description text not null,
+  is_recurring boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.pi_share_offers (
+  id uuid primary key default gen_random_uuid(),
+  game_id uuid not null references public.pi_games(id) on delete cascade,
+  activity_id uuid not null references public.pi_activities(id) on delete cascade,
+  seller_user_id uuid not null references auth.users(id) on delete cascade,
+  buyer_user_id uuid references auth.users(id) on delete set null,
+  percentage numeric(7,4) not null check (percentage > 0 and percentage <= 100),
+  asking_price numeric(12,2) check (asking_price is null or asking_price >= 0),
+  offer_type text not null check (offer_type in ('owner_selling','player_offering')),
+  status text not null default 'open' check (status in ('open','accepted','rejected','withdrawn')),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.pi_partnerships (
+  id uuid primary key default gen_random_uuid(),
+  game_id uuid not null references public.pi_games(id) on delete cascade,
+  activity_id uuid references public.pi_activities(id) on delete set null,
+  proposer_user_id uuid not null references auth.users(id) on delete cascade,
+  partner_user_id uuid not null references auth.users(id) on delete cascade,
+  description text not null default '',
+  status text not null default 'proposed' check (status in ('proposed','active','declined','ended')),
+  created_at timestamptz not null default now(),
+  check (proposer_user_id <> partner_user_id)
+);
+
+create or replace function public.pi_is_game_member(target_game_id uuid)
+returns boolean
+language sql stable security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.pi_game_members m
+    where m.game_id = target_game_id and m.user_id = auth.uid()
+  );
+$$;
+
+create or replace function public.pi_create_owner_membership()
+returns trigger
+language plpgsql security definer
+set search_path = public
+as $$
+begin
+  insert into public.pi_game_members(game_id,user_id,role)
+  values (new.id,new.owner_id,'owner')
+  on conflict (game_id,user_id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists pi_game_owner_membership on public.pi_games;
+create trigger pi_game_owner_membership
+after insert on public.pi_games
+for each row execute function public.pi_create_owner_membership();
+
+alter table public.pi_profiles enable row level security;
+alter table public.pi_games enable row level security;
+alter table public.pi_game_members enable row level security;
+alter table public.pi_activities enable row level security;
+alter table public.pi_transactions enable row level security;
+alter table public.pi_share_offers enable row level security;
+alter table public.pi_partnerships enable row level security;
+
+drop policy if exists "pi_profiles_read_self" on public.pi_profiles;
+create policy "pi_profiles_read_self" on public.pi_profiles for select to authenticated using (user_id = auth.uid());
+drop policy if exists "pi_profiles_insert_self" on public.pi_profiles;
+create policy "pi_profiles_insert_self" on public.pi_profiles for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "pi_profiles_update_self" on public.pi_profiles;
+create policy "pi_profiles_update_self" on public.pi_profiles for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+drop policy if exists "pi_games_read_members" on public.pi_games;
+create policy "pi_games_read_members" on public.pi_games for select to authenticated using (public.pi_is_game_member(id));
+drop policy if exists "pi_games_create_owner" on public.pi_games;
+create policy "pi_games_create_owner" on public.pi_games for insert to authenticated with check (owner_id = auth.uid());
+drop policy if exists "pi_games_update_owner" on public.pi_games;
+create policy "pi_games_update_owner" on public.pi_games for update to authenticated using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+
+drop policy if exists "pi_members_read_game" on public.pi_game_members;
+create policy "pi_members_read_game" on public.pi_game_members for select to authenticated using (public.pi_is_game_member(game_id));
+drop policy if exists "pi_members_join_self" on public.pi_game_members;
+create policy "pi_members_join_self" on public.pi_game_members for insert to authenticated with check (user_id = auth.uid() and exists (select 1 from public.pi_games g where g.id = game_id));
+drop policy if exists "pi_members_owner_manage" on public.pi_game_members;
+create policy "pi_members_owner_manage" on public.pi_game_members for delete to authenticated using (exists (select 1 from public.pi_games g where g.id = game_id and g.owner_id = auth.uid()) and user_id <> auth.uid());
+
+drop policy if exists "pi_activities_read_members" on public.pi_activities;
+create policy "pi_activities_read_members" on public.pi_activities for select to authenticated using (public.pi_is_game_member(game_id));
+drop policy if exists "pi_activities_insert_owner" on public.pi_activities;
+create policy "pi_activities_insert_owner" on public.pi_activities for insert to authenticated with check (owner_user_id = auth.uid() and public.pi_is_game_member(game_id));
+drop policy if exists "pi_activities_update_owner" on public.pi_activities;
+create policy "pi_activities_update_owner" on public.pi_activities for update to authenticated using (owner_user_id = auth.uid()) with check (owner_user_id = auth.uid() and public.pi_is_game_member(game_id));
+drop policy if exists "pi_activities_delete_owner" on public.pi_activities;
+create policy "pi_activities_delete_owner" on public.pi_activities for delete to authenticated using (owner_user_id = auth.uid());
+
+drop policy if exists "pi_transactions_read_members" on public.pi_transactions;
+create policy "pi_transactions_read_members" on public.pi_transactions for select to authenticated using (public.pi_is_game_member(game_id));
+drop policy if exists "pi_transactions_insert_self" on public.pi_transactions;
+create policy "pi_transactions_insert_self" on public.pi_transactions for insert to authenticated with check (user_id = auth.uid() and public.pi_is_game_member(game_id));
+drop policy if exists "pi_transactions_update_self" on public.pi_transactions;
+create policy "pi_transactions_update_self" on public.pi_transactions for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid() and public.pi_is_game_member(game_id));
+drop policy if exists "pi_transactions_delete_self" on public.pi_transactions;
+create policy "pi_transactions_delete_self" on public.pi_transactions for delete to authenticated using (user_id = auth.uid());
+
+drop policy if exists "pi_share_offers_read_members" on public.pi_share_offers;
+create policy "pi_share_offers_read_members" on public.pi_share_offers for select to authenticated using (public.pi_is_game_member(game_id));
+drop policy if exists "pi_share_offers_insert_member" on public.pi_share_offers;
+create policy "pi_share_offers_insert_member" on public.pi_share_offers for insert to authenticated with check (seller_user_id = auth.uid() and public.pi_is_game_member(game_id));
+drop policy if exists "pi_share_offers_update_participants" on public.pi_share_offers;
+create policy "pi_share_offers_update_participants" on public.pi_share_offers for update to authenticated using (seller_user_id = auth.uid() or buyer_user_id = auth.uid()) with check (seller_user_id = auth.uid() or buyer_user_id = auth.uid());
+
+drop policy if exists "pi_partnerships_read_members" on public.pi_partnerships;
+create policy "pi_partnerships_read_members" on public.pi_partnerships for select to authenticated using (public.pi_is_game_member(game_id));
+drop policy if exists "pi_partnerships_insert_proposer" on public.pi_partnerships;
+create policy "pi_partnerships_insert_proposer" on public.pi_partnerships for insert to authenticated with check (proposer_user_id = auth.uid() and public.pi_is_game_member(game_id));
+drop policy if exists "pi_partnerships_update_participants" on public.pi_partnerships;
+create policy "pi_partnerships_update_participants" on public.pi_partnerships for update to authenticated using (proposer_user_id = auth.uid() or partner_user_id = auth.uid()) with check (proposer_user_id = auth.uid() or partner_user_id = auth.uid());
+
+grant usage on schema public to authenticated;
+grant select, insert, update on public.pi_profiles to authenticated;
+grant select, insert, update on public.pi_games to authenticated;
+grant select, insert, delete on public.pi_game_members to authenticated;
+grant select, insert, update, delete on public.pi_activities to authenticated;
+grant select, insert, update, delete on public.pi_transactions to authenticated;
+grant select, insert, update on public.pi_share_offers to authenticated;
+grant select, insert, update on public.pi_partnerships to authenticated;
