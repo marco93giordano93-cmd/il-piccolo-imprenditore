@@ -92,6 +92,34 @@ as $$
   );
 $$;
 
+create or replace function public.pi_join_game(game_code text)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $
+declare
+  target_game_id uuid;
+begin
+  select id into target_game_id
+  from public.pi_games
+  where code = upper(trim(game_code)) and status <> 'finished';
+
+  if target_game_id is null then
+    raise exception 'Codice partita non valido o partita terminata';
+  end if;
+
+  insert into public.pi_game_members(game_id,user_id,role)
+  values (target_game_id,auth.uid(),'player')
+  on conflict (game_id,user_id) do nothing;
+
+  return target_game_id;
+end;
+$;
+
+revoke all on function public.pi_join_game(text) from public;
+grant execute on function public.pi_join_game(text) to authenticated;
+
 create or replace function public.pi_create_owner_membership()
 returns trigger
 language plpgsql security definer
@@ -134,8 +162,7 @@ create policy "pi_games_update_owner" on public.pi_games for update to authentic
 
 drop policy if exists "pi_members_read_game" on public.pi_game_members;
 create policy "pi_members_read_game" on public.pi_game_members for select to authenticated using (public.pi_is_game_member(game_id));
-drop policy if exists "pi_members_join_self" on public.pi_game_members;
-create policy "pi_members_join_self" on public.pi_game_members for insert to authenticated with check (user_id = auth.uid() and exists (select 1 from public.pi_games g where g.id = game_id));
+-- L'iscrizione avviene tramite codice partita, non inserendo direttamente un game_id.
 drop policy if exists "pi_members_owner_manage" on public.pi_game_members;
 create policy "pi_members_owner_manage" on public.pi_game_members for delete to authenticated using (exists (select 1 from public.pi_games g where g.id = game_id and g.owner_id = auth.uid()) and user_id <> auth.uid());
 
@@ -174,7 +201,7 @@ create policy "pi_partnerships_update_participants" on public.pi_partnerships fo
 grant usage on schema public to authenticated;
 grant select, insert, update on public.pi_profiles to authenticated;
 grant select, insert, update on public.pi_games to authenticated;
-grant select, insert, delete on public.pi_game_members to authenticated;
+grant select, delete on public.pi_game_members to authenticated;
 grant select, insert, update, delete on public.pi_activities to authenticated;
 grant select, insert, update, delete on public.pi_transactions to authenticated;
 grant select, insert, update on public.pi_share_offers to authenticated;
