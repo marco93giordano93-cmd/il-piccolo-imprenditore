@@ -15,10 +15,20 @@ declare
   v_game_number bigint;
   v_code text;
   v_attempt integer := 0;
+  v_email_confirmed boolean := false;
 begin
   v_user_id := auth.uid();
   if v_user_id is null then
     raise exception 'Devi effettuare l’accesso per entrare in una partita.';
+  end if;
+
+  select (u.email_confirmed_at is not null)
+    into v_email_confirmed
+  from auth.users as u
+  where u.id = v_user_id;
+
+  if not coalesce(v_email_confirmed, false) then
+    raise exception 'Conferma il tuo indirizzo email prima di entrare in una partita.';
   end if;
 
   -- Un unico lock globale rende atomico il controllo dei posti e l'assegnazione.
