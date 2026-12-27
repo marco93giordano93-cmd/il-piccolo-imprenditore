@@ -89,7 +89,10 @@ section {scroll-margin-top:15px}
   </div>
   <div class="panel">
     <h2>Account</h2>
-    <label>Nome visualizzato</label><input id="displayName" placeholder="Il tuo nome">
+    <label>Nickname (visibile agli altri concorrenti)</label>
+    <input id="displayName" maxlength="30" placeholder="Scegli il tuo nickname">
+    <button type="button" onclick="saveNickname()">Salva nickname</button>
+    <p id="nicknameStatus" class="note">Scegli il nome con cui comparirai nella partita.</p>
     <label>Email</label><input id="authEmail" type="email" placeholder="nome@email.it">
     <label>Password</label><input id="authPassword" type="password" placeholder="Almeno 6 caratteri">
     <button onclick="signUp()">Crea account</button>
@@ -358,6 +361,35 @@ async function saveProfile() {
   if (result.error) throw result.error;
 }
 
+async function saveNickname() {
+  const status=document.getElementById("nicknameStatus");
+  if (!sbClient || !sbUser) {
+    status.textContent="Prima collega Supabase ed effettua l'accesso.";
+    return;
+  }
+  const nickname=document.getElementById("displayName").value.trim();
+  if (!nickname) {
+    status.textContent="Inserisci un nickname prima di salvarlo.";
+    return;
+  }
+  if (nickname.length>30) {
+    status.textContent="Il nickname può contenere al massimo 30 caratteri.";
+    return;
+  }
+  status.textContent="Salvataggio in corso...";
+  const result=await sbClient.from("pi_profiles").upsert(
+    {user_id:sbUser.id,display_name:nickname},
+    {onConflict:"user_id"}
+  );
+  if (result.error) {
+    status.textContent="Errore nel salvataggio: "+result.error.message;
+    return;
+  }
+  gameParticipants=gameParticipants.map(p=>p.id===sbUser.id?{...p,nickname}:p);
+  status.textContent="Nickname salvato: "+nickname;
+  render();
+}
+
 async function signUp() {
   if (!sbClient) return alert("Prima collega Supabase.");
   const email = document.getElementById("authEmail").value.trim();
@@ -441,6 +473,9 @@ async function loadOnlineGame(silent = false) {
   const profileResult=await sbClient.from("pi_profiles").select("user_id,display_name").in("user_id",gameParticipants.map(p=>p.id));
   if (!profileResult.error) gameParticipants=gameParticipants.map(p=>({...p,nickname:(profileResult.data||[]).find(x=>x.user_id===p.id)?.display_name || (sbUser && p.id===sbUser.id ? (sbUser.email||"").split("@")[0] : "Concorrente")}));
   else gameParticipants=gameParticipants.map(p=>({...p,nickname:sbUser && p.id===sbUser.id ? (sbUser.email||"").split("@")[0] : "Concorrente"}));
+  const myProfile=(profileResult.data||[]).find(x=>x.user_id===sbUser.id);
+  const nicknameInput=document.getElementById("displayName");
+  if (myProfile && document.activeElement!==nicknameInput) nicknameInput.value=myProfile.display_name||"";
   state.activities=(activities.data||[]).filter(a=>a.is_active!==false).map(a=>({
     id:a.id,ownerId:a.owner_user_id,name:a.name,description:a.description||"",
     income:Number(a.daily_gross_income||0),cost:Number(a.daily_cost||0),startDay:Number(a.start_day||1)
