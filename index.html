@@ -126,7 +126,7 @@ section {scroll-margin-top:15px}
   </div>
 
   <div class="panel">
-    <h2>Situazione economica complessiva</h2>
+    <h2>Il mio quadro della situazione</h2>
     <div class="grid">
       <div class="metric">
         <small>Reddito ricorrente giornaliero netto</small>
@@ -161,7 +161,12 @@ section {scroll-margin-top:15px}
   </div>
 
   <div class="panel">
-    <h2>Ultimi movimenti</h2>
+    <h2>Situazione degli altri concorrenti</h2>
+    <div id="competitorDashboard"><p>Le situazioni degli altri partecipanti verranno mostrate qui.</p></div>
+  </div>
+
+  <div class="panel">
+    <h2>I miei ultimi movimenti</h2>
     <div id="recent"><p>Nessun movimento registrato.</p></div>
   </div>
 </section>
@@ -414,31 +419,37 @@ async function createOnlineGame() {
 }
 
 let onlineLoadInProgress = false;
+let gameParticipants = [];
 
 async function loadOnlineGame(silent = false) {
   if (!sbClient || !sbUser || !onlineGameId || onlineLoadInProgress) return;
   onlineLoadInProgress = true;
-  const [game, activities, transactions] = await Promise.all([
+  const [game, activities, transactions, members] = await Promise.all([
     sbClient.from("pi_games").select("current_day,starting_capital").eq("id",onlineGameId).single(),
     sbClient.from("pi_activities").select("id,owner_user_id,name,description,daily_gross_income,daily_cost,start_day,is_active").eq("game_id",onlineGameId),
-    sbClient.from("pi_transactions").select("id,activity_id,game_day,movement_type,amount,description,is_recurring").eq("game_id",onlineGameId).order("game_day",{ascending:true})
+    sbClient.from("pi_transactions").select("id,user_id,activity_id,game_day,movement_type,amount,description,is_recurring").eq("game_id",onlineGameId).order("game_day",{ascending:true}),
+    sbClient.from("pi_game_members").select("user_id,role").eq("game_id",onlineGameId)
   ]);
-  const failed=[game,activities,transactions].find(x=>x.error);
+  const failed=[game,activities,transactions,members].find(x=>x.error);
   if(failed){
     onlineLoadInProgress = false;
     if (!silent) alert("Caricamento online non riuscito: "+failed.error.message);
     return;
   }
   state.day=Number(game.data.current_day||1);
+  gameParticipants=(members.data||[]).map(m=>({id:m.user_id,role:m.role,nickname:"Concorrente"}));
+  const profileResult=await sbClient.from("pi_profiles").select("user_id,display_name").in("user_id",gameParticipants.map(p=>p.id));
+  if (!profileResult.error) gameParticipants=gameParticipants.map(p=>({...p,nickname:(profileResult.data||[]).find(x=>x.user_id===p.id)?.display_name || (sbUser && p.id===sbUser.id ? (sbUser.email||"").split("@")[0] : "Concorrente")}));
+  else gameParticipants=gameParticipants.map(p=>({...p,nickname:sbUser && p.id===sbUser.id ? (sbUser.email||"").split("@")[0] : "Concorrente"}));
   state.activities=(activities.data||[]).filter(a=>a.is_active!==false).map(a=>({
     id:a.id,ownerId:a.owner_user_id,name:a.name,description:a.description||"",
     income:Number(a.daily_gross_income||0),cost:Number(a.daily_cost||0),startDay:Number(a.start_day||1)
   }));
   state.transactions=(transactions.data||[]).map(t=>({
-    id:t.id,day:Number(t.game_day),type:t.movement_type,amount:Number(t.amount),
+    id:t.id,userId:t.user_id||"",day:Number(t.game_day),type:t.movement_type,amount:Number(t.amount),
     description:t.description||"",activityId:t.activity_id||"",recurring:!!t.is_recurring
   }));
-  state.cash=state.transactions.reduce((cash,t)=>cash+(t.type==="income"?t.amount:-t.amount),Number(game.data.starting_capital??500));
+  state.cash=state.transactions.filter(t=>t.userId===sbUser.id).reduce((cash,t)=>cash+(t.type==="income"?t.amount:-t.amount),Number(game.data.starting_capital??500));
   save();
   onlineLoadInProgress = false;
   if (!silent) document.getElementById("gameStatus").textContent += " Dati online caricati.";
@@ -606,7 +617,7 @@ async function advanceDay() {
 
     if (activity.income > 0) {
       matured.push({
-        id: crypto.randomUUID(), day: nextDay, type: "income", amount: activity.income,
+        id: crypto.randomUUID(), userId:activity.ownerId, day: nextDay, type: "income", amount: activity.income,
         description: "Reddito ricorrente: " + activity.name,
         activityId: activity.id, recurring: true
       });
@@ -614,7 +625,7 @@ async function advanceDay() {
 
     if (activity.cost > 0) {
       matured.push({
-        id: crypto.randomUUID(), day: nextDay, type: "expense", amount: activity.cost,
+        id: crypto.randomUUID(), userId:activity.ownerId, day: nextDay, type: "expense", amount: activity.cost,
         description: "Costo ricorrente: " + activity.name,
         activityId: activity.id, recurring: true
       });
@@ -633,7 +644,7 @@ async function advanceDay() {
   }
   if (sbClient && sbUser && onlineGameId && matured.length) {
     const rows = matured.map(t => ({
-      game_id: onlineGameId, user_id: sbUser.id, activity_id: t.activityId || null,
+      game_id: onlineGameId, user_id: t.userId || sbUser.id, activity_id: t.activityId || null,
       game_day: t.day, movement_type: t.type, amount: t.amount,
       description: t.description, is_recurring: true
     }));
@@ -646,7 +657,7 @@ async function advanceDay() {
   }
   matured.forEach(t => {
     state.transactions.push(t);
-    state.cash += t.type === "income" ? t.amount : -t.amount;
+    if (!sbUser || t.userId===sbUser.id) state.cash += t.type === "income" ? t.amount : -t.amount;
   });
   state.day = nextDay;
   save();
@@ -665,17 +676,17 @@ function render() {
   const day = state.day;
   const month = Math.min(6, Math.ceil(day / 30));
 
-  const daily = state.activities.reduce((sum, a) =>
-    sum + a.income - a.cost, 0
-  );
+  const myActivities = state.activities.filter(a=>!sbUser || a.ownerId===sbUser.id);
+  const myTransactions = state.transactions.filter(t=>!sbUser || t.userId===sbUser.id);
+  const daily = myActivities.reduce((sum, a) => sum + a.income - a.cost, 0);
 
   const forecast = daily * 30;
-  const all = totals(state.transactions);
+  const all = totals(myTransactions);
 
   const monthStart = (month - 1) * 30 + 1;
   const monthEnd = month * 30;
 
-  const monthTransactions = state.transactions.filter(t =>
+  const monthTransactions = myTransactions.filter(t =>
     t.day >= monthStart && t.day <= Math.min(day, monthEnd)
   );
 
@@ -688,12 +699,51 @@ function render() {
   document.getElementById("monthly").textContent = money(monthly.net);
   document.getElementById("net").textContent = money(all.net);
   document.getElementById("cash").textContent = money(state.cash);
-  document.getElementById("activityCount").textContent = state.activities.length;
+  document.getElementById("activityCount").textContent = myActivities.length;
 
+  renderCompetitorDashboard(day, month);
   renderActivities();
   renderTransactions();
   renderRecent();
   renderActivityOptions();
+}
+
+function getParticipantName(userId) {
+  if (!userId) return "Autore non disponibile";
+  if (sbUser && userId===sbUser.id) return "Creata da te";
+  const participant=gameParticipants.find(p=>p.id===userId);
+  return participant ? "Creata da " + participant.nickname : "Concorrente";
+}
+
+function renderCompetitorDashboard(day, month) {
+  const box=document.getElementById("competitorDashboard");
+  if (!box) return;
+  const others=gameParticipants.filter(p=>!sbUser || p.id!==sbUser.id);
+  if (!others.length) {
+    box.innerHTML="<p>Non ci sono altri concorrenti nella partita.</p>";
+    return;
+  }
+  const monthStart=(month-1)*30+1;
+  const monthEnd=month*30;
+  box.innerHTML=others.map(p=>{
+    const activities=state.activities.filter(a=>a.ownerId===p.id);
+    const transactions=state.transactions.filter(t=>t.userId===p.id);
+    const daily=activities.reduce((sum,a)=>sum+a.income-a.cost,0);
+    const monthly=totals(transactions.filter(t=>t.day>=monthStart && t.day<=Math.min(day,monthEnd)));
+    const cumulative=totals(transactions);
+    const cash=transactions.reduce((sum,t)=>sum+(t.type==="income"?t.amount:-t.amount),500);
+    return `<div class="panel">
+      <h2>${safe(p.nickname)}</h2>
+      <div class="grid">
+        <div class="metric"><small>Reddito giornaliero netto</small><strong>${money(daily)}</strong></div>
+        <div class="metric"><small>Reddito mensile previsto</small><strong>${money(daily*30)}</strong></div>
+        <div class="metric"><small>Reddito effettivo del mese</small><strong>${money(monthly.net)}</strong></div>
+        <div class="metric"><small>Entrata netta cumulata</small><strong>${money(cumulative.net)}</strong></div>
+        <div class="metric"><small>Liquidità disponibile</small><strong>${money(cash)}</strong></div>
+        <div class="metric"><small>Attività avviate</small><strong>${activities.length}</strong></div>
+      </div>
+    </div>`;
+  }).join("");
 }
 
 function renderActivities() {
@@ -707,7 +757,7 @@ function renderActivities() {
   box.innerHTML = state.activities.map(a => `
     <div class="item">
       <strong>${safe(a.name)}</strong>
-      <small>${a.ownerId && sbUser && a.ownerId === sbUser.id ? "Creata da te" : "Creata da un altro concorrente"}</small><br>
+      <small>${safe(getParticipantName(a.ownerId))}</small><br>
       <small>${safe(a.description)}</small><br>
       <small>Entrata giornaliera: ${money(a.income)}</small><br>
       <small>Costo giornaliero: ${money(a.cost)}</small><br>
@@ -740,7 +790,7 @@ function renderTransactions() {
 }
 
 function renderRecent() {
-  const recent = [...state.transactions].reverse().slice(0,5);
+  const recent = [...state.transactions.filter(t=>!sbUser || t.userId===sbUser.id)].reverse().slice(0,5);
   document.getElementById("recent").innerHTML = recent.length
     ? recent.map(t => `
       <div class="item">
