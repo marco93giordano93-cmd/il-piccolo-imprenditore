@@ -832,8 +832,8 @@ a{color:#f0c77c}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SB_GAME_KEY = "pi_supabase_game_v1";
-const SUPABASE_URL = "https://znfsvfwegnfsftnoekdk.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_gIT2G0DZBcqhtKt5BrCOyg_gpDpdKUp";
+const SUPABASE_URL = "https://xlgdhdphwcbapkvkkopu.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_WfRntbpiz1lk_0nGl2rslA_e5r33ofj";
 let sbClient = null;
 let sbUser = null;
 let oppLoadVersion=0,oppProfileUser="",oppLastSnapshot="",oppLoading=false;
@@ -950,15 +950,15 @@ async function ensureGameAssignment() {
       status.textContent = "Prima di giocare devi confermare il tuo indirizzo email. Controlla la posta e clicca sul link ricevuto.";
       return;
     }
-    await saveProfile();
-    if(sbUser?.id!==userId)return;
     const assigned = await sbClient.rpc("pi_assign_game", {p_preferred_game_id: onlineGameId || null});
     if(sbUser?.id!==userId)return;
     if (assigned.error || !assigned.data) {
-      status.textContent = "Assegnazione non riuscita: " + (assigned.error ? assigned.error.message : "nessuna partita restituita.");
+      status.textContent = "Accesso beta non disponibile. Verifica che il tuo indirizzo sia invitato e che il periodo beta sia iniziato.";
       throw (assigned.error || new Error("Assegnazione della partita non riuscita."));
     }
     onlineGameId = assigned.data;
+    await saveProfile();
+    if(sbUser?.id!==userId)return;
     // The online match is resolved by the authenticated server; no shared browser cache.
     updateOnlineStatus();
     await loadOnlineGame();
