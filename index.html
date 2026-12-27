@@ -897,9 +897,13 @@ function render() {
   const day = state.day;
   const month = Math.min(6, Math.ceil(day / 30));
 
-  const myActivities = state.activities.filter(a=>!sbUser || a.ownerId===sbUser.id);
+  const myActivities = state.activities.filter(a=>!sbUser || a.ownerId===sbUser.id || activityShares.some(s=>s.activity_id===a.id&&s.user_id===sbUser.id));
   const myTransactions = state.transactions.filter(t=>!sbUser || t.userId===sbUser.id);
-  const daily = myActivities.reduce((sum, a) => sum + a.income - a.cost, 0);
+  const daily = myActivities.reduce((sum, a) => {
+    const share=sbUser&&activityShares.find(s=>s.activity_id===a.id&&s.user_id===sbUser.id);
+    const pct=share?Number(share.percentage)/100:(a.ownerId===sbUser.id?1:(!sbUser?1:0));
+    return sum+(a.income-a.cost)*pct;
+  }, 0);
 
   const forecast = daily * 30;
   const all = totals(myTransactions);
@@ -942,7 +946,7 @@ function renderCompetitorDashboard(day, month) {
   if(!gameParticipants.length){box.innerHTML='<p>Non ci sono partecipanti nella partita.</p>';return;}
   const monthCount=Math.max(1,Math.min(6,Math.ceil(day/30)));
   const rows=gameParticipants.map(p=>{
-    const activities=state.activities.filter(a=>a.ownerId===p.id);
+    const activities=state.activities.filter(a=>a.ownerId===p.id||activityShares.some(s=>s.activity_id===a.id&&s.user_id===p.id));
     const transactions=state.transactions.filter(t=>t.userId===p.id);
     const cash=transactions.reduce((v,t)=>v+(t.type==='income'?t.amount:-t.amount),500);
     const recurringByMonth=[];
