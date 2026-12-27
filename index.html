@@ -283,6 +283,7 @@ section {scroll-margin-top:15px}
     <p><strong>Capitale di riferimento:</strong> 500,00 €.</p>
     <p><strong>Obiettivo:</strong> costruire ricchezza e un cashflow mensile crescente e stabile.</p>
     <p><strong>Vincitore:</strong> sarà determinato da un punteggio complessivo che considera cashflow mensile, stabilità del reddito e ricchezza costruita.</p>
+    <p><strong>Calcolo del punteggio nell'app:</strong> un terzo cashflow mensile netto, un terzo stabilità (percentuale dei mesi trascorsi con flussi ricorrenti netti positivi), un terzo ricchezza stimata (liquidità più valore dichiarato degli asset, ripartito secondo le quote possedute). I valori degli asset sono autodichiarati e il metodo potrà essere affinato.</p>
 
     <p><strong>1. Il concorrente è imprenditore.</strong><br>
     Sono valide le entrate generate da sistemi, automazioni, deleghe,
@@ -826,6 +827,7 @@ async function loadMarketData() {
   marketOffers = results[0].error ? [] : (results[0].data || []);
   gamePartnerships = results[1].error ? [] : (results[1].data || []);
   activityShares = results[2].error ? [] : (results[2].data || []);
+  render();
   renderMarket();
 }
 
@@ -889,7 +891,7 @@ async function createShareOffer() {
 async function acceptShareOffer(id) {
   const result=await sbClient.rpc('pi_accept_share_offer',{p_offer_id:id});
   if(result.error) return alert('Trasferimento non riuscito: '+result.error.message);
-  await loadOnlineGame(true); await loadMarketData(); alert('Trasferimento della quota registrato.');
+  await loadOnlineGame(true); alert('Trasferimento della quota registrato.');
 }
 
 async function createPartnership() {
