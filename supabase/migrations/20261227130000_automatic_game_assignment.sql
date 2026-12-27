@@ -3,7 +3,7 @@
 
 begin;
 
-create or replace function public.pi_assign_game()
+create or replace function public.pi_assign_game(p_preferred_game_id uuid default null)
 returns uuid
 language plpgsql
 security definer
@@ -24,7 +24,23 @@ begin
   -- Un unico lock globale rende atomico il controllo dei posti e l'assegnazione.
   perform pg_catalog.pg_advisory_xact_lock(1732050807, 100);
 
-  -- Se l'utente è già in una partita non terminata, mantiene quella assegnazione.
+  -- Se il browser ricorda una partita a cui l'utente appartiene, la mantiene.
+  if p_preferred_game_id is not null then
+    select m.game_id
+      into v_game_id
+    from public.pi_game_members as m
+    join public.pi_games as g on g.id = m.game_id
+    where m.user_id = v_user_id
+      and m.game_id = p_preferred_game_id
+      and g.status in ('waiting', 'active')
+    limit 1;
+
+    if v_game_id is not null then
+      return v_game_id;
+    end if;
+  end if;
+
+  -- Altrimenti mantiene la sua assegnazione attiva più vecchia, se esiste.
   select m.game_id
     into v_game_id
   from public.pi_game_members as m
@@ -83,9 +99,9 @@ begin
 end;
 $function$;
 
-revoke all on function public.pi_assign_game() from public;
-revoke all on function public.pi_assign_game() from anon;
-grant execute on function public.pi_assign_game() to authenticated;
+revoke all on function public.pi_assign_game(uuid) from public;
+revoke all on function public.pi_assign_game(uuid) from anon;
+grant execute on function public.pi_assign_game(uuid) to authenticated;
 
 -- Disattiva il vecchio ingresso tramite codice: non deve restare un percorso alternativo.
 revoke all on function public.pi_join_game(text) from public;
