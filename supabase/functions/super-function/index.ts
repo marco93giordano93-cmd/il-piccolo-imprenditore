@@ -54,8 +54,8 @@ const corsHeaders = {
                                                                                                                                                       const body = await req.json();
                                                                                                                                                           const message = typeof body.message === "string" ? body.message.trim() : "";
 
-                                                                                                                                                              if (!message || message.length > 4000) {
-                                                                                                                                                                    return jsonResponse({ error: "Messaggio vuoto o troppo lungo." }, 400);
+                                                                                                                                                              if (!message || message.length > 16000) {
+                                                                                                                                                                    return jsonResponse({ error: "Messaggio vuoto o troppo lungo (limite 16.000 caratteri)." }, 400);
                                                                                                                                                                         }
 
                                                                                                                                                                             const aiResponse = await fetch("https://api.openai.com/v1/responses", {
