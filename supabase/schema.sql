@@ -111,7 +111,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   new_game_id uuid;
 begin
@@ -131,7 +131,7 @@ begin
 
   return new_game_id;
 end;
-$;
+$$;
 
 -- Funzione di supporto alle policy: verifica che l'utente autenticato
 -- appartenga alla partita. SECURITY DEFINER evita ricorsione nelle policy.
