@@ -178,6 +178,9 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
 @media(max-width:1050px){#academy {grid-template-columns:minmax(0,1fr)}}
 @media(max-width:370px){.opp-interests {grid-template-columns:minmax(0,1fr)}}
 
+.cf-check{display:flex;align-items:center;gap:8px;margin:12px 0}.cf-check input{width:auto;margin:0}
+.academy-tabs{display:flex;flex-wrap:wrap;gap:8px}.academy-tabs button{width:auto;flex:1 1 125px;margin:0}.academy-tabs button[aria-pressed=true]{border:2px solid #ae873f}
+.cf-result{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:12px 0;border-bottom:1px solid #d8d1c5}
 </style>
 </head>
 <body>
@@ -262,7 +265,7 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
     </div>
     <div class="grid">
       <div class="metric">
-        <small>Reddito ricorrente giornaliero netto</small>
+        <small>Reddito giornaliero previsto netto</small>
         <strong class="green" id="daily">0,00 €</strong>
       </div>
       <div class="metric">
@@ -280,7 +283,7 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
     </div>
     <p class="note">
       Il reddito previsto è una proiezione al ritmo attuale.
-      Il reddito effettivo considera i flussi registrati nel mese di gioco in corso; le ricorrenze sono calcolate sui valori dichiarati, non sugli incassi verificati dall’app.
+      Il reddito effettivo considera esclusivamente i movimenti confermati dal concorrente. Le registrazioni pregresse non confermate restano nello storico, escluse dai risultati. La piattaforma non verifica gli incassi presso la banca.
     </p>
     <div class="trend">
       <h3>Andamento dei movimenti netti</h3>
@@ -291,6 +294,17 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
     </div>
   </div>
 
+  <div class="panel">
+    <h3>I miei obiettivi</h3>
+    <label for="monthlyGoal">Obiettivo mensile di reddito effettivo netto (€)</label>
+    <input id="monthlyGoal" type="number" min="0" max="100000000" step="0.01" placeholder="Imposta un obiettivo">
+    <button class="secondary" onclick="savePersonalGoal()">Salva obiettivo</button>
+    <p id="goalStatus" class="note"></p>
+    <progress id="goalProgress" max="100" value="0" aria-label="Obiettivo mensile"></progress>
+    <p id="weeklyReview" class="note"></p>
+  </div>
+  <div class="panel"><h3>Risultati delle mie attività</h3><div id="activityResults"></div></div>
+  <div class="panel"><h3>Report mensile</h3><div id="monthlyReport"></div><p class="note">Il patrimonio corrente è una stima; senza rilevazioni storiche non ricostruiamo patrimoni passati.</p></div>
   <div class="panel game-progress">
     <h3>La tua partita</h3>
     <div class="grid">
@@ -309,7 +323,7 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
     </div>
     <progress id="gameProgress" max="180" value="1" aria-label="Avanzamento della partita"></progress>
     <button id="advanceDayButton" onclick="advanceDay()">Concludi la giornata</button>
-    <p class="note">Il sistema registra automaticamente i redditi e i costi ricorrenti dichiarati. Verifica che corrispondano a quelli effettivi.</p>
+    <p class="note">Avanzare il giorno non produce incassi o spese: registra ogni movimento realmente avvenuto nella sezione Movimenti.</p>
   </div>
 
   <div class="panel competitors-panel">
@@ -373,11 +387,14 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
       <option value="">Nessuna attività specifica</option>
     </select>
 
-<button onclick="addTransaction()">Registra movimento</button>
+<label class="cf-check"><input type="checkbox" id="transactionRecurring"> Movimento ricorrente realmente avvenuto</label>
+    <label class="cf-check"><input type="checkbox" id="transactionActual"> Confermo che il movimento è reale e non è già stato registrato</label>
+    <button id="transactionSubmit" onclick="addTransaction()">Registra movimento reale</button>
+    <p id="ledgerStatus" class="note" role="status"></p>
   </div>
 
   <div class="panel">
-    <h2>Storico completo</h2>
+    <h2>Il mio storico</h2><p class="note">I movimenti pregressi da confermare non contribuiscono ai risultati. Conferma solo gli importi realmente incassati o pagati.</p>
     <div id="transactionList"><p>Nessun movimento registrato.</p></div>
   </div>
 </section>
@@ -385,7 +402,7 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
 
 <section id="market" class="hidden">
   <div class="panel">
-    <h2>Mercato delle quote</h2>
+    <h2>Mercato delle quote</h2><p class="note">Versione di collaudo: trasferimenti e nuove proposte sospesi finché il flusso di conferma delle parti non è verificato.</p>
     <p>Il proprietario può mettere in vendita una quota; un altro concorrente può proporre direttamente di acquistarla. Non è richiesta documentazione.</p>
     <label>Attività</label><select id="marketActivity"></select>
     <label>Tipo di proposta</label>
@@ -395,7 +412,7 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
     </select>
     <label>Percentuale della quota</label><input id="marketPercentage" type="number" min="0.01" max="100" step="0.01" placeholder="Es. 20">
     <label>Prezzo proposto (€)</label><input id="marketPrice" type="number" min="0" step="0.01" placeholder="0">
-    <button onclick="createShareOffer()">Pubblica proposta</button>
+    <button disabled onclick="createShareOffer()">Pubblica proposta</button>
     <p id="marketStatus" class="note"></p>
   </div>
   <div class="panel"><h2>Proposte e quote di proprietà</h2><div id="shareOfferList"><p>Le proposte saranno mostrate qui.</p></div></div>
@@ -404,14 +421,21 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
     <label>Proponi una partnership a</label><select id="partnerUser"></select>
     <label>Attività collegata (facoltativa)</label><select id="partnerActivity"><option value="">Nessuna attività specifica</option></select>
     <label>Descrizione della collaborazione</label><textarea id="partnerDescription" placeholder="Descrivi la collaborazione"></textarea>
-    <button onclick="createPartnership()">Invia proposta di partnership</button>
+    <button disabled onclick="createPartnership()">Invia proposta di partnership</button>
     <p id="partnershipStatus" class="note"></p>
   </div>
   <div class="panel"><h2>Partnership della partita</h2><div id="partnershipList"><p>Nessuna partnership da mostrare.</p></div></div>
 </section>
 
 <section id="academy" class="hidden" aria-labelledby="pageTitle">
-  <div class="panel opportunity-panel">
+    <div class="panel"><h2>La tua Accademia</h2><div class="academy-tabs" role="group" aria-label="Aree dell’Accademia">
+    <button type="button" class="secondary" data-academy="opportunita" onclick="academyTab('opportunita')">Opportunità</button>
+    <button type="button" class="secondary" data-academy="strategia" onclick="academyTab('strategia')">Strategia</button>
+    <button type="button" class="secondary" data-academy="formazione" onclick="academyTab('formazione')">Formazione</button>
+    <button type="button" class="secondary" data-academy="analisi" onclick="academyTab('analisi')">Analisi</button>
+    <button type="button" class="secondary" data-academy="ottimizzazione" onclick="academyTab('ottimizzazione')">Ottimizzazione</button>
+    </div><div id="academyGuide"></div></div>
+  <div class="panel opportunity-panel" id="academyOpportunities">
     <h2>Opportunità condivise</h2>
     <p>Le occasioni imprenditoriali selezionate attraverso fonti pubbliche sono condivise con tutti i concorrenti che soddisfano i requisiti dichiarati. Non costituiscono una valutazione professionale di adeguatezza o una promessa di rendimento.</p>
     <details class="opp-preferences" open id="oppPreferences">
@@ -439,9 +463,9 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
     <p><strong>Formazione per chi investe e opera con capitale reale.</strong> L'Accademia AI è un percorso facoltativo di formazione e crescita finanziaria pensato per aiutarti a riconoscere, comprendere e valutare opportunità economiche concrete anche nel mondo reale.</p>
     <p>Puoi approfondire idee imprenditoriali, investimenti immobiliari e finanziari, partecipazioni, attività digitali, automazioni, partnership e altri modelli di reddito. L'AI ti aiuta a ragionare su capitale necessario, costi, flussi di cassa, rischi, scenari e sostenibilità, sviluppando gradualmente la tua intelligenza finanziaria.</p>
     <p>Il gioco resta completamente gratuito anche senza usare l'Accademia. L'uso dell'AI è facoltativo e, quando verrà attivato il servizio commerciale, sarà pagato soltanto da chi lo utilizza. Le analisi non garantiscono rendimenti. Le decisioni, gli investimenti e i pagamenti avvengono nel mondo reale, sotto la responsabilità del partecipante: l’app non esegue operazioni finanziarie.</p>
-    <label for="aiMessage">Scrivi al tuo consulente</label>
+    <label for="aiMessage">Scrivi al tutor AI</label>
     <textarea id="aiMessage" maxlength="4000" placeholder="Es. Come posso costruire un reddito ricorrente?"></textarea>
-    <button id="aiSendButton" type="button" onclick="sendAIMessage()">Invia messaggio</button>
+    <button id="aiSendButton" type="button" disabled onclick="sendAIMessage()">Invia messaggio (sospeso)</button><p class="note">Nel ramo di collaudo le chiamate AI sono sospese per evitare costi. I contenuti formativi e i registri sono consultabili senza chiamate AI.</p>
     <p id="aiStatus" class="note">Accedi al tuo account per iniziare.</p>
     <div id="aiConversation" aria-live="polite"></div>
   </div>
@@ -465,9 +489,9 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
     <p>Sono consentite proposte di acquisto e vendita di quote e collaborazioni tra concorrenti. Le offerte indicano attività, percentuale e prezzo proposto; le partecipazioni economiche sono conteggiate secondo le quote effettivamente possedute. L'accettazione nell'app non esegue un pagamento bancario né dimostra il trasferimento giuridico della proprietà. Le parti devono realizzare l'accordo nel mondo reale e adempiere agli eventuali obblighi applicabili; l'app non richiede documentazione interna.</p>
     <h3>7. Indicatori economici</h3>
     <p><strong>Entrata netta cumulata:</strong> entrate totali meno uscite totali registrate. <strong>Liquidità:</strong> capitale iniziale più entrate meno uscite registrate. <strong>Reddito ricorrente giornaliero netto:</strong> entrate ricorrenti giornaliere meno i costi ricorrenti, in proporzione alle quote quando applicabile. <strong>Reddito mensile previsto:</strong> reddito ricorrente giornaliero netto moltiplicato per 30; è una proiezione, non un incasso. <strong>Reddito mensile effettivo:</strong> flussi registrati nel mese in corso che corrispondono a entrate e uscite effettive. <strong>Patrimonio stimato:</strong> liquidità registrata più valore dichiarato degli asset posseduti, secondo le quote; non costituisce una perizia né una valutazione verificata.</p>
-    <p><strong>Avanzamento delle giornate:</strong> la versione attuale può generare registrazioni ricorrenti dai dati dichiarati. Tali registrazioni devono corrispondere a movimenti reali e non dimostrano l'effettivo incasso. La separazione tecnica tra proiezioni e registrazioni effettive è in fase di perfezionamento.</p>
+    <p><strong>Avanzamento delle giornate:</strong> L’avanzamento della giornata non produce movimenti. I movimenti storici restano nello storico e devono essere confermati individualmente per contribuire ai risultati. Nessuna verifica bancaria è implicita; il registro online aggiornato è in collaudo.</p>
     <h3>8. Classifica e vincitore</h3>
-    <p>Il vincitore è individuato al termine dei 180 giorni attraverso il punteggio complessivo, non semplicemente l'entrata netta cumulata. Il calcolo attuale è provvisorio, su 100 punti: media di tre componenti con peso uguale. Il cashflow mensile netto previsto è rapportato al maggiore valore positivo nella partita (zero se non positivo o se nessun concorrente ha un valore positivo); la stabilità è la percentuale dei mesi di gioco considerati, incluso il mese in corso, con movimenti ricorrenti netti positivi; il patrimonio stimato non negativo è rapportato al maggiore patrimonio stimato della partita (zero se tutti sono a zero). I valori sono autodichiarati e il metodo sarà consolidato prima dell'eventuale lancio commerciale.</p>
+    <p>Il vincitore è individuato al termine dei 180 giorni attraverso il punteggio complessivo, non semplicemente l'entrata netta cumulata. Il calcolo attuale è provvisorio, su 100 punti: media di tre componenti con peso uguale. Il cashflow ricorrente netto effettivo del mese è rapportato al maggiore valore positivo nella partita (zero se non positivo o se nessun concorrente ha un valore positivo); la stabilità è la percentuale dei mesi di gioco considerati, incluso il mese in corso, con movimenti ricorrenti netti positivi; il patrimonio stimato non negativo è rapportato al maggiore patrimonio stimato della partita (zero se tutti sono a zero). I valori sono autodichiarati e il metodo sarà consolidato prima dell'eventuale lancio commerciale.</p>
     <h3>9. Accademia AI facoltativa</h3>
     <p>L'Accademia è uno strumento di formazione finanziaria e imprenditoriale. Ogni opportunità concreta deve derivare da fonti effettivamente consultate e datate. La scheda comprende descrizione, link alla fonte originale, verifica della disponibilità, capitale necessario, costi, rischi motivati (basso, medio o alto), piano di sviluppo con azioni e tempi, scenari favorevole, intermedio e sfavorevole con possibili guadagni e perdite, ipotesi e limiti, una lezione economico-finanziaria specifica e link verificabili per approfondire. Non si inventano offerte, dati, rendimenti, probabilità, norme o fonti: in mancanza di verifica l'opportunità non è presentata come disponibile. Le indicazioni legali, fiscali e finanziarie devono basarsi su informazioni pertinenti e aggiornate. L'AI non è un consulente finanziario o legale abilitato e non garantisce guadagni; per eventuali raccomandazioni personalizzate relative a strumenti finanziari è necessaria una verifica regolamentare dedicata.</p>
     <h3>10. Opportunità condivise e disponibilità del mercato</h3>
@@ -502,7 +526,9 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_gIT2G0DZBcqhtKt5BrCOyg_gpDpdKUp
 let sbClient = null;
 let sbUser = null;
 let oppLoadVersion=0,oppProfileUser="",oppLastSnapshot="",oppLoading=false;
-let onlineGameId = localStorage.getItem(SB_GAME_KEY) || "";
+let onlineGameId = "";
+let ledgerReady=false, scoreInputs=[], loadedAccount="", onlineLoadGeneration=0;
+const CF_AI_ENABLED=false, CF_MARKET_ENABLED=false;
 
 async function connectSupabase() {
   if (!window.supabase || !window.supabase.createClient) {
@@ -520,18 +546,18 @@ async function connectSupabase() {
       updateOnlineStatus();
       if (event === "PASSWORD_RECOVERY") {
         const newPassword = prompt("Inserisci la nuova password (almeno 12 caratteri, maiuscola, minuscola, numero e simbolo):");
-        if (newPassword) {
+        if (newPassword && Object.values(getPasswordChecks(newPassword)).every(Boolean)) {
           sbClient.auth.updateUser({password:newPassword}).then(function(result) {
             const status=document.getElementById("authStatus");
             status.textContent=result.error ? "Cambio password non riuscito: "+result.error.message : "Password aggiornata correttamente.";
           });
         }
       }
-      if (sbUser) setTimeout(function(){ ensureGameAssignment(); }, 0);
+      if (sbUser && event!=="TOKEN_REFRESHED") setTimeout(function(){ ensureGameAssignment(); }, 0);
     });
     if (sbUser) {
       await ensureGameAssignment();
-      if (sbUser.email_confirmed_at && document.querySelector('nav [aria-current="page"]')?.dataset.section === "account") showSection("dashboard");
+      if (sbUser?.email_confirmed_at && document.querySelector('nav [aria-current="page"]')?.dataset.section === "account") showSection("dashboard");
     }
   } catch(e) {
     document.getElementById("authStatus").textContent = "Collegamento temporaneamente non riuscito: " + (e && e.message ? e.message : String(e));
@@ -539,6 +565,19 @@ async function connectSupabase() {
 }
 
 function updateOnlineStatus() {
+  const identity=sbUser?.id||"";
+  if(identity!==loadedAccount) {
+    loadedAccount=identity; onlineLoadGeneration++; onlineGameId=""; ledgerReady=false; scoreInputs=[];
+    state=emptyState(); gameParticipants=[]; activityShares=[]; marketOffers=[]; gamePartnerships=[];
+    document.getElementById("aiConversation").replaceChildren();
+    document.getElementById("aiMessage").value="";
+    document.getElementById("displayName").value="";
+    document.getElementById("monthlyGoal").value="";
+    for(const id of ["activityName","activityDescription","activityIncome","activityCost","activityValue","transactionDescription","transactionAmount","partnerDescription","marketPercentage","marketPrice","loginPassword","authPassword","authPasswordConfirm"]) {const field=document.getElementById(id);if(field)field.value="";}
+    for(const id of ["transactionActual","transactionRecurring"])document.getElementById(id).checked=false;
+    oppClear();
+    render();
+  }
   if(!sbUser || (oppProfileUser && oppProfileUser!==sbUser.id))oppClear();
   if (!document.getElementById("authStatus")) return;
   document.getElementById("authStatus").textContent = sbUser ? "Accesso effettuato: " + sbUser.email : "Non hai effettuato l’accesso.";
@@ -547,14 +586,17 @@ function updateOnlineStatus() {
     : "Accedi per essere assegnato automaticamente a una partita.";
 }
 
-let assignmentPromise = null;
+let assignmentPromise = null, assignmentUser="";
 async function ensureGameAssignment() {
   if (!sbClient || !sbUser) return;
-  if (assignmentPromise) return assignmentPromise;
+  const userId=sbUser.id;
+  if (assignmentPromise) {if(assignmentUser===userId)return assignmentPromise;await assignmentPromise.catch(()=>{});if(sbUser?.id!==userId)return;return ensureGameAssignment();}
+  assignmentUser=userId;
   assignmentPromise = (async function() {
     const status = document.getElementById("gameStatus");
     status.textContent = "Verifica dell'email e assegnazione della partita...";
     const auth = await sbClient.auth.getUser();
+    if(sbUser?.id!==userId)return;
     if (auth.error || !auth.data.user) {
       sbUser = null;
       updateOnlineStatus();
@@ -566,13 +608,15 @@ async function ensureGameAssignment() {
       return;
     }
     await saveProfile();
+    if(sbUser?.id!==userId)return;
     const assigned = await sbClient.rpc("pi_assign_game", {p_preferred_game_id: onlineGameId || null});
+    if(sbUser?.id!==userId)return;
     if (assigned.error || !assigned.data) {
       status.textContent = "Assegnazione non riuscita: " + (assigned.error ? assigned.error.message : "nessuna partita restituita.");
       throw (assigned.error || new Error("Assegnazione della partita non riuscita."));
     }
     onlineGameId = assigned.data;
-    localStorage.setItem(SB_GAME_KEY, onlineGameId);
+    // The online match is resolved by the authenticated server; no shared browser cache.
     updateOnlineStatus();
     await loadOnlineGame();
   })();
@@ -587,13 +631,13 @@ async function ensureGameAssignment() {
 
 async function saveProfile() {
   const input = document.getElementById("displayName");
-  const typedName = input ? input.value.trim() : "";
+  const typedName = ""; // auto-assignment never copies a previous account’s input
   const metadataName = sbUser && sbUser.user_metadata ? String(sbUser.user_metadata.display_name || "").trim() : "";
   let displayName = typedName || metadataName;
   if (!displayName) {
     const existing = await sbClient.from("pi_profiles").select("display_name").eq("user_id",sbUser.id).maybeSingle();
     if (existing.error) throw existing.error;
-    displayName = existing.data && existing.data.display_name ? existing.data.display_name : (sbUser.email || "").split("@")[0];
+    displayName = existing.data && existing.data.display_name ? existing.data.display_name : "Concorrente";
   }
   if (!displayName || displayName.length > 30) throw new Error("Nickname non valido: massimo 30 caratteri.");
   const result = await sbClient.from("pi_profiles").upsert({user_id:sbUser.id,display_name:displayName},{onConflict:"user_id"});
@@ -701,6 +745,7 @@ async function signIn() {
   const status = document.getElementById("authStatus");
   status.textContent = "Accesso in corso...";
   const result = await sbClient.auth.signInWithPassword({email:email,password:password});
+  document.getElementById("loginPassword").value="";
   if (result.error) {
     status.textContent = "Accesso non riuscito: " + result.error.message;
     return;
@@ -725,7 +770,7 @@ async function resetPassword() {
 async function signOutUser() {
   if (!sbClient) return;
   const result = await sbClient.auth.signOut();
-  if (result.error) alert(result.error.message);
+  if (result.error) {alert("Disconnessione non riuscita.");return;}
   sbUser = null; updateOnlineStatus();
 }
 
@@ -737,17 +782,36 @@ let marketOffers = [];
 let gamePartnerships = [];
 let activityShares = [];
 
+async function fetchOwnTransactions(gameId,userId,includeConfirmation){
+  const cols="id,user_id,activity_id,game_day,movement_type,amount,description,is_recurring"+(includeConfirmation?",confirmation_state":"");
+  const rows=[];
+  for(let offset=0;offset<10000;offset+=500){
+    if(sbUser?.id!==userId||onlineGameId!==gameId)return {error:{message:"Sessione cambiata"}};
+    const page=await sbClient.from("pi_transactions").select(cols).eq("game_id",gameId).eq("user_id",userId).order("game_day",{ascending:true}).order("id",{ascending:true}).range(offset,offset+499);
+    if(page.error)return page;
+    rows.push(...(page.data||[]));
+    if((page.data||[]).length<500)return {data:rows,error:null};
+  }
+  return {error:{message:"Registro troppo esteso per il collaudo; non visualizziamo totali incompleti."}};
+}
 async function loadOnlineGame(silent = false) {
   if (!sbClient || !sbUser || !onlineGameId || onlineLoadInProgress) return;
   onlineLoadInProgress = true;
-  const [game, activities, transactions, members] = await Promise.all([
+  const userId=sbUser.id, gameId=onlineGameId, generation=onlineLoadGeneration;
+  try {
+  const [game, activities, transactions, members, scores] = await Promise.all([
     sbClient.from("pi_games").select("name,status,current_day,starting_capital").eq("id",onlineGameId).single(),
     sbClient.from("pi_activities").select("id,owner_user_id,name,description,daily_gross_income,daily_cost,estimated_value,start_day,is_active").eq("game_id",onlineGameId),
-    sbClient.from("pi_transactions").select("id,user_id,activity_id,game_day,movement_type,amount,description,is_recurring").eq("game_id",onlineGameId).order("game_day",{ascending:true}),
-    sbClient.from("pi_game_members").select("user_id,role").eq("game_id",onlineGameId)
+    fetchOwnTransactions(gameId,userId,true),
+    sbClient.from("pi_game_members").select("user_id,role").eq("game_id",gameId),
+    sbClient.rpc("pi_cf_score_inputs",{p_game_id:gameId})
   ]);
-  const failed=[game,activities,transactions,members].find(x=>x.error);
+  if(sbUser?.id!==userId||onlineGameId!==gameId||generation!==onlineLoadGeneration)return;
+  ledgerReady=!transactions.error&&!scores.error;
+  scoreInputs=ledgerReady?(scores.data||[]):[];
+  const failed=[game,activities,members].find(x=>x.error);
   if(failed){
+    ledgerReady=false;scoreInputs=[];render();
     onlineLoadInProgress = false;
     if (!silent) alert("Caricamento online non riuscito: "+failed.error.message);
     return;
@@ -755,6 +819,7 @@ async function loadOnlineGame(silent = false) {
   state.day=Number(game.data.current_day||1);
   gameParticipants=(members.data||[]).map(m=>({id:m.user_id,role:m.role,nickname:"Concorrente"}));
   const profileResult=await sbClient.from("pi_profiles").select("user_id,display_name").in("user_id",gameParticipants.map(p=>p.id));
+  if(sbUser?.id!==userId||onlineGameId!==gameId||generation!==onlineLoadGeneration)return;
   if (!profileResult.error) gameParticipants=gameParticipants.map(p=>({...p,nickname:(profileResult.data||[]).find(x=>x.user_id===p.id)?.display_name || (sbUser && p.id===sbUser.id ? (sbUser.email||"").split("@")[0] : "Concorrente")}));
   else gameParticipants=gameParticipants.map(p=>({...p,nickname:sbUser && p.id===sbUser.id ? (sbUser.email||"").split("@")[0] : "Concorrente"}));
   const myProfile=(profileResult.data||[]).find(x=>x.user_id===sbUser.id);
@@ -767,15 +832,22 @@ async function loadOnlineGame(silent = false) {
     id:a.id,ownerId:a.owner_user_id,name:a.name,description:a.description||"",
     income:Number(a.daily_gross_income||0),cost:Number(a.daily_cost||0),estimatedValue:Number(a.estimated_value||0),startDay:Number(a.start_day||1)
   }));
-  state.transactions=(transactions.data||[]).map(t=>({
+  let tx=transactions;
+  if(transactions.error) {
+    tx=await fetchOwnTransactions(gameId,userId,false);
+    if(sbUser?.id!==userId||onlineGameId!==gameId||generation!==onlineLoadGeneration)return;
+  }
+  state.startingCapital=Number(game.data.starting_capital??500);
+  state.transactions=(tx.data||[]).map(t=>({
     id:t.id,userId:t.user_id||"",day:Number(t.game_day),type:t.movement_type,amount:Number(t.amount),
-    description:t.description||"",activityId:t.activity_id||"",recurring:!!t.is_recurring
+    description:t.description||"",activityId:t.activity_id||"",recurring:!!t.is_recurring,confirmation:t.confirmation_state||"legacy"
   }));
-  state.cash=state.transactions.filter(t=>t.userId===sbUser.id).reduce((cash,t)=>cash+(t.type==="income"?t.amount:-t.amount),Number(game.data.starting_capital??500));
+  if(tx.error){ledgerReady=false;scoreInputs=[];}
+  state.cash=state.startingCapital+totals(state.transactions).net;
   save();
-  onlineLoadInProgress = false;
   await loadMarketData();
-  if (!silent) document.getElementById("gameStatus").textContent += " Dati online caricati.";
+  if (!silent && sbUser?.id===userId && onlineGameId===gameId) document.getElementById("gameStatus").textContent += ledgerReady?" Dati online caricati.":" Registro in sola lettura: aggiornamento database necessario.";
+  }finally{ onlineLoadInProgress=false; }
 }
 
 connectSupabase();
@@ -797,16 +869,10 @@ function emptyState() {
   };
 }
 
-let state;
-
-try {
-  state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || emptyState();
-} catch(e) {
-  state = emptyState();
-}
+let state = emptyState(); // Historical browser cache is deliberately not loaded or deleted.
 
 function save() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  // Online financial data stay in memory; no shared browser financial cache.
   render();
 }
 
@@ -938,12 +1004,13 @@ function showSection(id) {
 }
 
 async function addActivity() {
+  if(!sbUser||!onlineGameId||!ledgerReady)return alert("Accedi a un registro collaudato prima di registrare attività.");
   const name = document.getElementById("activityName").value.trim();
   const description = document.getElementById("activityDescription").value.trim();
   const income = Number(document.getElementById("activityIncome").value);
   const cost = Number(document.getElementById("activityCost").value);
   const estimatedValue = Number(document.getElementById("activityValue").value || 0);
-if (!name || income < 0 || cost < 0 ||
+if (!name || name.length>100 || description.length>2000 || income>100000000 || cost>100000000 || estimatedValue>100000000 || income < 0 || cost < 0 ||
       !Number.isFinite(income) || !Number.isFinite(cost) || !Number.isFinite(estimatedValue) || estimatedValue < 0) {
     alert("Inserisci un nome e importi validi.");
     return;
@@ -970,117 +1037,58 @@ if (!name || income < 0 || cost < 0 ||
   save();
 }
 
-async function addTransaction() {
-  const type = document.getElementById("transactionType").value;
-  const amount = Number(document.getElementById("transactionAmount").value);
-  const description = document.getElementById("transactionDescription").value.trim();
-  const activityId = document.getElementById("transactionActivity").value;
-if (!Number.isFinite(amount) || amount <= 0 || !description) {
-    alert("Inserisci un importo positivo e una descrizione.");
-    return;
-  }
-
-const transaction = {
-    id: crypto.randomUUID(),
-    userId: sbUser ? sbUser.id : "",
-    day: state.day,
-    type, amount, description, activityId,
-    recurring: false
-  };
-
-  if (sbClient && sbUser && onlineGameId) {
-    const saved = await sbClient.from("pi_transactions").insert({
-      game_id: onlineGameId, user_id: sbUser.id, activity_id: activityId || null,
-      game_day: state.day, movement_type: type, amount, description, is_recurring: false
-    }).select("id").single();
-    if (saved.error) { alert("Movimento non salvato online: " + saved.error.message); return; }
-    transaction.id = saved.data.id;
-  }
-  state.transactions.push(transaction);
-  state.cash += type === "income" ? amount : -amount;
-
-  ["transactionAmount","transactionDescription"].forEach(id =>
-    document.getElementById(id).value = ""
-  );
-
-  save();
+function confirmedTransactions(rows) {
+  return rows.filter(t=>t.confirmation==="confirmed"&&["income","expense"].includes(t.type)&&Number.isFinite(t.amount)&&t.amount>0);
 }
-
-async function advanceDay() {
-  if (state.day >= 180) {
-    alert("La partita è terminata: hai raggiunto il giorno 180.");
-    return;
-  }
-
-  if (!confirm("Vuoi concludere la giornata e maturare i redditi ricorrenti?")) return;
-
-  const nextDay = state.day + 1;
-  const matured = [];
-
-  state.activities.forEach(activity => {
-    if (nextDay < activity.startDay) return;
-
-    if (activity.income > 0) {
-      matured.push({
-        id: crypto.randomUUID(), userId:activity.ownerId, day: nextDay, type: "income", amount: activity.income,
-        description: "Reddito ricorrente: " + activity.name,
-        activityId: activity.id, recurring: true
-      });
-    }
-
-    if (activity.cost > 0) {
-      matured.push({
-        id: crypto.randomUUID(), userId:activity.ownerId, day: nextDay, type: "expense", amount: activity.cost,
-        description: "Costo ricorrente: " + activity.name,
-        activityId: activity.id, recurring: true
-      });
-    }
-  });
-
-  let dayUpdatedOnline = false;
-  if (sbClient && sbUser && onlineGameId) {
-    const dayUpdate = await sbClient.from("pi_games")
-      .update({current_day:nextDay}).eq("id",onlineGameId);
-    if (dayUpdate.error) {
-      alert("Non è stato possibile aggiornare il giorno condiviso. Con le autorizzazioni attuali deve avanzarlo il proprietario della partita: " + dayUpdate.error.message);
-      return;
-    }
-    dayUpdatedOnline = true;
-  }
-  if (sbClient && sbUser && onlineGameId && matured.length) {
-    const saved = await sbClient.rpc("pi_accrue_daily_income", {
-      p_game_id: onlineGameId,
-      p_game_day: nextDay
-    });
-    if (saved.error) {
-      if (dayUpdatedOnline) await sbClient.from("pi_games").update({current_day:state.day}).eq("id",onlineGameId);
-      alert("Redditi della giornata non salvati online. È necessario installare la funzione SQL di sincronizzazione: " + saved.error.message);
-      return;
-    }
-  }
-  if (sbClient && sbUser && onlineGameId) {
-    await loadOnlineGame(true);
-    return;
-  }
-  matured.forEach(t => {
-    state.transactions.push(t);
-    if (!sbUser || t.userId===sbUser.id) state.cash += t.type === "income" ? t.amount : -t.amount;
-  });
-  state.day = nextDay;
-  save();
-}
-
 function totals(transactions) {
-  let income = 0, expense = 0;
-  transactions.forEach(t => {
-    if (t.type === "income") income += t.amount;
-    else expense += t.amount;
-  });
-  return {income, expense, net:income-expense};
+  let income=0,expense=0;
+  for(const t of confirmedTransactions(transactions)) {if(t.type==="income") income+=t.amount;else expense+=t.amount;}
+  return {income,expense,net:income-expense};
 }
-
+async function addTransaction() {
+  const button=document.getElementById("transactionSubmit");
+  const status=document.getElementById("ledgerStatus");
+  if(!sbUser||!onlineGameId||!ledgerReady)return status.textContent="Registro online non disponibile: attendi il collaudo del database.";
+  const user=sbUser.id,game=onlineGameId;
+  const type=document.getElementById("transactionType").value;
+  const amount=Number(document.getElementById("transactionAmount").value);
+  const description=document.getElementById("transactionDescription").value.trim();
+  const activity=document.getElementById("transactionActivity").value||null;
+  const recurring=document.getElementById("transactionRecurring").checked;
+  if(!["income","expense"].includes(type)||!Number.isFinite(amount)||amount<=0||amount>100000000||!description||description.length>500||!document.getElementById("transactionActual").checked)return status.textContent="Indica un importo valido, una descrizione e conferma che il movimento è reale.";
+  if(button.disabled)return;
+  button.disabled=true;
+  const payload={p_game_id:game,p_request_id:crypto.randomUUID(),p_type:type,p_amount:amount,p_description:description,p_activity_id:activity,p_recurring:recurring};
+  try {
+    const r=await sbClient.rpc("pi_cf_record",payload);
+    if(sbUser?.id!==user||onlineGameId!==game)return;
+    if(r.error){status.textContent="Salvataggio non confermato. Aggiorna lo storico prima di riprovare per evitare duplicati.";return;}
+    ["transactionAmount","transactionDescription"].forEach(id=>document.getElementById(id).value="");
+    document.getElementById("transactionActual").checked=false;
+    document.getElementById("transactionRecurring").checked=false;
+    status.textContent="Movimento reale registrato.";await loadOnlineGame(true);
+  }finally{button.disabled=!ledgerReady;}
+}
+async function confirmLegacy(id){
+  if(!ledgerReady||!sbUser||!onlineGameId)return;
+  if(!confirm("Confermi che questo movimento è realmente avvenuto e non è già registrato?"))return;
+  const r=await sbClient.rpc("pi_cf_confirm",{p_id:id});
+  if(r.error)return alert("Conferma non riuscita.");
+  await loadOnlineGame(true);
+}
+async function advanceDay(){
+  if(!ledgerReady||!sbUser||!onlineGameId||state.day>=180)return;
+  if(!confirm("Concludere il giorno senza generare movimenti finanziari?"))return;
+  const button=document.getElementById("advanceDayButton");button.disabled=true;
+  try{
+    const r=await sbClient.rpc("pi_cf_advance_day",{p_game_id:onlineGameId,p_expected_day:state.day});
+    if(r.error)return alert("Avanzamento non riuscito: aggiorna la partita e verifica i permessi.");
+    await loadOnlineGame(true);
+  }finally{render();}
+}
 
 async function sendAIMessage() {
+  if(!CF_AI_ENABLED)return; // No paid API calls in this build.
   const status = document.getElementById("aiStatus");
   const input = document.getElementById("aiMessage");
   const button = document.getElementById("aiSendButton");
@@ -1118,7 +1126,7 @@ async function sendAIMessage() {
       estimatedValue:Number(a.estimatedValue)||0
     };
   });
-  const myTransactions = state.transactions.filter(t => t.userId === sbUser.id);
+  const myTransactions = confirmedTransactions(state.transactions.filter(t => t.userId === sbUser.id));
   const aiContext = {
     gameDay:state.day,
     gameMonth:Math.min(6,Math.ceil(state.day/30)),
@@ -1169,11 +1177,13 @@ async function sendAIMessage() {
 
 async function loadMarketData() {
   if (!sbClient || !sbUser || !onlineGameId) return;
+  const user=sbUser.id,game=onlineGameId;
   const results = await Promise.all([
     sbClient.from('pi_share_offers').select('id,activity_id,seller_user_id,buyer_user_id,percentage,asking_price,offer_type,status,created_at').eq('game_id',onlineGameId).order('created_at',{ascending:false}),
     sbClient.from('pi_partnerships').select('id,activity_id,proposer_user_id,partner_user_id,description,status,created_at').eq('game_id',onlineGameId).order('created_at',{ascending:false}),
     sbClient.from('pi_activity_shares').select('activity_id,user_id,percentage')
   ]);
+  if(sbUser?.id!==user||onlineGameId!==game)return;
   marketOffers = results[0].error ? [] : (results[0].data || []);
   gamePartnerships = results[1].error ? [] : (results[1].data || []);
   activityShares = results[2].error ? [] : (results[2].data || []);
@@ -1214,6 +1224,7 @@ function renderMarket() {
 }
 
 async function createShareOffer() {
+  if(!CF_MARKET_ENABLED)return alert("Mercato in sola lettura durante il collaudo di sicurezza.");
   if(!sbClient||!sbUser||!onlineGameId) return alert('Accedi e seleziona una partita online.');
   const activity=state.activities.find(a=>a.id===document.getElementById('marketActivity').value);
   const type=document.getElementById('marketOfferType').value, percentage=Number(document.getElementById('marketPercentage').value);
@@ -1239,12 +1250,16 @@ async function createShareOffer() {
 }
 
 async function acceptShareOffer(id) {
+  if(!CF_MARKET_ENABLED)return alert("Mercato in sola lettura durante il collaudo di sicurezza.");
+  if(!ledgerReady)return alert('Mercato in sola lettura durante il collaudo.');
+  if(!confirm('Confermi che il trasferimento è avvenuto nel mondo reale? Questa azione non invia denaro.'))return;
   const result=await sbClient.rpc('pi_accept_share_offer',{p_offer_id:id});
   if(result.error) return alert('Trasferimento non riuscito: '+result.error.message);
   await loadOnlineGame(true); alert('Trasferimento della quota registrato.');
 }
 
 async function createPartnership() {
+  if(!CF_MARKET_ENABLED)return alert("Mercato in sola lettura durante il collaudo di sicurezza.");
   if(!sbClient||!sbUser||!onlineGameId) return alert('Accedi e seleziona una partita online.');
   const partner=document.getElementById('partnerUser').value;
   if(!partner) return alert('Seleziona un concorrente.');
@@ -1254,6 +1269,7 @@ async function createPartnership() {
 }
 
 async function respondPartnership(id,status) {
+  if(!CF_MARKET_ENABLED)return alert("Mercato in sola lettura durante il collaudo di sicurezza.");
   const result=await sbClient.from('pi_partnerships').update({status}).eq('id',id);
   if(result.error) return alert('Aggiornamento non riuscito: '+result.error.message);
   await loadMarketData();
@@ -1277,7 +1293,7 @@ function monthlyNetSeries(transactions, gameDay) {
   return Array.from({length: monthCount}, (_, index) => {
     const start = index * 30 + 1;
     const end = Math.min(lastDay, (index + 1) * 30);
-    const monthRows = transactions.filter(t => Number(t.day) >= start && Number(t.day) <= end);
+    const monthRows = confirmedTransactions(transactions).filter(t => Number(t.day) >= start && Number(t.day) <= end);
     return {month: index + 1, net: totals(monthRows).net, count: monthRows.length};
   });
 }
@@ -1300,12 +1316,53 @@ function renderPersonalTrend(transactions, gameDay) {
   }).join("");
 }
 
+function goalKey(){return sbUser&&onlineGameId?"cf-goal-v1:"+sbUser.id+":"+onlineGameId:null;}
+function savePersonalGoal(){
+  const key=goalKey(),v=Number(document.getElementById("monthlyGoal").value);
+  if(!key||!Number.isFinite(v)||v<=0||v>100000000)return;
+  try{localStorage.setItem(key,String(v));}catch(e){return;}
+  render();
+}
+function renderPersonalPlan(activities,transactions,day){
+  let goal=0;try{const key=goalKey();if(key)goal=Number(localStorage.getItem(key))||0;}catch(e){}
+  const month=Math.ceil(day/30),monthRows=transactions.filter(t=>Math.ceil(t.day/30)===month);
+  const net=totals(monthRows).net;
+  const input=document.getElementById("monthlyGoal");
+  if(document.activeElement!==input&&goal>0)input.value=goal;
+  document.getElementById("goalStatus").textContent=goal>0?money(net)+" / "+money(goal)+" · Obiettivo salvato solo su questo dispositivo.":"Nessun obiettivo impostato. Il risultato effettivo può essere negativo.";
+  document.getElementById("goalProgress").value=goal>0?Math.max(0,Math.min(100,net/goal*100)):0;
+  const weekStart=Math.floor((day-1)/7)*7+1;
+  const weekRows=transactions.filter(t=>t.day>=weekStart&&t.day<=day);
+  document.getElementById("weeklyReview").textContent="Revisione settimanale: "+money(totals(weekRows).net)+" netti registrati. Controlla costi, liquidità e rischi, senza inseguire transazioni.";
+  const root=document.getElementById("activityResults");root.replaceChildren();
+  activities.forEach(a=>{const row=document.createElement("div");row.className="cf-result";row.textContent=a.name+" · Netto effettivo personale: "+money(totals(transactions.filter(t=>t.activityId===a.id)).net);root.append(row);});
+  if(!activities.length)root.textContent="Nessuna attività personale registrata.";
+  const report=document.getElementById("monthlyReport");report.replaceChildren();
+  if(!ledgerReady){report.textContent="Report disponibile dopo il collaudo del registro reale.";return;}
+  let liquid=Number(state.startingCapital??500);
+  monthlyNetSeries(transactions,day).forEach(m=>{liquid+=m.net;const row=document.createElement("div");row.className="cf-result";row.textContent="Mese "+m.month+" · Netto "+(m.count?money(m.net):"nessun movimento")+" · Liquidità contabile "+money(liquid);report.append(row);});
+}
+const academyGuides={
+ opportunita:["Opportunità condivise","Consulta soltanto schede pubblicate con fonti verificate; nessuna occasione è riservata automaticamente."],
+ strategia:["Strategia","Stabilisci obiettivi, capitale che puoi permetterti di impegnare, tempi, rischi e criteri per interrompere un progetto."],
+ formazione:["Formazione","Flusso di cassa: incassi meno pagamenti. Punto di pareggio: costi fissi divisi per margine unitario positivo. Rischio: valuta anche perdite, costi e liquidabilità."],
+ analisi:["Analisi","Confronta risultati effettivi e previsioni, individua le differenze e verifica la sostenibilità dei costi."],
+ ottimizzazione:["Ottimizzazione","Valuta costi evitabili, tempo necessario, rinnovi, concentrazione delle entrate e riserve; non vincolare capitale senza verificare rischi e vincoli."]
+};
+function academyTab(area){
+  if(!Object.hasOwn(academyGuides,area))return;
+  const guide=document.getElementById("academyGuide");guide.replaceChildren();
+  const heading=document.createElement("h3");heading.textContent=academyGuides[area][0];
+  const paragraph=document.createElement("p");paragraph.textContent=academyGuides[area][1];guide.append(heading,paragraph);
+  document.getElementById("academyOpportunities").classList.toggle("hidden",area!=="opportunita");
+  document.querySelectorAll("[data-academy]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.academy===area)));
+}
 function render() {
   const day = state.day;
   const month = Math.min(6, Math.ceil(day / 30));
 
   const myActivities = state.activities.filter(a=>!sbUser || activityShares.some(s=>s.activity_id===a.id&&s.user_id===sbUser.id) || (!activityShares.some(s=>s.activity_id===a.id)&&a.ownerId===sbUser.id));
-  const myTransactions = state.transactions.filter(t=>!sbUser || t.userId===sbUser.id);
+  const myTransactions = confirmedTransactions(state.transactions.filter(t=>sbUser && t.userId===sbUser.id));
   const daily = myActivities.reduce((sum, a) => {
     const share=sbUser&&activityShares.find(s=>s.activity_id===a.id&&s.user_id===sbUser.id);
     const pct=share?Number(share.percentage)/100:(!activityShares.some(s=>s.activity_id===a.id)&&a.ownerId===sbUser.id?1:(!sbUser?1:0));
@@ -1329,10 +1386,10 @@ function render() {
   document.getElementById("month").textContent = month + " / 6";
   document.getElementById("daily").textContent = money(daily);
   document.getElementById("forecast").textContent = money(forecast);
-  document.getElementById("monthly").textContent = money(monthly.net);
-  document.getElementById("net").textContent = (all.net > 0 ? "+" : "") + money(all.net);
-  document.getElementById("cash").textContent = money(state.cash);
-  document.getElementById("estimatedWealth").textContent = money(calculateDisplayedWealth(state.cash, myActivities, sbUser, activityShares));
+  document.getElementById("monthly").textContent = ledgerReady?money(monthly.net):"—";
+  document.getElementById("net").textContent = ledgerReady?(all.net > 0 ? "+" : "") + money(all.net):"—";
+  document.getElementById("cash").textContent = ledgerReady?money(state.cash):"—";
+  document.getElementById("estimatedWealth").textContent = ledgerReady?money(calculateDisplayedWealth(state.cash, myActivities, sbUser, activityShares)):"—";
   document.getElementById("activityCount").textContent = myActivities.length;
   renderPersonalTrend(myTransactions, day);
   [["daily", daily], ["forecast", forecast], ["monthly", monthly.net], ["net", all.net]].forEach(([id, value]) => {
@@ -1343,7 +1400,9 @@ function render() {
 
   const onlineMode = Boolean(sbClient && sbUser && onlineGameId);
   const isGameOwner = gameParticipants.some(p => p.id === (sbUser && sbUser.id) && p.role === "owner");
-  document.getElementById("advanceDayButton").disabled = onlineMode && !isGameOwner;
+  document.getElementById("advanceDayButton").disabled = !ledgerReady || !isGameOwner || day>=180;
+  document.getElementById("transactionSubmit").disabled=!ledgerReady;
+  renderPersonalPlan(myActivities,myTransactions,day);
   document.getElementById("resetTransactionsButton").disabled = onlineMode;
   document.getElementById("resetAllButton").disabled = onlineMode;
   document.getElementById("dataToolsNote").textContent = onlineMode
@@ -1369,17 +1428,17 @@ function renderCompetitorDashboard(day, month) {
   const box=document.getElementById('competitorDashboard'); if(!box) return;
   const rank=document.getElementById('myRank');
   rank.textContent='—';
-  if(!gameParticipants.length){box.innerHTML='<p>Non ci sono partecipanti nella partita.</p>';return;}
+  if(!ledgerReady||!gameParticipants.length){box.innerHTML='<p>Classifica disponibile dopo il collaudo del registro reale.</p>';return;}
   const monthCount=Math.max(1,Math.min(6,Math.ceil(day/30)));
   const rows=gameParticipants.map(p=>{
     const activities=state.activities.filter(a=>activityShares.some(s=>s.activity_id===a.id&&s.user_id===p.id)||(!activityShares.some(s=>s.activity_id===a.id)&&a.ownerId===p.id));
-    const transactions=state.transactions.filter(t=>t.userId===p.id);
-    const cash=transactions.reduce((v,t)=>v+(t.type==='income'?t.amount:-t.amount),500);
+    const transactions=[];
+    const summary=scoreInputs.filter(t=>t.player_id===p.id);
+    const cash=Number(state.startingCapital??500)+summary.reduce((v,t)=>v+Number(t.actual_net||0),0);
     const recurringByMonth=[];
-    for(let m=1;m<=monthCount;m++){const lo=(m-1)*30+1,hi=Math.min(day,m*30);recurringByMonth.push(totals(transactions.filter(t=>t.recurring&&t.day>=lo&&t.day<=hi)).net);}
+    for(let m=1;m<=monthCount;m++){const lo=(m-1)*30+1,hi=Math.min(day,m*30);recurringByMonth.push(Number(summary.find(t=>Number(t.game_month)===m)?.recurring_net||0));}
     const stability=recurringByMonth.filter(v=>v>0).length/monthCount*100;
-    let monthlyCashflow=0;
-    activities.forEach(a=>{const share=activityShares.find(s=>s.activity_id===a.id&&s.user_id===p.id);const pct=share?Number(share.percentage)/100:(!activityShares.some(s=>s.activity_id===a.id)&&a.ownerId===p.id?1:0);monthlyCashflow+=(a.income-a.cost)*30*pct;});
+    let monthlyCashflow=Number(summary.find(t=>Number(t.game_month)===month)?.recurring_net||0);
     let assetValue=0;
     state.activities.forEach(a=>{const share=activityShares.find(s=>s.activity_id===a.id&&s.user_id===p.id);const hasShares=activityShares.some(s=>s.activity_id===a.id);const pct=share?Number(share.percentage)/100:(!hasShares&&a.ownerId===p.id?1:0);assetValue+=(Number(a.estimatedValue)||0)*pct;});
     const wealth=Math.max(0,cash+assetValue);
@@ -1390,10 +1449,10 @@ function renderCompetitorDashboard(day, month) {
   rows.sort((a,b)=>b.score-a.score);
   const ownRank = sbUser ? rows.findIndex(row => row.p.id === sbUser.id) : -1;
   if (ownRank >= 0) rank.textContent = (ownRank + 1) + 'ª / ' + rows.length;
-  box.innerHTML='<p class="note">Punteggio provvisorio su 100: un terzo cashflow mensile netto, un terzo stabilità (mesi con flusso ricorrente positivo), un terzo ricchezza (liquidità + valore dichiarato degli asset posseduti). I valori degli asset sono autodichiarati.</p>'+rows.map((r,index)=>{
+  box.innerHTML='<p class="note">Punteggio provvisorio su 100: un terzo cashflow ricorrente effettivo del mese, un terzo stabilità (mesi con flusso ricorrente positivo), un terzo ricchezza (liquidità + valore dichiarato degli asset posseduti). I valori degli asset sono autodichiarati.</p>'+rows.map((r,index)=>{
     const max=Math.max(1,...r.recurringByMonth.map(Math.abs));
     const bars=r.recurringByMonth.map((v,i)=>{const height=Math.max(4,Math.min(100,Math.abs(v)/max*100));return '<div style="flex:1;min-width:0;text-align:center"><div title="'+(i+1)+'° mese: '+money(v)+'" style="height:74px;display:flex;align-items:flex-end;justify-content:center"><div style="width:70%;height:'+height+'%;background:'+(v>=0?'#167044':'#a3323b')+';border-radius:4px 4px 0 0"></div></div><small>M'+(i+1)+'</small></div>';}).join('');
-    return '<div class="panel"><h2>'+(index+1)+'. '+safe(r.p.nickname)+(sbUser&&r.p.id===sbUser.id?' (tu)':'')+'</h2><div class="grid"><div class="metric"><small>Cashflow mensile netto</small><strong>'+money(r.monthlyCashflow)+'</strong></div><div class="metric"><small>Stabilità</small><strong>'+r.stability.toFixed(0)+'%</strong></div><div class="metric"><small>Ricchezza stimata</small><strong>'+money(r.wealth)+'</strong></div><div class="metric"><small>Punteggio complessivo</small><strong>'+r.score.toFixed(1)+'/100</strong></div><div class="metric"><small>Liquidità</small><strong>'+money(r.cash)+'</strong></div><div class="metric"><small>Attività</small><strong>'+r.activities.length+'</strong></div></div><p class="note">Andamento mensile dei movimenti ricorrenti netti</p><div style="display:flex;gap:6px;align-items:flex-end">'+bars+'</div></div>';
+    return '<div class="panel"><h2>'+(index+1)+'. '+safe(r.p.nickname)+(sbUser&&r.p.id===sbUser.id?' (tu)':'')+'</h2><div class="grid"><div class="metric"><small>Cashflow ricorrente effettivo</small><strong>'+money(r.monthlyCashflow)+'</strong></div><div class="metric"><small>Stabilità</small><strong>'+r.stability.toFixed(0)+'%</strong></div><div class="metric"><small>Ricchezza stimata</small><strong>'+money(r.wealth)+'</strong></div><div class="metric"><small>Punteggio complessivo</small><strong>'+r.score.toFixed(1)+'/100</strong></div><div class="metric"><small>Liquidità</small><strong>'+money(r.cash)+'</strong></div><div class="metric"><small>Attività</small><strong>'+r.activities.length+'</strong></div></div><p class="note">Andamento mensile dei movimenti ricorrenti netti</p><div style="display:flex;gap:6px;align-items:flex-end">'+bars+'</div></div>';
   }).join('');
 }
 function renderActivities() {
@@ -1428,19 +1487,20 @@ function renderTransactions() {
     return;
   }
 
-  box.innerHTML = [...state.transactions].reverse().map(t => `
+  box.innerHTML = [...state.transactions.filter(t=>sbUser&&t.userId===sbUser.id)].reverse().map(t => `
     <div class="item">
       <strong class="${t.type === "income" ? "green" : "red"}">
         ${t.type === "income" ? "+" : "-"}${money(t.amount)}
       </strong>
       <small>${safe(t.description)} · Giorno ${t.day}</small><br>
-      <small>${t.recurring ? "Movimento ricorrente" : "Movimento manuale"}</small><br>
+      <small>${t.recurring ? "Movimento ricorrente" : "Movimento manuale"} · ${t.confirmation==="confirmed"?"Confermato (autodichiarato)":"Da confermare"}</small><br>
+${t.confirmation!=="confirmed"&&ledgerReady?'<button type="button" data-confirm-transaction="'+safe(t.id)+'">Conferma movimento reale</button>':""}
 </div>
   `).join("");
 }
 
 function renderRecent() {
-  const recent = [...state.transactions.filter(t=>!sbUser || t.userId===sbUser.id)].reverse().slice(0,5);
+  const recent = confirmedTransactions(state.transactions.filter(t=>sbUser && t.userId===sbUser.id)).reverse().slice(0,5);
   document.getElementById("recent").innerHTML = recent.length
     ? recent.map(t => `
       <div class="item">
@@ -1456,7 +1516,7 @@ function renderActivityOptions() {
   const current = select.value;
 
   select.innerHTML = '<option value="">Nessuna attività specifica</option>' +
-    state.activities.map(a =>
+    state.activities.filter(a=>sbUser&&(a.ownerId===sbUser.id||activityShares.some(s=>s.activity_id===a.id&&s.user_id===sbUser.id))).map(a =>
       `<option value="${safe(a.id)}">${safe(a.name)}</option>`
     ).join("");
 
@@ -1464,7 +1524,8 @@ function renderActivityOptions() {
 }
 
 function exportData() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], {
+  const snapshot={day:state.day,transactions:state.transactions.filter(t=>sbUser&&t.userId===sbUser.id),activities:state.activities.filter(a=>sbUser&&a.ownerId===sbUser.id)};
+  const blob = new Blob([JSON.stringify(snapshot, null, 2)], {
     type:"application/json"
   });
   const url = URL.createObjectURL(blob);
@@ -1494,6 +1555,8 @@ function resetAll() {
   save();
 }
 
+document.getElementById("transactionList").addEventListener("click",event=>{const button=event.target.closest("[data-confirm-transaction]");if(button)confirmLegacy(button.dataset.confirmTransaction);});
+academyTab("opportunita");
 render();
 setInterval(()=>{if(!document.hidden && !document.getElementById("academy")?.classList.contains("hidden") && sbUser && onlineGameId)loadOpportunities(true);},60000);
 </script>
