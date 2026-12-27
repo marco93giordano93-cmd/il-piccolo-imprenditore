@@ -104,6 +104,7 @@ section {scroll-margin-top:15px}
     <label>Codice partita esistente</label><input id="joinCode" placeholder="Inserisci il codice">
     <button class="secondary" onclick="joinOnlineGame()">Entra nella partita</button>
     <p id="gameStatus" class="note">Nessuna partita online selezionata.</p>
+    <button id="leaveGameButton" class="danger hidden" onclick="leaveOnlineGame()">Esci dalla partita</button>
   </div>
 </section>
 
@@ -330,7 +331,19 @@ async function connectSupabase() {
 function updateOnlineStatus() {
   if (!document.getElementById("authStatus")) return;
   document.getElementById("authStatus").textContent = sbUser ? "Accesso effettuato: " + sbUser.email : "Non hai effettuato l’accesso.";
-  document.getElementById("gameStatus").textContent = onlineGameId ? "Partita online selezionata. ID: " + onlineGameId : "Nessuna partita online selezionata.";
+  document.getElementById("gameStatus").textContent = onlineGameId ? "Partita online selezionata. I dati verranno caricati automaticamente." : "Nessuna partita online selezionata.";
+  document.getElementById("leaveGameButton").classList.toggle("hidden", !onlineGameId);
+}
+
+function leaveOnlineGame() {
+  if (!onlineGameId) return;
+  if (!confirm("Vuoi uscire da questa partita su questo dispositivo? La partita e i dati online non verranno cancellati.")) return;
+  onlineGameId = "";
+  localStorage.removeItem(SB_GAME_KEY);
+  state = emptyState();
+  save();
+  updateOnlineStatus();
+  document.getElementById("gameStatus").textContent = "Sei uscito dalla partita. Per rientrare, inserisci nuovamente il codice.";
 }
 
 async function saveProfile() {
@@ -395,6 +408,7 @@ async function createOnlineGame() {
   }
   if (!result || result.error) return alert("Non è stato possibile generare un codice univoco. Riprova.");
   onlineGameId = result.data.id; localStorage.setItem(SB_GAME_KEY,onlineGameId);
+  updateOnlineStatus();
   document.getElementById("gameStatus").textContent = "Partita creata. Codice da condividere: " + result.data.code;
   await loadOnlineGame();
 }
@@ -437,6 +451,7 @@ async function joinOnlineGame() {
   const result = await sbClient.rpc("pi_join_game",{game_code:code});
   if (result.error) return alert("Ingresso non riuscito: " + result.error.message);
   onlineGameId = result.data; localStorage.setItem(SB_GAME_KEY,onlineGameId);
+  updateOnlineStatus();
   document.getElementById("gameStatus").textContent = "Sei entrato nella partita. Codice: " + code;
   await loadOnlineGame();
 }
