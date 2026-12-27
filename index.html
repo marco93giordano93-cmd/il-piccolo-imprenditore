@@ -382,7 +382,7 @@ async function ensureGameAssignment() {
       return;
     }
     await saveProfile();
-    const assigned = await sbClient.rpc("pi_assign_game", {preferred_game_id: onlineGameId || null});
+    const assigned = await sbClient.rpc("pi_assign_game", {p_preferred_game_id: onlineGameId || null});
     if (assigned.error || !assigned.data) {
       status.textContent = "Assegnazione non riuscita: " + (assigned.error ? assigned.error.message : "nessuna partita restituita.");
       throw (assigned.error || new Error("Assegnazione della partita non riuscita."));
