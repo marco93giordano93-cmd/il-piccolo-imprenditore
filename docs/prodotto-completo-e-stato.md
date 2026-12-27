@@ -17,11 +17,15 @@ L'obiettivo non è semplicemente incassare di più nel breve periodo, ma costrui
 - Registrazione e accesso con email e password tramite Supabase Auth.
 - Profilo con nickname visibile agli altri partecipanti.
 - Il client usa il Project URL e la Publishable Key Supabase. La Service Role Key non deve mai essere inserita nel browser.
-- L'utente può creare una partita o unirsi a una partita esistente tramite codice.
+- Dopo l'accesso, il sistema assegna automaticamente l'utente alla prima partita non terminata con meno di 100 membri; non esistono codici di accesso visibili.
 
 ### Partita
-- Il creatore diventa proprietario della partita.
-- Il proprietario condivide un codice con gli altri partecipanti.
+- L'assegnazione avviene automaticamente dopo la registrazione o l'accesso.
+- Ogni partita ammette al massimo 100 membri, proprietario compreso.
+- Il sistema assegna i nuovi utenti alla partita non terminata più vecchia con posti liberi; quando tutte sono piene, crea automaticamente una nuova partita.
+- La selezione del posto è serializzata lato database per evitare che accessi simultanei superino il limite.
+- Ogni partita ha dati separati: partecipanti, attività, movimenti, quote, partnership, capitale, calendario, classifica e risultati.
+- I codici tecnici eventualmente mantenuti nello schema sono interni e non vengono mostrati né richiesti agli utenti.
 - I dati di partita sono condivisi online e aggiornati periodicamente nel browser.
 - Il proprietario è attualmente l'unico autorizzato dalla policy database ad avanzare il giorno della partita.
 - Il gioco termina al giorno 180; il flusso di chiusura e proclamazione finale va ancora completato.
@@ -151,7 +155,7 @@ Da completare prima di un rilascio pubblico: verifica completa delle policy RLS,
 ### Già presente nel branch di sviluppo
 - applicazione web in un unico file HTML;
 - account, nickname e Supabase Auth;
-- creazione partita e ingresso tramite codice;
+- assegnazione automatica alle partite con massimo 100 membri (migrazione e client nel branch di sviluppo);
 - dashboard e riepiloghi economici;
 - registrazione attività e movimenti;
 - maturazione giornaliera dei ricavi/costi ricorrenti via funzione SQL;
@@ -198,6 +202,7 @@ La verifica delle tabelle ha rilevato le tabelle di gioco `pi_games`, `pi_game_m
 ## 9. Piano di completamento raccomandato
 
 ### Priorità 1 — affidabilità del gioco
+- applicare e testare la migrazione di assegnazione automatica sul database di test prima del rilascio;
 - spostare sul server i calcoli ufficiali di punteggio e classifica;
 - rendere atomico l'avanzamento del giorno e la maturazione dei ricavi;
 - chiarire i permessi di proprietario e partecipanti;
