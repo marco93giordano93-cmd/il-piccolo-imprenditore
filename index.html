@@ -563,6 +563,14 @@ function advanceDay() {
     const saved = await sbClient.from("pi_transactions").insert(rows);
     if (saved.error) { alert("Redditi della giornata non salvati online: " + saved.error.message); return; }
   }
+  if (sbClient && sbUser && onlineGameId) {
+    const dayUpdate = await sbClient.from("pi_games")
+      .update({current_day:nextDay}).eq("id",onlineGameId);
+    if (dayUpdate.error) {
+      alert("Movimenti salvati, ma non è stato possibile aggiornare il giorno condiviso. Solo il proprietario della partita può avanzare il giorno con le autorizzazioni attuali: " + dayUpdate.error.message);
+      return;
+    }
+  }
   matured.forEach(t => {
     state.transactions.push(t);
     state.cash += t.type === "income" ? t.amount : -t.amount;
