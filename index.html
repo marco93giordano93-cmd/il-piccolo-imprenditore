@@ -190,6 +190,8 @@ section {scroll-margin-top:15px}
 
     <label>Costi ricorrenti giornalieri (€)</label>
     <input id="activityCost" type="number" min="0" step="0.01" placeholder="0">
+    <label>Valore attuale dell'attività e dei suoi asset (€)</label>
+    <input id="activityValue" type="number" min="0" step="0.01" placeholder="0">
 
 <button onclick="addActivity()">Aggiungi attività</button>
     <p class="note">
@@ -503,7 +505,7 @@ async function loadOnlineGame(silent = false) {
   onlineLoadInProgress = true;
   const [game, activities, transactions, members] = await Promise.all([
     sbClient.from("pi_games").select("current_day,starting_capital").eq("id",onlineGameId).single(),
-    sbClient.from("pi_activities").select("id,owner_user_id,name,description,daily_gross_income,daily_cost,start_day,is_active").eq("game_id",onlineGameId),
+    sbClient.from("pi_activities").select("id,owner_user_id,name,description,daily_gross_income,daily_cost,estimated_value,start_day,is_active").eq("game_id",onlineGameId),
     sbClient.from("pi_transactions").select("id,user_id,activity_id,game_day,movement_type,amount,description,is_recurring").eq("game_id",onlineGameId).order("game_day",{ascending:true}),
     sbClient.from("pi_game_members").select("user_id,role").eq("game_id",onlineGameId)
   ]);
@@ -523,7 +525,7 @@ async function loadOnlineGame(silent = false) {
   if (myProfile && document.activeElement!==nicknameInput) nicknameInput.value=myProfile.display_name||"";
   state.activities=(activities.data||[]).filter(a=>a.is_active!==false).map(a=>({
     id:a.id,ownerId:a.owner_user_id,name:a.name,description:a.description||"",
-    income:Number(a.daily_gross_income||0),cost:Number(a.daily_cost||0),startDay:Number(a.start_day||1)
+    income:Number(a.daily_gross_income||0),cost:Number(a.daily_cost||0),estimatedValue:Number(a.estimated_value||0),startDay:Number(a.start_day||1)
   }));
   state.transactions=(transactions.data||[]).map(t=>({
     id:t.id,userId:t.user_id||"",day:Number(t.game_day),type:t.movement_type,amount:Number(t.amount),
@@ -619,19 +621,20 @@ async function addActivity() {
   const description = document.getElementById("activityDescription").value.trim();
   const income = Number(document.getElementById("activityIncome").value);
   const cost = Number(document.getElementById("activityCost").value);
+  const estimatedValue = Number(document.getElementById("activityValue").value || 0);
 if (!name || income < 0 || cost < 0 ||
-      !Number.isFinite(income) || !Number.isFinite(cost)) {
+      !Number.isFinite(income) || !Number.isFinite(cost) || !Number.isFinite(estimatedValue) || estimatedValue < 0) {
     alert("Inserisci un nome e importi validi.");
     return;
   }
 
   const activity = {
-    id: crypto.randomUUID(), ownerId: sbUser ? sbUser.id : "", name, description, income, cost, startDay: state.day
+    id: crypto.randomUUID(), ownerId: sbUser ? sbUser.id : "", name, description, income, cost, estimatedValue, startDay: state.day
   };
   if (sbClient && sbUser && onlineGameId) {
     const saved = await sbClient.from("pi_activities").insert({
       game_id: onlineGameId, owner_user_id: sbUser.id, name, description,
-      daily_gross_income: income, daily_cost: cost, start_day: state.day, is_active: true
+      daily_gross_income: income, daily_cost: cost, estimated_value: estimatedValue, start_day: state.day, is_active: true
     }).select("id").single();
     if (saved.error) { alert("Attività non salvata online: " + saved.error.message); return; }
     activity.id = saved.data.id;
@@ -639,7 +642,7 @@ if (!name || income < 0 || cost < 0 ||
   state.activities.push(activity);
 
   ["activityName","activityDescription","activityIncome",
-   "activityCost"].forEach(id =>
+   "activityCost","activityValue"].forEach(id =>
     document.getElementById(id).value = ""
   );
 
@@ -935,36 +938,33 @@ function getParticipantName(userId) {
 }
 
 function renderCompetitorDashboard(day, month) {
-  const box=document.getElementById("competitorDashboard");
-  if (!box) return;
-  const others=gameParticipants.filter(p=>!sbUser || p.id!==sbUser.id);
-  if (!others.length) {
-    box.innerHTML="<p>Non ci sono altri concorrenti nella partita.</p>";
-    return;
-  }
-  const monthStart=(month-1)*30+1;
-  const monthEnd=month*30;
-  box.innerHTML=others.map(p=>{
+  const box=document.getElementById('competitorDashboard'); if(!box) return;
+  if(!gameParticipants.length){box.innerHTML='<p>Non ci sono partecipanti nella partita.</p>';return;}
+  const monthCount=Math.max(1,Math.min(6,Math.ceil(day/30)));
+  const rows=gameParticipants.map(p=>{
     const activities=state.activities.filter(a=>a.ownerId===p.id);
     const transactions=state.transactions.filter(t=>t.userId===p.id);
-    const daily=activities.reduce((sum,a)=>sum+a.income-a.cost,0);
-    const monthly=totals(transactions.filter(t=>t.day>=monthStart && t.day<=Math.min(day,monthEnd)));
-    const cumulative=totals(transactions);
-    const cash=transactions.reduce((sum,t)=>sum+(t.type==="income"?t.amount:-t.amount),500);
-    return `<div class="panel">
-      <h2>${safe(p.nickname)}</h2>
-      <div class="grid">
-        <div class="metric"><small>Reddito giornaliero netto</small><strong>${money(daily)}</strong></div>
-        <div class="metric"><small>Reddito mensile previsto</small><strong>${money(daily*30)}</strong></div>
-        <div class="metric"><small>Reddito effettivo del mese</small><strong>${money(monthly.net)}</strong></div>
-        <div class="metric"><small>Entrata netta cumulata</small><strong>${money(cumulative.net)}</strong></div>
-        <div class="metric"><small>Liquidità disponibile</small><strong>${money(cash)}</strong></div>
-        <div class="metric"><small>Attività avviate</small><strong>${activities.length}</strong></div>
-      </div>
-    </div>`;
-  }).join("");
+    const cash=transactions.reduce((v,t)=>v+(t.type==='income'?t.amount:-t.amount),500);
+    const recurringByMonth=[];
+    for(let m=1;m<=monthCount;m++){const lo=(m-1)*30+1,hi=Math.min(day,m*30);recurringByMonth.push(totals(transactions.filter(t=>t.recurring&&t.day>=lo&&t.day<=hi)).net);}
+    const stability=recurringByMonth.filter(v=>v>0).length/monthCount*100;
+    let monthlyCashflow=0;
+    activities.forEach(a=>{const share=activityShares.find(s=>s.activity_id===a.id&&s.user_id===p.id);const pct=share?Number(share.percentage)/100:(a.ownerId===p.id?1:0);monthlyCashflow+=(a.income-a.cost)*30*pct;});
+    let assetValue=0;
+    activityShares.filter(s=>s.user_id===p.id).forEach(s=>{const a=state.activities.find(x=>x.id===s.activity_id);if(a)assetValue+=(Number(a.estimatedValue)||0)*Number(s.percentage)/100;});
+    if(!activityShares.some(s=>s.user_id===p.id)) activities.forEach(a=>assetValue+=Number(a.estimatedValue)||0);
+    const wealth=Math.max(0,cash+assetValue);
+    return {p,activities,transactions,cash,recurringByMonth,stability,monthlyCashflow,wealth};
+  });
+  const maxFlow=Math.max(0,...rows.map(r=>r.monthlyCashflow)),maxWealth=Math.max(0,...rows.map(r=>r.wealth));
+  rows.forEach(r=>{const f=maxFlow>0?Math.max(0,r.monthlyCashflow)/maxFlow*100:0,w=maxWealth>0?r.wealth/maxWealth*100:0;r.score=(f+r.stability+w)/3;});
+  rows.sort((a,b)=>b.score-a.score);
+  box.innerHTML='<p class="note">Punteggio provvisorio su 100: un terzo cashflow mensile netto, un terzo stabilità (mesi con flusso ricorrente positivo), un terzo ricchezza (liquidità + valore dichiarato degli asset posseduti). I valori degli asset sono autodichiarati.</p>'+rows.map((r,index)=>{
+    const max=Math.max(1,...r.recurringByMonth.map(Math.abs));
+    const bars=r.recurringByMonth.map((v,i)=>{const height=Math.max(4,Math.min(100,Math.abs(v)/max*100));return '<div style="flex:1;min-width:0;text-align:center"><div title="'+(i+1)+'° mese: '+money(v)+'" style="height:74px;display:flex;align-items:flex-end;justify-content:center"><div style="width:70%;height:'+height+'%;background:'+(v>=0?'#45d49a':'#ff7777')+';border-radius:4px 4px 0 0"></div></div><small>M'+(i+1)+'</small></div>';}).join('');
+    return '<div class="panel"><h2>'+(index+1)+'. '+safe(r.p.nickname)+(sbUser&&r.p.id===sbUser.id?' (tu)':'')+'</h2><div class="grid"><div class="metric"><small>Cashflow mensile netto</small><strong>'+money(r.monthlyCashflow)+'</strong></div><div class="metric"><small>Stabilità</small><strong>'+r.stability.toFixed(0)+'%</strong></div><div class="metric"><small>Ricchezza stimata</small><strong>'+money(r.wealth)+'</strong></div><div class="metric"><small>Punteggio complessivo</small><strong>'+r.score.toFixed(1)+'/100</strong></div><div class="metric"><small>Liquidità</small><strong>'+money(r.cash)+'</strong></div><div class="metric"><small>Attività</small><strong>'+r.activities.length+'</strong></div></div><p class="note">Andamento mensile dei movimenti ricorrenti netti</p><div style="display:flex;gap:6px;align-items:flex-end">'+bars+'</div></div>';
+  }).join('');
 }
-
 function renderActivities() {
   const box = document.getElementById("activityList");
 
