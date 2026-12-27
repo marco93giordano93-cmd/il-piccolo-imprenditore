@@ -290,3 +290,130 @@ with check (
       ))
   )
 );
+
+-- Mercato quote: proprietà percentuali, offerte bilaterali e trasferimento effettivo.
+create table if not exists public.pi_activity_shares (
+  id uuid primary key default gen_random_uuid(),
+  activity_id uuid not null references public.pi_activities(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  percentage numeric(7,4) not null check (percentage > 0 and percentage <= 100),
+  created_at timestamptz not null default now(),
+  unique (activity_id, user_id)
+);
+alter table public.pi_activity_shares enable row level security;
+drop policy if exists "pi_activity_shares_read_members" on public.pi_activity_shares;
+create policy "pi_activity_shares_read_members" on public.pi_activity_shares
+for select to authenticated using (
+  exists (select 1 from public.pi_activities a
+    where a.id = activity_id and public.pi_is_game_member(a.game_id))
+);
+grant select on public.pi_activity_shares to authenticated;
+
+-- Inizializza la proprietà delle attività già esistenti.
+insert into public.pi_activity_shares(activity_id,user_id,percentage)
+select a.id,a.owner_user_id,100
+from public.pi_activities a
+where not exists (
+  select 1 from public.pi_activity_shares s where s.activity_id=a.id
+);
+
+create or replace function public.pi_initialize_activity_shares()
+returns trigger language plpgsql security definer set search_path=public
+as $$
+begin
+  insert into public.pi_activity_shares(activity_id,user_id,percentage)
+  values(new.id,new.owner_user_id,100)
+  on conflict(activity_id,user_id) do nothing;
+  return new;
+end;
+$$;
+drop trigger if exists pi_activity_shares_initialize on public.pi_activities;
+create trigger pi_activity_shares_initialize after insert on public.pi_activities
+for each row execute function public.pi_initialize_activity_shares();
+
+-- L'accettazione avviene solo tramite questa funzione, che trasferisce la quota
+-- e registra il prezzo come movimento per entrambe le parti.
+create or replace function public.pi_accept_share_offer(p_offer_id uuid)
+returns void language plpgsql security definer set search_path=public
+as $$
+declare
+  offer_row public.pi_share_offers%rowtype;
+  activity_owner uuid;
+  game_day integer;
+  buyer uuid;
+  seller_balance numeric(7,4);
+  purchase_price numeric(12,2);
+begin
+  select * into offer_row from public.pi_share_offers
+  where id=p_offer_id for update;
+  if offer_row.id is null or offer_row.status <> 'open' then
+    raise exception 'Offerta non disponibile';
+  end if;
+  if not public.pi_is_game_member(offer_row.game_id) then
+    raise exception 'Non sei membro della partita';
+  end if;
+  select owner_user_id into activity_owner from public.pi_activities
+  where id=offer_row.activity_id and game_id=offer_row.game_id;
+  if activity_owner is null then raise exception 'Attività non trovata'; end if;
+
+  if offer_row.offer_type='owner_selling' then
+    buyer := auth.uid();
+    if buyer=offer_row.seller_user_id then raise exception 'Non puoi acquistare la tua stessa offerta'; end if;
+    if offer_row.buyer_user_id is not null then raise exception 'Offerta già riservata'; end if;
+  else
+    buyer := offer_row.buyer_user_id;
+    if auth.uid() <> offer_row.seller_user_id then
+      raise exception 'Solo il proprietario indicato può accettare questa proposta';
+    end if;
+  end if;
+
+  select percentage into seller_balance from public.pi_activity_shares
+  where activity_id=offer_row.activity_id and user_id=offer_row.seller_user_id
+  for update;
+  if seller_balance is null or seller_balance < offer_row.percentage then
+    raise exception 'Il venditore non possiede una quota sufficiente';
+  end if;
+
+  select current_day into game_day from public.pi_games where id=offer_row.game_id;
+  purchase_price := coalesce(offer_row.asking_price,0);
+
+  update public.pi_activity_shares
+  set percentage=percentage-offer_row.percentage
+  where activity_id=offer_row.activity_id and user_id=offer_row.seller_user_id;
+
+  insert into public.pi_activity_shares(activity_id,user_id,percentage)
+  values(offer_row.activity_id,buyer,offer_row.percentage)
+  on conflict(activity_id,user_id) do update
+    set percentage=public.pi_activity_shares.percentage+excluded.percentage;
+
+  delete from public.pi_activity_shares
+  where activity_id=offer_row.activity_id and percentage <= 0;
+
+  update public.pi_share_offers
+  set status='accepted', buyer_user_id=buyer
+  where id=p_offer_id;
+
+  if purchase_price > 0 then
+    insert into public.pi_transactions(game_id,user_id,activity_id,game_day,movement_type,amount,description,is_recurring)
+    values
+      (offer_row.game_id,buyer,offer_row.activity_id,game_day,'expense',purchase_price,
+       'Acquisto quota attività',false),
+      (offer_row.game_id,offer_row.seller_user_id,offer_row.activity_id,game_day,'income',purchase_price,
+       'Vendita quota attività',false);
+  end if;
+end;
+$$;
+revoke all on function public.pi_accept_share_offer(uuid) from public;
+grant execute on function public.pi_accept_share_offer(uuid) to authenticated;
+
+-- Un partecipante può accettare una vendita aperta; il proprietario può
+-- accettare una proposta di acquisto indirizzata a lui.
+drop policy if exists "pi_share_offers_update_participants" on public.pi_share_offers;
+create policy "pi_share_offers_update_participants" on public.pi_share_offers
+for update to authenticated
+using (
+  seller_user_id=auth.uid() or buyer_user_id=auth.uid()
+  or (status='open' and public.pi_is_game_member(game_id))
+)
+with check (seller_user_id=auth.uid() or buyer_user_id=auth.uid());
+
