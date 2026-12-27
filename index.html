@@ -148,9 +148,6 @@ section {scroll-margin-top:15px}
     <label>Costi ricorrenti giornalieri (€)</label>
     <input id="activityCost" type="number" min="0" step="0.01" placeholder="0">
 
-    <label>Prova verificabile (link)</label>
-    <input id="activityEvidence" type="url" placeholder="https://...">
-
     <button onclick="addActivity()">Aggiungi attività</button>
     <p class="note">
       Inserisci soltanto attività che generano reddito senza dipendere
@@ -185,9 +182,6 @@ section {scroll-margin-top:15px}
       <option value="">Nessuna attività specifica</option>
     </select>
 
-    <label>Prova verificabile (link)</label>
-    <input id="transactionEvidence" type="url" placeholder="https://...">
-
     <button onclick="addTransaction()">Registra movimento</button>
   </div>
 
@@ -202,35 +196,15 @@ section {scroll-margin-top:15px}
     <h2>Regolamento ufficiale</h2>
     <p><strong>Durata:</strong> 180 giorni, suddivisi in 6 mesi da 30 giorni.</p>
     <p><strong>Capitale di riferimento:</strong> 500,00 €.</p>
-    <p><strong>Obiettivo:</strong> ottenere l'Entrata Netta più alta.</p>
+    <p><strong>Obiettivo:</strong> costruire ricchezza e un cashflow mensile crescente e stabile.</p>
 
-    <p><strong>1. Il denaro deve lavorare per te.</strong><br>
-    Sono valide le entrate generate da sistemi, automazioni, deleghe,
-    asset, partecipazioni e partnership. Non sono valide le entrate
-    che dipendono dalle ore di lavoro personale del concorrente.</p>
-
-    <p><strong>2. Divieto di duplicazione.</strong><br>
-    Non è consentito aumentare il proprio risultato copiando attività,
-    format o linee di ricavo già avviate da altri concorrenti.
-    Sono ammesse le partnership formalizzate e le acquisizioni di quote.</p>
-
-    <p><strong>3. Tracciabilità.</strong><br>
-    Ogni entrata e uscita deve avere importo, descrizione, attività
-    collegata quando pertinente e prova verificabile.</p>
-
-    <p><strong>4. Calcolo dell'Entrata Netta.</strong><br>
-    Entrate Totali meno Uscite Totali.</p>
-
-    <p><strong>5. Reddito ricorrente.</strong><br>
-    Il reddito giornaliero netto è dato dalla somma delle entrate
-    ricorrenti giornaliere meno i relativi costi ricorrenti.
-    Il reddito mensile previsto è il valore giornaliero netto
-    moltiplicato per 30. Il reddito mensile effettivo considera
-    quanto realmente maturato nei giorni del mese di gioco.</p>
-
-    <p><strong>6. Riservatezza.</strong><br>
-    Le idee private dei concorrenti non devono essere divulgate
-    agli altri giocatori.</p>
+    <p><strong>1. Mentalità imprenditoriale.</strong><br>Il concorrente costruisce e possiede attività e sistemi: non deve generare reddito principalmente vendendo il proprio tempo. Un apporto personale marginale è ammesso; non è richiesta presenza costante.</p>
+    <p><strong>2. Fonti di reddito ammesse.</strong><br>Sono validi i flussi generati da sistemi, automazioni, deleghe, asset, partecipazioni e partnership.</p>
+    <p><strong>3. Quote e partnership.</strong><br>Sono ammesse partnership e acquisizioni di quote. Il proprietario può offrire una quota in vendita e un altro giocatore può proporre di acquistarla. Le proposte possono partire da entrambe le parti.</p>
+    <p><strong>4. Registrazione.</strong><br>Ogni entrata e uscita deve riportare importo, descrizione e, quando pertinente, l'attività collegata. Non è obbligatorio allegare prove o documenti.</p>
+    <p><strong>5. Entrata netta e cashflow.</strong><br>L'entrata netta cumulata è data dalle entrate totali meno le uscite totali. Il cashflow ricorrente netto è dato dalle entrate ricorrenti meno i relativi costi. Il valore mensile previsto corrisponde al netto giornaliero moltiplicato per 30.</p>
+    <p><strong>6. Ricchezza costruita e vincitore.</strong><br>Il vincitore sarà determinato da un punteggio complessivo che considera cashflow mensile, stabilità dei flussi e ricchezza costruita, non dalla sola entrata netta cumulata.</p>
+    <p><strong>7. Riservatezza.</strong><br>Le informazioni private dei concorrenti devono essere rispettate e non divulgate senza consenso.</p>
 
     <p class="note">
       Questa è la versione iniziale del regolamento nell'interfaccia.
@@ -297,7 +271,6 @@ function addActivity() {
   const description = document.getElementById("activityDescription").value.trim();
   const income = Number(document.getElementById("activityIncome").value);
   const cost = Number(document.getElementById("activityCost").value);
-  const evidence = document.getElementById("activityEvidence").value.trim();
 
   if (!name || income < 0 || cost < 0 ||
       !Number.isFinite(income) || !Number.isFinite(cost)) {
@@ -307,12 +280,12 @@ function addActivity() {
 
   state.activities.push({
     id: crypto.randomUUID(),
-    name, description, income, cost, evidence,
+    name, description, income, cost,
     startDay: state.day
   });
 
   ["activityName","activityDescription","activityIncome",
-   "activityCost","activityEvidence"].forEach(id =>
+   "activityCost"].forEach(id =>
     document.getElementById(id).value = ""
   );
 
@@ -324,22 +297,16 @@ function addTransaction() {
   const amount = Number(document.getElementById("transactionAmount").value);
   const description = document.getElementById("transactionDescription").value.trim();
   const activityId = document.getElementById("transactionActivity").value;
-  const evidence = document.getElementById("transactionEvidence").value.trim();
 
   if (!Number.isFinite(amount) || amount <= 0 || !description) {
     alert("Inserisci un importo positivo e una descrizione.");
     return;
   }
 
-  if (!evidence) {
-    alert("Inserisci il link a una prova verificabile.");
-    return;
-  }
-
   const transaction = {
     id: crypto.randomUUID(),
     day: state.day,
-    type, amount, description, activityId, evidence,
+    type, amount, description, activityId,
     recurring: false
   };
 
@@ -347,7 +314,7 @@ function addTransaction() {
   state.cash += type === "income" ? amount : -amount;
 
   ["transactionAmount","transactionDescription",
-   "transactionEvidence"].forEach(id =>
+].forEach(id =>
     document.getElementById(id).value = ""
   );
 
@@ -459,8 +426,10 @@ function renderActivities() {
       <small>Entrata giornaliera: ${money(a.income)}</small><br>
       <small>Costo giornaliero: ${money(a.cost)}</small><br>
       <small>Netto giornaliero: ${money(a.income-a.cost)}</small><br>
-      <small>Avviata al giorno ${a.startDay}</small><br>
-      ${a.evidence ? `<a href="${safe(a.evidence)}" target="_blank" rel="noopener">Apri prova</a>` : ""}
+      <small>Entrata mensile lorda prevista: ${money(a.income*30)}</small><br>
+      <small>Costi mensili previsti: ${money(a.cost*30)}</small><br>
+      <small>Cashflow mensile netto previsto: <strong>${money((a.income-a.cost)*30)}</strong></small><br>
+      <small>Avviata al giorno ${a.startDay}</small>
     </div>
   `).join("");
 }
@@ -480,7 +449,6 @@ function renderTransactions() {
       </strong>
       <small>${safe(t.description)} · Giorno ${t.day}</small><br>
       <small>${t.recurring ? "Movimento ricorrente" : "Movimento manuale"}</small><br>
-      ${t.evidence ? `<a href="${safe(t.evidence)}" target="_blank" rel="noopener">Apri prova</a>` : ""}
     </div>
   `).join("");
 }
