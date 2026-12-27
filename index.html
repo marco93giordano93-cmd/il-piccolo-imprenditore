@@ -77,7 +77,7 @@ section {scroll-margin-top:15px}
 </nav>
 
 <section id="account">
-  <div class="panel">
+  <div class="panel" id="supabasePanel">
     <h2>Collegamento Supabase</h2>
     <p>Inserisci Project URL e Publishable Key. Non inserire mai una Service Role Key.</p>
     <label>Supabase Project URL</label>
@@ -311,7 +311,8 @@ async function connectSupabase() {
     status.textContent = "Dati salvati. Verifico la connessione...";
     const result = await sbClient.auth.getSession();
     if (result.error) { status.textContent = "Errore Supabase: " + result.error.message; return; }
-    status.textContent = "Supabase collegato correttamente. Ora puoi creare un account o accedere.";
+    status.textContent = "Supabase collegato automaticamente. Non occorre ripetere il collegamento su questo dispositivo.";
+    document.getElementById("supabasePanel").classList.add("hidden");
     if (result.data.session) sbUser = result.data.session.user;
     updateOnlineStatus();
     if (sbUser && onlineGameId) await loadOnlineGame();
@@ -322,6 +323,7 @@ async function connectSupabase() {
     });
   } catch(e) {
     status.textContent = "Errore di collegamento: " + (e && e.message ? e.message : String(e));
+    document.getElementById("supabasePanel").classList.remove("hidden");
   }
 }
 
@@ -440,10 +442,21 @@ async function joinOnlineGame() {
 }
 
 (function restoreSupabaseConfig() {
+  const panel = document.getElementById("supabasePanel");
   try {
     const config = JSON.parse(localStorage.getItem(SB_CONFIG_KEY) || "null");
-    if (config) { document.getElementById("sbUrl").value = config.url; document.getElementById("sbKey").value = config.key; connectSupabase(); }
-  } catch(e) {}
+    if (config && config.url && config.key) {
+      document.getElementById("sbUrl").value = config.url;
+      document.getElementById("sbKey").value = config.key;
+      document.getElementById("connectionStatus").textContent = "Ripristino automatico del collegamento...";
+      connectSupabase();
+    } else {
+      panel.classList.remove("hidden");
+    }
+  } catch(e) {
+    panel.classList.remove("hidden");
+    document.getElementById("connectionStatus").textContent = "Collegamento da configurare su questo dispositivo.";
+  }
 })();
 
 // Aggiorna i dati condivisi anche quando un altro giocatore modifica la partita.
