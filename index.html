@@ -66,6 +66,7 @@ section {scroll-margin-top:15px}
 <header>
   <h1>🏢 Il Piccolo Imprenditore</h1>
   <p>Costruisci attività che generano reddito, non lavorando a ore.</p>
+  <p><strong>Gioco gratuito per tutti.</strong> Registrati con email e nickname, conferma il tuo indirizzo e inizia a giocare. L'Accademia AI è facoltativa: un percorso di crescita finanziaria per imparare a valutare opportunità e investimenti anche nella vita reale.</p>
 </header>
 
 <nav>
@@ -79,32 +80,21 @@ section {scroll-margin-top:15px}
 </nav>
 
 <section id="account">
-  <div class="panel" id="supabasePanel">
-    <h2>Collegamento Supabase</h2>
-    <p>Inserisci Project URL e Publishable Key. Non inserire mai una Service Role Key.</p>
-    <label>Supabase Project URL</label>
-    <input id="sbUrl" type="url" placeholder="https://....supabase.co">
-    <label>Supabase Publishable Key</label>
-    <input id="sbKey" type="password" placeholder="Publishable key">
-    <button type="button" onclick="document.getElementById('connectionStatus').textContent='Pulsante premuto'; connectSupabase();">Collega Supabase</button>
-    <p id="connectionStatus" class="note">Non ancora collegato.</p>
-  </div>
   <div class="panel">
-    <h2>Account</h2>
-    <label>Nickname (visibile agli altri concorrenti)</label>
-    <input id="displayName" maxlength="30" placeholder="Scegli il tuo nickname">
-    <button type="button" onclick="saveNickname()">Salva nickname</button>
-    <p id="nicknameStatus" class="note">Scegli il nome con cui comparirai nella partita.</p>
-    <label>Email</label><input id="authEmail" type="email" placeholder="nome@email.it">
-    <label>Password</label><input id="authPassword" type="password" placeholder="Almeno 6 caratteri">
-    <button onclick="signUp()">Crea account</button>
-    <button class="secondary" onclick="signIn()">Accedi</button>
-    <button class="secondary" onclick="signOutUser()">Esci</button>
-    <p id="authStatus" class="note">Non hai effettuato l’accesso.</p>
+    <h2>Registrati e gioca gratuitamente</h2>
+    <p>Per iniziare servono soltanto un nickname e un indirizzo email valido. Ti invieremo un link per confermare l'email: dopo la conferma entrerai automaticamente nella partita disponibile. Non serve una password e non serve alcun codice partita.</p>
+    <label for="displayName">Nickname (visibile agli altri concorrenti)</label>
+    <input id="displayName" maxlength="30" autocomplete="nickname" placeholder="Scegli il tuo nickname">
+    <label for="authEmail">Indirizzo email</label>
+    <input id="authEmail" type="email" autocomplete="email" placeholder="nome@email.it">
+    <button type="button" onclick="signUp()">Crea account gratuito</button>
+    <button type="button" class="secondary" onclick="signIn()">Accedi tramite email</button>
+    <button type="button" class="secondary" onclick="signOutUser()">Esci</button>
+    <p id="authStatus" class="note">Gioco gratuito. L'email deve essere confermata prima di entrare.</p>
   </div>
   <div class="panel">
     <h2>Partita</h2>
-    <p id="gameStatus" class="note">Accedi o crea un account: il sistema ti assegnerà automaticamente alla partita disponibile. Ogni partita può avere al massimo 100 partecipanti.</p>
+    <p id="gameStatus" class="note">Dopo la conferma dell'email, il sistema ti assegnerà automaticamente a una partita con meno di 100 partecipanti.</p>
   </div>
 </section>
 
@@ -262,7 +252,9 @@ section {scroll-margin-top:15px}
 <section id="academy" class="hidden">
   <div class="panel">
     <h2>Accademia finanziaria AI</h2>
-    <p>La tua area privata di formazione e confronto con il Consulente AI.</p>
+    <p><strong>Molto più di un aiuto per vincere la partita.</strong> L'Accademia AI è un percorso facoltativo di formazione e crescita finanziaria pensato per aiutarti a riconoscere, comprendere e valutare opportunità economiche concrete anche nel mondo reale.</p>
+    <p>Puoi approfondire idee imprenditoriali, investimenti immobiliari e finanziari, partecipazioni, attività digitali, automazioni, partnership e altri modelli di reddito. L'AI ti aiuta a ragionare su capitale necessario, costi, flussi di cassa, rischi, scenari e sostenibilità, sviluppando gradualmente la tua intelligenza finanziaria.</p>
+    <p>Il gioco resta completamente gratuito anche senza usare l'Accademia. L'uso dell'AI è facoltativo e, quando verrà attivato il servizio commerciale, sarà pagato soltanto da chi lo utilizza. Le analisi non garantiscono rendimenti e non eseguono investimenti o pagamenti al posto tuo.</p>
     <label for="aiMessage">Scrivi al tuo consulente</label>
     <textarea id="aiMessage" maxlength="4000" placeholder="Es. Come posso costruire un reddito ricorrente?"></textarea>
     <button id="aiSendButton" type="button" onclick="sendAIMessage()">Invia messaggio</button>
@@ -334,34 +326,22 @@ section {scroll-margin-top:15px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SB_CONFIG_KEY = "pi_supabase_config_v1";
 const SB_GAME_KEY = "pi_supabase_game_v1";
+const SUPABASE_URL = "https://znfsvfwegnfsftnoekdk.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_gIT2G0DZBcqhtKt5BrCOyg_gpDpdKUp";
 let sbClient = null;
 let sbUser = null;
 let onlineGameId = localStorage.getItem(SB_GAME_KEY) || "";
 
 async function connectSupabase() {
-  const status = document.getElementById("connectionStatus");
-  const url = document.getElementById("sbUrl").value.trim();
-  const key = document.getElementById("sbKey").value.trim();
-  status.textContent = "Controllo dei dati inseriti...";
-  if (!url || !key) { status.textContent = "Errore: inserisci sia Project URL sia Publishable Key."; return; }
-  if (!/^https:\/\/[a-zA-Z0-9-]+\.supabase\.co\/?$/.test(url)) {
-    status.textContent = "Errore: il Project URL deve essere nel formato https://nome-progetto.supabase.co";
-    return;
-  }
   if (!window.supabase || !window.supabase.createClient) {
-    status.textContent = "Errore: libreria Supabase non caricata. Ricarica la pagina e riprova.";
+    document.getElementById("authStatus").textContent = "Servizio temporaneamente non disponibile. Ricarica la pagina.";
     return;
   }
   try {
-    sbClient = window.supabase.createClient(url.replace(/\/$/, ""), key);
-    localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({url:url.replace(/\/$/, ""),key:key}));
-    status.textContent = "Dati salvati. Verifico la connessione...";
+    sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     const result = await sbClient.auth.getSession();
-    if (result.error) { status.textContent = "Errore Supabase: " + result.error.message; return; }
-    status.textContent = "Supabase collegato automaticamente. Non occorre ripetere il collegamento su questo dispositivo.";
-    document.getElementById("supabasePanel").classList.add("hidden");
+    if (result.error) throw result.error;
     if (result.data.session) sbUser = result.data.session.user;
     updateOnlineStatus();
     sbClient.auth.onAuthStateChange(function(event, session) {
@@ -371,8 +351,7 @@ async function connectSupabase() {
     });
     if (sbUser) await ensureGameAssignment();
   } catch(e) {
-    status.textContent = "Errore di collegamento: " + (e && e.message ? e.message : String(e));
-    document.getElementById("supabasePanel").classList.remove("hidden");
+    document.getElementById("authStatus").textContent = "Collegamento temporaneamente non riuscito: " + (e && e.message ? e.message : String(e));
   }
 }
 
@@ -390,7 +369,7 @@ async function ensureGameAssignment() {
   if (assignmentPromise) return assignmentPromise;
   assignmentPromise = (async function() {
     const status = document.getElementById("gameStatus");
-    status.textContent = "Ricerca della partita disponibile...";
+    status.textContent = "Verifica dell'email e assegnazione della partita...";
     const auth = await sbClient.auth.getUser();
     if (auth.error || !auth.data.user) {
       sbUser = null;
@@ -398,6 +377,11 @@ async function ensureGameAssignment() {
       throw (auth.error || new Error("Sessione non valida."));
     }
     sbUser = auth.data.user;
+    if (!sbUser.email_confirmed_at) {
+      status.textContent = "Prima di giocare devi confermare il tuo indirizzo email. Controlla la posta e clicca sul link ricevuto.";
+      return;
+    }
+    await saveProfile();
     const assigned = await sbClient.rpc("pi_assign_game", {preferred_game_id: onlineGameId || null});
     if (assigned.error || !assigned.data) {
       status.textContent = "Assegnazione non riuscita: " + (assigned.error ? assigned.error.message : "nessuna partita restituita.");
@@ -418,10 +402,19 @@ async function ensureGameAssignment() {
 }
 
 async function saveProfile() {
-  const name = document.getElementById("displayName").value.trim();
-  const displayName = name || (sbUser.email || "").split("@")[0];
+  const input = document.getElementById("displayName");
+  const typedName = input ? input.value.trim() : "";
+  const metadataName = sbUser && sbUser.user_metadata ? String(sbUser.user_metadata.display_name || "").trim() : "";
+  let displayName = typedName || metadataName;
+  if (!displayName) {
+    const existing = await sbClient.from("pi_profiles").select("display_name").eq("user_id",sbUser.id).maybeSingle();
+    if (existing.error) throw existing.error;
+    displayName = existing.data && existing.data.display_name ? existing.data.display_name : (sbUser.email || "").split("@")[0];
+  }
+  if (!displayName || displayName.length > 30) throw new Error("Nickname non valido: massimo 30 caratteri.");
   const result = await sbClient.from("pi_profiles").upsert({user_id:sbUser.id,display_name:displayName},{onConflict:"user_id"});
   if (result.error) throw result.error;
+  if (input && document.activeElement !== input) input.value = displayName;
 }
 
 async function saveNickname() {
@@ -453,31 +446,51 @@ async function saveNickname() {
   render();
 }
 
+function getEmailRedirectUrl() {
+  return window.location.origin + window.location.pathname;
+}
+
 async function signUp() {
-  if (!sbClient) return alert("Prima collega Supabase.");
+  if (!sbClient) return alert("Il servizio sta ancora caricando. Riprova tra qualche secondo.");
   const email = document.getElementById("authEmail").value.trim();
-  const password = document.getElementById("authPassword").value;
-  if (!email || password.length < 6) return alert("Inserisci email e password di almeno 6 caratteri.");
-  const result = await sbClient.auth.signUp({email:email,password:password});
-  if (result.error) return alert("Registrazione non riuscita: " + result.error.message);
-  if (result.data.session) {
-    sbUser = result.data.user;
-    try { await saveProfile(); } catch(e) { alert("Profilo: " + e.message); }
-    updateOnlineStatus();
-    await ensureGameAssignment();
-  } else document.getElementById("authStatus").textContent = "Account creato. Controlla la posta per confermare l’email, poi accedi.";
+  const nickname = document.getElementById("displayName").value.trim();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert("Inserisci un indirizzo email valido.");
+  if (!nickname || nickname.length > 30) return alert("Scegli un nickname (massimo 30 caratteri).");
+  const status = document.getElementById("authStatus");
+  status.textContent = "Invio del link di conferma...";
+  const result = await sbClient.auth.signInWithOtp({
+    email: email,
+    options: {
+      shouldCreateUser: true,
+      emailRedirectTo: getEmailRedirectUrl(),
+      data: { display_name: nickname }
+    }
+  });
+  if (result.error) {
+    status.textContent = "Registrazione non riuscita: " + result.error.message;
+    return;
+  }
+  status.textContent = "Ti abbiamo inviato un'email a " + email + ". Apri il messaggio e clicca sul link per confermare l'indirizzo e completare la registrazione. Dopo la conferma entrerai automaticamente nella partita. Se non trovi il messaggio, controlla anche Spam o Posta indesiderata.";
 }
 
 async function signIn() {
-  if (!sbClient) return alert("Prima collega Supabase.");
+  if (!sbClient) return alert("Il servizio sta ancora caricando. Riprova tra qualche secondo.");
   const email = document.getElementById("authEmail").value.trim();
-  const password = document.getElementById("authPassword").value;
-  const result = await sbClient.auth.signInWithPassword({email:email,password:password});
-  if (result.error) return alert("Accesso non riuscito: " + result.error.message);
-  sbUser = result.data.user;
-  try { await saveProfile(); } catch(e) { alert("Profilo: " + e.message); }
-  updateOnlineStatus();
-  await ensureGameAssignment();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert("Inserisci l'indirizzo email del tuo account.");
+  const status = document.getElementById("authStatus");
+  status.textContent = "Invio del link di accesso...";
+  const result = await sbClient.auth.signInWithOtp({
+    email: email,
+    options: {
+      shouldCreateUser: false,
+      emailRedirectTo: getEmailRedirectUrl()
+    }
+  });
+  if (result.error) {
+    status.textContent = "Accesso non riuscito: " + result.error.message;
+    return;
+  }
+  status.textContent = "Se l'indirizzo è associato a un account, riceverai un link per accedere. Aprilo dalla tua email: entrerai automaticamente nella tua partita.";
 }
 
 async function signOutUser() {
@@ -536,23 +549,7 @@ async function loadOnlineGame(silent = false) {
   if (!silent) document.getElementById("gameStatus").textContent += " Dati online caricati.";
 }
 
-(function restoreSupabaseConfig() {
-  const panel = document.getElementById("supabasePanel");
-  try {
-    const config = JSON.parse(localStorage.getItem(SB_CONFIG_KEY) || "null");
-    if (config && config.url && config.key) {
-      document.getElementById("sbUrl").value = config.url;
-      document.getElementById("sbKey").value = config.key;
-      document.getElementById("connectionStatus").textContent = "Ripristino automatico del collegamento...";
-      connectSupabase();
-    } else {
-      panel.classList.remove("hidden");
-    }
-  } catch(e) {
-    panel.classList.remove("hidden");
-    document.getElementById("connectionStatus").textContent = "Collegamento da configurare su questo dispositivo.";
-  }
-})();
+connectSupabase();
 
 // Aggiorna i dati condivisi anche quando un altro giocatore modifica la partita.
 setInterval(function() {
