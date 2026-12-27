@@ -58,25 +58,25 @@ test('pending does not inflate balance or income and unlinked transactions are i
  const r=financialPeriod([tx(50,'income','legacy',1,true),tx(10,'income','confirmed',1)],1,'month',500);
  assert.equal(r.pending,1);assert.equal(r.actual.net,10);assert.equal(r.months[0].balance,510);
 });
-const learning=src.slice(src.indexOf('const cfLessons='),src.indexOf('const academyGuides='));
+const learning=src.slice(src.indexOf('function contextLessons('),src.indexOf('const academyGuides='));
 test('learning state is validated and isolated by account and game',()=>{
  const store=new Map();const ctx=vm.createContext({localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},key:'A:room1'});
  vm.runInContext('function goalKey(){return key;}\n'+learning,ctx);
  const run=s=>vm.runInContext(s,ctx);
  assert.equal(run('parseLearning("{bad").completed.length'),0);
- assert.equal(run('parseLearning(JSON.stringify({completed:["cash","cash","unknown"],visited:1})).completed.length'),1);
+ assert.equal(run('parseLearning(JSON.stringify({completed:["00000000-0000-4000-8000-000000000001","00000000-0000-4000-8000-000000000001","unknown"],visited:1})).completed.length'),1);
  assert.equal(run('parseLearning(JSON.stringify({visited:1})).visited'),false);
- assert.equal(run('writeLearning({completed:["cash"],visited:true})'),true);
- assert.equal(run('readLearning().completed[0]'),'cash');
+ assert.equal(run('writeLearning({completed:["00000000-0000-4000-8000-000000000001"],visited:true})'),true);
+ assert.equal(run('readLearning().completed[0]'),'00000000-0000-4000-8000-000000000001');
  run('key="B:room1"');assert.equal(run('readLearning().completed.length'),0);
  run('key="A:room2"');assert.equal(run('readLearning().visited'),false);
- run('key=null');assert.equal(run('writeLearning({completed:["cash"]})'),false);
+ run('key=null');assert.equal(run('writeLearning({completed:["00000000-0000-4000-8000-000000000001"]})'),false);
  run('key="A:room1"');assert.equal(run('readLearning().visited'),true);
- assert.equal(run('cfLessons.length'),5);
+ assert.equal(run('parseLearning(JSON.stringify({completed:["cash","risk"]})).completed.length'),0);
 });
 test('learning activities do not trigger payments, money records, or AI calls',()=>{
  assert.doesNotMatch(learning,/fetch\(|\.rpc\(|\.insert\(|sendAIMessage\(|transactions\.push/);
- assert.match(html,/id="learningProgress" max="5"/);
+ assert.match(html,/id="learningProgress" max="1"/);
 });
 test('daily quota validates server counts and fails closed at zero',()=>{
  const code=src.slice(src.indexOf('function parseQuota('),src.indexOf('async function refreshQuestionQuota('));
@@ -98,4 +98,15 @@ test('quota uses server day, row lock, deduplication and private server reservat
  const edge=fs.readFileSync(new URL('../supabase/functions/beta-tutor/index.ts',import.meta.url),'utf8');
  assert.match(edge,/CF_BETA_TUTOR_MODE"\)!=="mock"/);
  assert.doesNotMatch(edge,/api\.openai\.com/);
+});
+
+test('learning only uses assigned in-scope opportunities, not a generic catalogue',()=>{
+ const ctx=vm.createContext({CF_OPP_CATEGORIES:["asset","digital","resale","licensing"],oppLabels:{available:"Disponibile"}});
+ vm.runInContext(learning,ctx);
+ const rows=[{opportunity:{id:"00000000-0000-4000-8000-000000000001",category:"resale",lesson:"Lezione specifica verificata",title:"Occasione"}},{opportunity:{id:"00000000-0000-4000-8000-000000000002",category:"stocks",lesson:"Excluded"}},{opportunity:{id:"00000000-0000-4000-8000-000000000003",category:"asset",lesson:""}}];
+ ctx.rows=rows;
+ assert.equal(vm.runInContext("contextLessons(rows).length",ctx),1);
+ assert.equal(vm.runInContext("contextLessons([]).length",ctx),0);
+ assert.doesNotMatch(html,/name="oppInterest" value="(?:stocks|bonds)"/);
+ assert.doesNotMatch(src,/const cfLessons=/);
 });
