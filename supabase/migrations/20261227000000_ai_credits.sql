@@ -60,7 +60,7 @@ create policy pi_ai_ledger_read_self on public.pi_ai_credit_ledger
   for select to authenticated using (user_id = auth.uid());
 
 revoke all on public.pi_ai_wallets, public.pi_ai_requests, public.pi_ai_credit_ledger
-  from anon, authenticated;
+  from public, anon, authenticated;
 grant select on public.pi_ai_wallets, public.pi_ai_requests, public.pi_ai_credit_ledger
   to authenticated;
 
@@ -154,23 +154,33 @@ set search_path = ''
 as $$
 declare
   v_request public.pi_ai_requests%rowtype;
+  v_user_id uuid;
   v_balance bigint;
   v_refund bigint;
 begin
-  if p_request_id is null or p_final_status not in ('completed', 'failed')
+  if p_request_id is null or p_final_status is null or p_final_status not in ('completed', 'failed')
      or p_final_charge is null or p_final_charge < 0 then
     raise exception 'invalid_finalization' using errcode = '22023';
   end if;
 
+  -- Same lock order as reserve: wallet first, then request.
+  select r.user_id into v_user_id from public.pi_ai_requests r
+    where r.request_id = p_request_id;
+  if not found then
+    raise exception 'request_not_found' using errcode = 'P0002';
+  end if;
+  select w.balance_credits into v_balance from public.pi_ai_wallets w
+    where w.user_id = v_user_id for update;
+  if not found then
+    raise exception 'wallet_not_found' using errcode = 'P0002';
+  end if;
   select r.* into v_request from public.pi_ai_requests r
     where r.request_id = p_request_id for update;
-  if not found then
+  if not found or v_request.user_id <> v_user_id then
     raise exception 'request_not_found' using errcode = 'P0002';
   end if;
 
   if v_request.status <> 'reserved' then
-    select w.balance_credits into v_balance from public.pi_ai_wallets w
-      where w.user_id = v_request.user_id;
     return jsonb_build_object('ok', true, 'duplicate', true,
       'status', v_request.status, 'charged_credits', v_request.charged_credits,
       'balance_credits', v_balance);
@@ -182,9 +192,6 @@ begin
   end if;
 
   v_refund := v_request.reserved_credits - p_final_charge;
-  select w.balance_credits into v_balance from public.pi_ai_wallets w
-    where w.user_id = v_request.user_id for update;
-
   if v_refund > 0 then
     update public.pi_ai_wallets
       set balance_credits = balance_credits + v_refund, updated_at = now()
@@ -228,6 +235,9 @@ begin
 
   insert into public.pi_ai_wallets(user_id) values (p_user_id)
     on conflict (user_id) do nothing;
+  -- Serialize same-wallet purchases before looking up the payment key.
+  select w.balance_credits into v_balance from public.pi_ai_wallets w
+    where w.user_id = p_user_id for update;
   select l.* into v_existing from public.pi_ai_credit_ledger l
     where l.payment_reference = p_payment_reference;
   if found then
@@ -235,14 +245,10 @@ begin
        or v_existing.event_type <> 'purchase' then
       raise exception 'payment_reference_conflict' using errcode = '23505';
     end if;
-    select w.balance_credits into v_balance from public.pi_ai_wallets w
-      where w.user_id = p_user_id;
     return jsonb_build_object('ok', true, 'duplicate', true,
       'balance_credits', v_balance);
   end if;
 
-  select w.balance_credits into v_balance from public.pi_ai_wallets w
-    where w.user_id = p_user_id for update;
   update public.pi_ai_wallets
     set balance_credits = balance_credits + p_amount, updated_at = now()
     where user_id = p_user_id returning balance_credits into v_balance;
