@@ -20,7 +20,7 @@ test('SQL draft has explicit auth guards, read isolation and revokes direct muta
 test('all five academy views available; no duplicate DOM ids',()=>{for(const t of ['opportunita','strategia','formazione','analisi','ottimizzazione'])assert.match(html,new RegExp('data-academy="'+t+'"'));const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length)});
 test('entire frontend starts without network and account switch clears previous data',()=>{
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
- const mk=()=>({textContent:'',value:'',innerHTML:'',checked:false,options:[],children:[],classList:{toggle(){},contains(){return false}},replaceChildren(...args){this.children=args},append(...args){this.children.push(...args)},appendChild(n){this.children.push(n)},addEventListener(){},setAttribute(){},removeAttribute(){},querySelectorAll(){return[]}});
+ const mk=()=>({textContent:'',value:'',innerHTML:'',checked:false,options:[],style:{},children:[],classList:{toggle(){},contains(){return false}},replaceChildren(...args){this.children=args},append(...args){this.children.push(...args)},appendChild(n){this.children.push(n)},addEventListener(){},setAttribute(){},removeAttribute(){},querySelectorAll(){return[]}});
  const nodes=Object.fromEntries(ids.map(id=>[id,mk()]));
  const document={getElementById:id=>nodes[id]??null,createElement:mk,querySelectorAll:()=>[],querySelector:()=>null};
  const context=vm.createContext({window:{},document,localStorage:{getItem(){return null},setItem(){}},console,setInterval(){},setTimeout(){},alert(){},confirm(){return false}});
@@ -34,4 +34,27 @@ test('entire frontend starts without network and account switch clears previous 
  assert.equal(run('state.transactions.length'),0);
  assert.equal(nodes.cash.textContent,'—');
  assert.equal(nodes.transactionSubmit.disabled,true);
+});
+const analytics=src.slice(src.indexOf('function financialPeriod('),src.indexOf('let dashboardPeriod='));
+const {financialPeriod}=vm.runInNewContext(funcs+'\n'+analytics+'\n({financialPeriod})');
+test('7-day interval respects game start and includes exactly 7 days',()=>{
+ const rows=[tx(5,'income','confirmed',1),tx(10,'income','confirmed',2),tx(20,'income','confirmed',8),tx(100,'income','confirmed',9)];
+ let r=financialPeriod(rows,8,'week');assert.equal(r.start,2);assert.equal(r.end,8);assert.equal(r.actual.net,30);
+ assert.equal(financialPeriod(rows,2,'week').start,1);
+});
+test('month and whole-game filters, recurring totals and pending excluded',()=>{
+ const rows=[tx(30,'income','confirmed',28,true),tx(20,'income','confirmed',31,true),tx(8,'expense','confirmed',33,false),tx(5,'expense','confirmed',34,true),tx(99,'income','pending',35,true),tx(999,'income','confirmed',40,true)];
+ const r=financialPeriod(rows,35,'month',500);
+ assert.equal(r.actual.income,20);assert.equal(r.actual.expense,13);assert.equal(r.actual.net,7);assert.equal(r.recurring.net,15);assert.equal(r.pending,1);
+ assert.equal(r.months[0].balance,530);assert.equal(r.months[1].balance,537);assert.equal(r.months[1].partial,true);
+ assert.equal(financialPeriod(rows,35,'all').actual.net,37);
+});
+test('negative balances and empty periods are faithfully retained',()=>{
+ const r=financialPeriod([tx(700,'expense','confirmed',4),tx(80,'income','legacy',5)],65,'all',500);
+ assert.equal(r.months[0].balance,-200);assert.equal(r.months[1].balance,-200);assert.equal(r.months[1].count,0);
+ assert.equal(r.months[2].partial,true);
+});
+test('pending does not inflate balance or income and unlinked transactions are included in totals',()=>{
+ const r=financialPeriod([tx(50,'income','legacy',1,true),tx(10,'income','confirmed',1)],1,'month',500);
+ assert.equal(r.pending,1);assert.equal(r.actual.net,10);assert.equal(r.months[0].balance,510);
 });
