@@ -157,6 +157,27 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
 }
 @media (prefers-reduced-motion:reduce) {*,*::before,*::after {transition:none!important}}
 
+
+#academy {grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.opportunity-panel summary {cursor:pointer;font-weight:720;color:#5d471c;padding:8px 0}
+.opp-preferences {border:1px solid var(--border);border-radius:11px;padding:12px;margin:12px 0}
+.opp-interests {border:0;padding:0;margin:6px 0 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.opp-interests legend {font-weight:650;margin-bottom:8px}
+.opp-interests label {display:flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:500;overflow-wrap:anywhere}
+.opp-interests input {width:18px;min-height:18px;height:18px;margin:0;flex:none;accent-color:var(--green)}
+.opp-card {border:1px solid var(--border);border-radius:12px;padding:15px;margin-top:12px;background:#fff;overflow-wrap:anywhere}
+.opp-card h3 {margin:9px 0}
+.opp-card details {border-top:1px solid var(--border);padding:7px 0}
+.opp-pill {display:inline-block;background:#eee7d7;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:700;color:#5d471c}
+.opp-pill.available {color:#11613a;background:#ddf0e2}
+.opp-pill.expired {color:#932f36;background:#fbe2e4}
+.opp-pill.recheck {color:#724e16;background:#f8eed5}
+.opp-card a {display:block;color:#175d98;text-decoration:underline;margin:6px 0;overflow-wrap:anywhere}
+.opp-actions {display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.opp-actions button {flex:1;min-width:100px;margin:0;font-size:13px;min-height:44px}
+@media(max-width:1050px){#academy {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:370px){.opp-interests {grid-template-columns:minmax(0,1fr)}}
+
 </style>
 </head>
 <body>
@@ -390,6 +411,29 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
 </section>
 
 <section id="academy" class="hidden" aria-labelledby="pageTitle">
+  <div class="panel opportunity-panel">
+    <h2>Opportunità condivise</h2>
+    <p>Le occasioni imprenditoriali selezionate attraverso fonti pubbliche sono condivise con tutti i concorrenti che soddisfano i requisiti dichiarati. Non costituiscono una valutazione professionale di adeguatezza o una promessa di rendimento.</p>
+    <details class="opp-preferences" open id="oppPreferences">
+      <summary>Il mio profilo di ricerca (privato)</summary>
+      <label for="oppCountry">Paese in cui cerchi attività (codice ISO, es. IT)</label>
+      <input id="oppCountry" maxlength="2" placeholder="IT" autocomplete="country" pattern="[A-Za-z]{2}">
+      <label for="oppBudget">Capitale massimo disponibile per valutare l'opportunità (€)</label>
+      <input id="oppBudget" type="number" min="0" max="100000000" step="0.01" placeholder="Es. 500">
+      <fieldset class="opp-interests">
+        <legend>Settori di interesse</legend>
+        <label><input type="checkbox" name="oppInterest" value="asset"> Beni produttivi</label>
+        <label><input type="checkbox" name="oppInterest" value="digital"> Attività digitali</label>
+        <label><input type="checkbox" name="oppInterest" value="business"> Imprese e servizi</label>
+        <label><input type="checkbox" name="oppInterest" value="property"> Immobili</label>
+        <label><input type="checkbox" name="oppInterest" value="partnership"> Collaborazioni imprenditoriali</label>
+      </fieldset>
+      <button type="button" onclick="saveOpportunityProfile()">Salva preferenze private</button>
+    </details>
+    <button type="button" class="secondary" onclick="loadOpportunities()">Aggiorna opportunità</button>
+    <p id="oppStatus" class="note" role="status">Accedi per consultare le opportunità.</p>
+    <div id="oppFeed" aria-live="polite"></div>
+  </div>
   <div class="panel academy-panel">
     <h2>Accademia finanziaria AI</h2>
     <p><strong>Formazione per chi investe e opera con capitale reale.</strong> L'Accademia AI è un percorso facoltativo di formazione e crescita finanziaria pensato per aiutarti a riconoscere, comprendere e valutare opportunità economiche concrete anche nel mondo reale.</p>
@@ -427,9 +471,9 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
     <h3>9. Accademia AI facoltativa</h3>
     <p>L'Accademia è uno strumento di formazione finanziaria e imprenditoriale. Ogni opportunità concreta deve derivare da fonti effettivamente consultate e datate. La scheda comprende descrizione, link alla fonte originale, verifica della disponibilità, capitale necessario, costi, rischi motivati (basso, medio o alto), piano di sviluppo con azioni e tempi, scenari favorevole, intermedio e sfavorevole con possibili guadagni e perdite, ipotesi e limiti, una lezione economico-finanziaria specifica e link verificabili per approfondire. Non si inventano offerte, dati, rendimenti, probabilità, norme o fonti: in mancanza di verifica l'opportunità non è presentata come disponibile. Le indicazioni legali, fiscali e finanziarie devono basarsi su informazioni pertinenti e aggiornate. L'AI non è un consulente finanziario o legale abilitato e non garantisce guadagni; per eventuali raccomandazioni personalizzate relative a strumenti finanziari è necessaria una verifica regolamentare dedicata.</p>
     <h3>10. Opportunità condivise e disponibilità del mercato</h3>
-    <p>Il sistema previsto propone la stessa opportunità reale a tutti i concorrenti della partita che soddisfano i requisiti oggettivi di accesso pertinenti (ad esempio capitale minimo dichiarato, area geografica, interesse e condizioni richieste dall'offerta), senza rivelare i profili, le conversazioni o i patrimoni individuali. L'ammissibilità tecnica non equivale a una valutazione professionale di adeguatezza. La condivisione non attribuisce esclusiva al primo concorrente e non riserva automaticamente l'opportunità.</p>
+    <p>Il sistema previsto propone la stessa opportunità reale a tutti i concorrenti delle partite attive che soddisfano i requisiti oggettivi di accesso pertinenti (ad esempio capitale minimo dichiarato, area geografica, interesse e condizioni richieste dall'offerta), senza rivelare i profili, le conversazioni o i patrimoni individuali. L'ammissibilità tecnica non equivale a una valutazione professionale di adeguatezza. La condivisione non attribuisce esclusiva al primo concorrente e non riserva automaticamente l'opportunità.</p>
     <p><strong>Rifiuta:</strong> archivia l'opportunità individualmente senza riproporla allo stesso giocatore. <strong>Standby:</strong> sospende la decisione per un massimo di sette giorni, senza bloccare gli altri concorrenti; allo scadere occorre rivalutare la disponibilità. <strong>Accetta:</strong> manifesta l'intenzione di realizzare l'operazione nel mondo reale entro i termini indicati, senza eseguire acquisti o pagamenti. Solo dopo l'effettiva operazione il giocatore registra l'attività o il movimento reale.</p>
-    <p>Se il mercato consente ulteriori partecipazioni, l'opportunità rimane disponibile per gli altri concorrenti idonei. Se fonti aggiornate o fatti verificati indicano che l'offerta è esaurita o non più accessibile, i concorrenti che non ne hanno beneficiato visualizzano lo stato <strong>Scaduta</strong>, con motivazione e data dell'ultima verifica; la lezione resta consultabile. Per chi ha già beneficiato dell'operazione rimane lo storico personale. Quando la disponibilità non è accertabile, lo stato è <strong>Da riverificare</strong>: non si dichiarano esaurimento o disponibilità senza riscontro. Il registro condiviso, i controlli di accesso e le notifiche automatiche sono in sviluppo.</p>
+    <p>Se il mercato consente ulteriori partecipazioni, l'opportunità rimane disponibile per gli altri concorrenti idonei. Se fonti aggiornate o fatti verificati indicano che l'offerta è esaurita o non più accessibile, i concorrenti che non ne hanno beneficiato visualizzano lo stato <strong>Scaduta</strong>, con motivazione e data dell'ultima verifica; la lezione resta consultabile. Per chi ha già beneficiato dell'operazione rimane lo storico personale. Quando la disponibilità non è accertabile, lo stato è <strong>Da riverificare</strong>: non si dichiarano esaurimento o disponibilità senza riscontro. Il registro condiviso e gli aggiornamenti di stato sono in collaudo; la funzione sarà resa disponibile dopo la verifica delle fonti, delle autorizzazioni e dei costi della ricerca.</p>
     <h3>11. Crediti, abbonamenti e costi</h3>
     <p>Il gioco resta gratuito indipendentemente dall'utilizzo dell'Accademia. Per il servizio commerciale dell'AI sono previsti crediti personali a consumo e abbonamenti facoltativi, con saldo individuale, storico e ricarica. I costi AI non saranno ripartiti sugli altri concorrenti. I crediti per il servizio non sono capitale investibile. Prezzi, modalità di acquisto e rinnovo non sono ancora definitivi; il sistema commerciale sarà attivato solo dopo il collaudo.</p>
     <h3>12. Riservatezza e correttezza</h3>
@@ -457,6 +501,7 @@ const SUPABASE_URL = "https://znfsvfwegnfsftnoekdk.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_gIT2G0DZBcqhtKt5BrCOyg_gpDpdKUp";
 let sbClient = null;
 let sbUser = null;
+let oppLoadVersion=0,oppProfileUser="",oppLastSnapshot="",oppLoading=false;
 let onlineGameId = localStorage.getItem(SB_GAME_KEY) || "";
 
 async function connectSupabase() {
@@ -494,6 +539,7 @@ async function connectSupabase() {
 }
 
 function updateOnlineStatus() {
+  if(!sbUser || (oppProfileUser && oppProfileUser!==sbUser.id))oppClear();
   if (!document.getElementById("authStatus")) return;
   document.getElementById("authStatus").textContent = sbUser ? "Accesso effettuato: " + sbUser.email : "Non hai effettuato l’accesso.";
   document.getElementById("gameStatus").textContent = sbUser
@@ -777,6 +823,106 @@ function safe(value) {
   }[c]));
 }
 
+
+const oppLabels={available:"Disponibile",expired:"Scaduta",recheck:"Da riverificare",proposed:"Proposta",rejected:"Rifiutata · archiviata",standby:"Standby",accepted:"Accettata",realized:"Realizzata (autodichiarata)"};
+function oppClear(){
+  oppLoadVersion++;oppProfileUser="";oppLastSnapshot="";oppLoading=false;
+  const feed=document.getElementById("oppFeed");if(feed)feed.replaceChildren();
+  const status=document.getElementById("oppStatus");if(status)status.textContent="Accedi per consultare le opportunità.";
+  const country=document.getElementById("oppCountry"),budget=document.getElementById("oppBudget");
+  if(country)country.value="";if(budget)budget.value="";
+  document.querySelectorAll('input[name="oppInterest"]').forEach(x=>x.checked=false);
+}
+function oppNode(tag,text,className){
+  const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(className)n.className=className;return n;
+}
+function oppLink(url,label){
+  try{const u=new URL(url);if(u.protocol!=="https:"||u.username||u.password||!u.hostname.includes("."))return null;
+    const a=oppNode("a",label||u.hostname);a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";return a;
+  }catch(_){return null;}
+}
+function oppDate(v){const d=new Date(v);return Number.isFinite(d.getTime())?d.toLocaleString("it-IT"):"Non indicata";}
+function oppDetail(parent,title,value){const d=oppNode("details");d.append(oppNode("summary",title),oppNode("p",value||"Dato non disponibile"));parent.append(d);}
+function oppRender(rows,userId){
+  const root=document.getElementById("oppFeed");root.replaceChildren();
+  if(!Array.isArray(rows)||!rows.length){root.append(oppNode("p","Nessuna opportunità verificata assegnata al tuo profilo. Le proposte non vengono inventate quando mancano fonti."));return;}
+  for(const entry of rows){
+    const o=entry.opportunity||{},state=entry.market_state,decision=entry.decision;
+    const card=oppNode("article",undefined,"opp-card");
+    card.append(oppNode("span",decision==="realized"?oppLabels.realized:decision==="rejected"?oppLabels.rejected:oppLabels[state]||"Da riverificare","opp-pill "+(state==="available"?"available":state==="expired"?"expired":"recheck")));
+    card.append(oppNode("h3",o.title||"Opportunità"),oppNode("p",o.description||""));
+    card.append(oppNode("p","Capitale minimo dichiarato: "+money(Number(o.min_capital_eur))+" · Rischio: "+String(o.risk_level||"non indicato")));
+    card.append(oppNode("p","Stato mercato: "+(oppLabels[state]||"Da riverificare")+" · Verifica: "+oppDate(o.checked_at),"note"),oppNode("p",o.market_reason||"","note"));
+    if(decision==="standby")card.append(oppNode("p","Standby fino al "+oppDate(entry.standby_until)+". Nessuna prenotazione.","note"));
+    if(decision==="accepted")card.append(oppNode("p","Intenzione registrata. Non è stato eseguito alcun investimento.","note"));
+    if(entry.eligible===false&&decision!=="realized"&&decision!=="rejected")card.append(oppNode("p","Il profilo dichiarato non soddisfa più i requisiti attuali.","note"));
+    const original=oppLink(o.source_url,"Fonte originale");if(original)card.append(original);
+    const evidence=oppLink(o.market_evidence_url,"Fonte dell'ultima verifica del mercato");if(evidence)card.append(evidence);
+    oppDetail(card,"Piano di sviluppo",o.development_plan);oppDetail(card,"Costi e rischi",String(o.costs||"")+"\n"+String(o.risks||""));
+    oppDetail(card,"Scenario sfavorevole – perdite possibili",o.scenario_down);
+    oppDetail(card,"Scenario intermedio",o.scenario_base);
+    oppDetail(card,"Scenario favorevole – guadagni possibili",o.scenario_up);
+    oppDetail(card,"Ipotesi, limiti e orizzonte",o.assumptions);
+    oppDetail(card,"Lezione economico-finanziaria",o.lesson);
+    const links=oppNode("details");links.append(oppNode("summary","Fonti e approfondimenti"));
+    for(const src of Array.isArray(o.sources)?o.sources:[]){const a=oppLink(src.url,src.title||src.url);if(a)links.append(a);}
+    card.append(links);
+    if(decision!=="rejected"&&decision!=="realized"){
+      const actions=oppNode("div",undefined,"opp-actions");
+      const add=(name,action,style)=>{const b=oppNode("button",name,style);b.type="button";b.addEventListener("click",()=>oppDecide(o.id,action,userId));actions.append(b);};
+      if(state==="available"&&entry.eligible&&decision!=="accepted"){add("Accetta","accepted");if(decision!=="standby")add("Standby","standby","secondary");}
+      if(decision==="accepted")add("Ho realizzato l'attività","realized");
+      add("Rifiuta","rejected","secondary");card.append(actions);
+    }
+    root.append(card);
+  }
+}
+async function loadOpportunities(silent=false){
+  const status=document.getElementById("oppStatus");if(!status)return;
+  if(!sbClient||!sbUser||!onlineGameId){oppClear();return;}
+  if(silent && oppLoading)return;
+  const userId=sbUser.id,version=++oppLoadVersion;oppLoading=true;
+  if(!silent)status.textContent="Caricamento delle opportunità...";
+  try{
+    if(oppProfileUser!==userId){
+      const p=await sbClient.from("pi_opportunity_profiles").select("country,budget_eur,interests").eq("user_id",userId).maybeSingle();
+      if(version!==oppLoadVersion||sbUser?.id!==userId)return;
+      if(p.error)throw p.error;
+      document.getElementById("oppCountry").value=p.data?.country||"";
+      document.getElementById("oppBudget").value=p.data?.budget_eur??"";
+      document.querySelectorAll('input[name="oppInterest"]').forEach(e=>e.checked=!!p.data?.interests?.includes(e.value));
+      oppProfileUser=userId;document.getElementById("oppPreferences").open=!p.data;
+    }
+    const refreshed=await sbClient.rpc("pi_opportunity_refresh");if(refreshed.error)throw refreshed.error;
+    const result=await sbClient.rpc("pi_opportunity_feed");
+    if(version!==oppLoadVersion||sbUser?.id!==userId)return;
+    if(result.error)throw result.error;
+    const snapshot=JSON.stringify(result.data);
+    if(snapshot!==oppLastSnapshot || !silent){oppRender(result.data,userId);oppLastSnapshot=snapshot;status.textContent="Elenco aggiornato. Le occasioni scadute e le lezioni rimangono nello storico.";}
+  }catch(e){if(version===oppLoadVersion&&sbUser?.id===userId){document.getElementById("oppFeed").replaceChildren();status.textContent="Archivio non ancora disponibile o collegamento non riuscito. Riprova più tardi.";oppLastSnapshot="";}}
+  finally{if(version===oppLoadVersion)oppLoading=false;}
+}
+async function saveOpportunityProfile(){
+  const status=document.getElementById("oppStatus");
+  if(!sbClient||!sbUser||!onlineGameId){status.textContent="Accedi alla partita per salvare il profilo.";return;}
+  const country=document.getElementById("oppCountry").value.trim().toUpperCase(),rawBudget=document.getElementById("oppBudget").value;
+  const budget=Number(rawBudget),interests=[...document.querySelectorAll('input[name="oppInterest"]:checked')].map(e=>e.value);
+  if(!/^[A-Z]{2}$/.test(country)||rawBudget===""||!Number.isFinite(budget)||budget<0||budget>100000000||!interests.length){status.textContent="Inserisci paese, capitale dichiarato e almeno un settore.";return;}
+  const user=sbUser.id;
+  const r=await sbClient.from("pi_opportunity_profiles").upsert({user_id:user,country,budget_eur:budget,interests,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+  if(sbUser?.id!==user)return;
+  if(r.error){status.textContent="Non è stato possibile salvare il profilo.";return;}
+  oppProfileUser="";await loadOpportunities();
+}
+async function oppDecide(id,action,userId){
+  if(sbUser?.id!==userId||!sbClient)return;
+  if(action==="realized"&&!confirm("Confermi di avere già realizzato l'operazione nel mondo reale? Questa dichiarazione non esegue pagamenti né registra incassi automaticamente."))return;
+  const r=await sbClient.rpc("pi_opportunity_decide",{p_opportunity_id:id,p_decision:action});
+  if(sbUser?.id!==userId)return;
+  if(r.error){document.getElementById("oppStatus").textContent="Scelta non salvata. Verifica la disponibilità e aggiorna.";return;}
+  await loadOpportunities();
+}
+
 function showSection(id) {
   const section = document.getElementById(id);
   const selected = document.querySelector('nav [data-section="' + id + '"]');
@@ -788,6 +934,7 @@ function showSection(id) {
   });
   document.getElementById("pageTitle").textContent = selected.textContent.trim();
   window.scrollTo({top: 0, behavior: "instant"});
+  if(id==="academy")loadOpportunities();
 }
 
 async function addActivity() {
@@ -1348,6 +1495,7 @@ function resetAll() {
 }
 
 render();
+setInterval(()=>{if(!document.hidden && !document.getElementById("academy")?.classList.contains("hidden") && sbUser && onlineGameId)loadOpportunities(true);},60000);
 </script>
 </body>
 </html>
