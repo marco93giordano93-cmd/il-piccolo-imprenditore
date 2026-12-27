@@ -48,3 +48,13 @@ La migrazione SQL iniziale aggiunge portafogli, richieste, registro movimenti e 
 - Mostrare saldo e storico nell'area Accademia AI.
 - Integrare un provider pagamenti e accreditare solo webhook verificati.
 - Eseguire test di saldo insufficiente, richieste simultanee, retry, errori del modello, rimborsi e webhook duplicati.
+
+## Aggiornamento: contabilità verificabile prima dell'integrazione
+
+- La prenotazione, la finalizzazione e l'accredito acquisiscono il lock sul portafoglio nello stesso ordine. Il controllo della chiave di pagamento avviene dopo il lock, evitando che un acquisto ripetuto sullo stesso portafoglio tenti un secondo accredito.
+- `supabase/functions/super-function/credit-accounting.mjs` contiene funzioni pure per contabilizzare i token in ingresso (inclusi i token in cache) e in uscita, arrotondare in modo intero, calcolare la prenotazione massima e restituire la parte inutilizzata.
+- Le tariffe in crediti per milione di token e il costo del provider in microunità monetarie per milione di token sono due configurazioni distinte. Non sono ancora state selezionate tariffe commerciali o del provider; i valori usati nei test sono sintetici.
+- Test locali senza API: `node --test tests/ai-credit-accounting.test.mjs` (9 casi superati).
+- Test SQL predisposti: `psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/ai-credits-db.sql`, esclusivamente su un database Supabase di test dopo applicazione della migrazione. Non ancora eseguiti: occorre una vera istanza di test. Non usare il database di produzione.
+- Prima della pubblicazione, verificare anche la concorrenza da due connessioni: prenotazioni simultanee con saldo appena sufficiente; retry di una richiesta mentre viene finalizzata; conferme contemporanee dello stesso pagamento per lo stesso utente e per due utenti diversi. Verificare assenza di deadlock, addebiti duplicati e saldi negativi. L'indice univoco sul riferimento del pagamento impedisce due accrediti tra utenti diversi.
+- La Edge Function attuale **non usa ancora** il nuovo calcolo né le RPC. Non distribuire o attivare pagamenti. L'integrazione dovrà usare tariffe server-side validate, identificativi di richiesta idempotenti dal client, dati di utilizzo del provider, persistenza separata dei costi, e un meccanismo per recuperare prenotazioni rimaste sospese dopo timeout/interruzioni. Una richiesta duplicata non deve avviare un'ulteriore chiamata AI.
