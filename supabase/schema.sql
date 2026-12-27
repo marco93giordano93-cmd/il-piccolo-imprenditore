@@ -101,6 +101,11 @@ create table if not exists public.performance_snapshots (
   unique (game_id, member_id, game_day)
 );
 
+-- Adegua le tabelle preesistenti create nelle prime prove dell'app.
+-- La colonna resta nullable per non bloccare i vecchi record.
+alter table public.activities
+  add column if not exists owner_id uuid references auth.users(id) on delete cascade;
+
 create index if not exists idx_members_game on public.game_members(game_id);
 create index if not exists idx_activities_game_owner on public.activities(game_id, owner_id);
 create index if not exists idx_transactions_game_member_day on public.transactions(game_id, member_id, game_day);
