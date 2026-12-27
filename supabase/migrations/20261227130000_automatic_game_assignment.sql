@@ -50,7 +50,7 @@ begin
     end if;
   end if;
 
-  -- Altrimenti mantiene la sua assegnazione attiva più vecchia, se esiste.
+  -- Altrimenti mantiene l'assegnazione attiva più recente, se esiste.
   select m.game_id
     into v_game_id
   from public.pi_game_members as m
