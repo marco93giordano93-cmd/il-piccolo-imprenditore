@@ -45,6 +45,13 @@ Deno.serve(async(req)=>{
         const plan=await db("rpc/pi_cf_research_plan",{method:"POST",body:"{}"});
         const targets=plan?.targets||[];
         if(!targets.length||!(plan.open_slots>0||targets.some(t=>t.recoveries>0)))return json({status:"nessuna_ricerca_necessaria"});
+        // Do not pay for more drafts while enough fresh candidates await review.
+        const since=new Date(Date.now()-24*3600000).toISOString();
+        const drafts=await db("pi_opportunity_research?select=id&checked_at=gte."+encodeURIComponent(since));
+        const published=await db("pi_opportunities?select=research_id&checked_at=gte."+encodeURIComponent(since));
+        const publishedIds=new Set(published.map(x=>x.research_id));
+        const pending=drafts.filter(x=>!publishedIds.has(x.id)).length;
+        if(pending>=Math.max(plan.open_slots,targets.some(t=>t.recoveries>0)?1:0))return json({status:"bozze_in_attesa_di_revisione"});
         const index=Number.isInteger(raw.rotation)&&raw.rotation>=0?raw.rotation%targets.length:0;
         const chosen=targets[index];
         publicCriteria=researchInput({category:chosen.category,country:chosen.country,capital_eur:Number(chosen.capital_eur)});
