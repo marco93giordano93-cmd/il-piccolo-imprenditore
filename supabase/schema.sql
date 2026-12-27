@@ -104,6 +104,35 @@ create index if not exists idx_partnerships_game_status on public.partnerships(g
 create index if not exists idx_share_offers_game_status on public.share_offers(game_id, status);
 create index if not exists idx_snapshots_game_member_day on public.performance_snapshots(game_id, member_id, game_day);
 
+
+-- Crea una partita e iscrive automaticamente il creatore come primo concorrente.
+create or replace function public.create_game_with_creator(player_display_name text)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $
+declare
+  new_game_id uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'Devi effettuare l’accesso per creare una partita.';
+  end if;
+  if length(trim(coalesce(player_display_name, ''))) < 2 then
+    raise exception 'Inserisci un nome concorrente di almeno 2 caratteri.';
+  end if;
+
+  insert into public.games (created_by)
+  values (auth.uid())
+  returning id into new_game_id;
+
+  insert into public.game_members (game_id, user_id, display_name, starting_capital)
+  values (new_game_id, auth.uid(), trim(player_display_name), 500);
+
+  return new_game_id;
+end;
+$;
+
 -- Funzione di supporto alle policy: verifica che l'utente autenticato
 -- appartenga alla partita. SECURITY DEFINER evita ricorsione nelle policy.
 create or replace function public.is_game_member(target_game_id uuid)
@@ -203,7 +232,7 @@ with check (
   public.is_game_member(game_id)
   and exists (
     select 1 from public.game_members gm
-    where gm.id = member_id and gm.game_id = game_id and gm.user_id = auth.uid()
+    where gm.id = member_id and gm.game_id = transactions.game_id and gm.user_id = auth.uid()
   )
 );
 
@@ -251,6 +280,6 @@ with check (
   public.is_game_member(game_id)
   and exists (
     select 1 from public.game_members gm
-    where gm.id = member_id and gm.game_id = game_id and gm.user_id = auth.uid()
+    where gm.id = member_id and gm.game_id = performance_snapshots.game_id and gm.user_id = auth.uid()
   )
 );
