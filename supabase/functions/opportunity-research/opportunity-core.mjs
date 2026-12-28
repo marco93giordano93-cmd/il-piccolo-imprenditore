@@ -59,7 +59,7 @@ export function resaleReview(raw,research){
   if(out.expected_revenue_cents<=costs)throw Error("Margine prudenziale non positivo");
   out.capital_cents=costs;out.margin_cents=out.expected_revenue_cents-costs;
   if(/spocket/i.test([raw.verification?.provider,raw.verification?.official_domain,JSON.stringify(r)].join(" "))){
-    if(r.channel_plan!=="spocket_empire"||typeof raw.min_capital_eur!=="number"||raw.min_capital_eur<2000||!Number.isSafeInteger(r.monthly_margin_before_channel_cents)||r.monthly_margin_before_channel_cents<30000||r.monthly_margin_before_channel_cents>10000000000||out.channel_fixed_cents<=0||r.monthly_margin_before_channel_cents<=out.channel_fixed_cents)throw Error("Spocket Empire: soglia 2000 EUR e margine mensile prudenziale 300 EUR prima del canone");
+    if(r.channel_plan!=="spocket_empire"||!Number.isSafeInteger(r.monthly_margin_before_channel_cents)||r.monthly_margin_before_channel_cents<30000||r.monthly_margin_before_channel_cents>10000000000||out.channel_fixed_cents<=0||r.monthly_margin_before_channel_cents<=out.channel_fixed_cents)throw Error("Spocket Empire: margine mensile prudenziale 300 EUR prima del canone; primo accesso subordinato alla soglia personale di 2500 EUR");
     out.channel_plan=r.channel_plan;out.monthly_margin_before_channel_cents=r.monthly_margin_before_channel_cents;
     out.monthly_margin_basis=requireText(r,"monthly_margin_basis",1500);
     out.monthly_margin_evidence_url=inCitations(r.monthly_margin_evidence_url,research);
