@@ -519,6 +519,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
 .wc-start{margin:18px 0;padding:16px;border:1px solid var(--border,#465063);border-radius:16px;background:rgba(0,0,0,.2);scroll-margin-top:100px}
 .wc-start h3{margin-top:0}.wc-start h4{margin:18px 0 6px;font-size:1rem}.wc-start a{overflow-wrap:anywhere;display:inline-block;margin-bottom:5px;text-decoration:underline}
 .wc-channel{border:1px solid var(--border,#465063);padding:12px;border-radius:12px;margin:9px 0}.wc-channel p{margin:5px 0}.wc-check label{display:flex;align-items:flex-start;gap:10px;margin:10px 0;line-height:1.45}.wc-check input{flex:0 0 auto;width:18px;height:18px;margin:3px 0 0}
+.wc-unlock{margin:12px 0}.wc-unlock-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.wc-unlock-head h3{margin:0;flex:1;min-width:160px}.wc-unlock-info{position:relative;margin:0}.wc-unlock-info summary{list-style:none;display:inline-grid;place-items:center;cursor:pointer;width:29px;height:29px;border:1px solid currentColor;border-radius:50%;font-weight:750;font-size:15px}.wc-unlock-info summary::-webkit-details-marker{display:none}.wc-unlock-info[open]{flex-basis:100%}.wc-unlock-info p{margin:8px 0;padding:10px;border-radius:8px;background:rgba(0,0,0,.2)}.wc-unlock progress{width:100%;height:8px;accent-color:var(--gold,#dfb96f)}.wc-unlock a{display:block;margin:8px 0}.wc-unlock a.hidden{display:none}
 </style>
 <meta name="theme-color" content="#0b1019">
 <link rel="manifest" href="./manifest.webmanifest?v=wealthcraft-20261228" crossorigin="use-credentials">
@@ -926,14 +927,18 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
         <ol><li>Prodotto preciso, prezzo d'acquisto e collegamento diretto.</li><li>Canale di vendita già scelto, prezzo realistico e riscontri di vendite concluse.</li><li>Spedizione al cliente, costi complessivi, capitale, margine e rischi.</li><li>Istruzioni specifiche per utilizzare i due canali, senza dover trattare con un grossista.</li></ol>
         <button type="button" class="secondary" onclick="wcFilterResale()">Mostra le occasioni di rivendita disponibili</button>
       </div>
-      <details class="wc-channel"><summary><strong>Canale strutturato individuato · Spocket → eBay Italia</strong></summary>
-        <p>Spocket offre un catalogo di fornitori e un collegamento documentato a eBay Italia. Dopo la configurazione è possibile importare prodotti e ricevere gli ordini. La documentazione indica piani Empire o Unicorn a pagamento: una scheda di affare sarà pubblicata solo dopo avere verificato il costo totale, il prodotto esatto, il fornitore, la consegna e la domanda.</p>
-        <p><a href="https://help.spocket.co/en/articles/8409105-how-do-i-connect-spocket-with-ebay" target="_blank" rel="noopener noreferrer">Integrazione ufficiale</a> · <a href="https://www.ebay.it/help/shipping-items/selling/setting-shipping-options/drop-shipping?id=4176" target="_blank" rel="noopener noreferrer">Condizioni eBay</a></p>
-        <p class="note">Canale di riferimento, non un'opportunità acquistabile. Nessun servizio attivato. Non è una partnership di Wealthcraft.</p>
-      </details>
+
       <p class="note">Se manca un canale verificato o un prezzo concretamente attuabile, non compare alcuna offerta: non viene chiesto al concorrente di completare la ricerca. Per le vendite reali gli account dei servizi esterni e i requisiti obbligatori restano a carico del venditore; nella modalità virtuale non effettuare ordini reali.</p>
     </details>
 
+    <div class="wc-channel wc-unlock" id="wcSpocketCard">
+      <div class="wc-unlock-head"><h3>Spocket Empire → eBay Italia</h3><span id="wcSpocketBadge" class="opp-pill recheck" role="status">Bloccato</span>
+      <details class="wc-unlock-info"><summary aria-label="Requisito minimo per utilizzare Spocket Empire" title="Requisito minimo">i</summary><p>Si sblocca con almeno <strong>2.000,00 €</strong> di liquidità reale disponibile nel registro. Il patrimonio immobilizzato e il denaro virtuale non contano. Per ogni affare occorre inoltre una stima documentata di almeno 300,00 € di margine mensile prima del canone. Nessun acquisto automatico.</p></details></div>
+      <p class="note">Acquisto e rivendita tramite catalogo con integrazione eBay. Servizio esterno a pagamento. Nessuna sottoscrizione eseguita da Wealthcraft.</p>
+      <progress id="wcSpocketProgress" max="2000" value="0" aria-label="Liquidità verso la soglia Spocket"></progress><p id="wcSpocketProgressText" class="note" role="status">Accedi e raggiungi 2.000,00 € di liquidità reale.</p>
+      <a id="wcSpocketLink" class="hidden" target="_blank" rel="noopener noreferrer">Consulta integrazione ufficiale</a>
+      <button id="wcSpocketButton" type="button" class="secondary" disabled onclick="wcFilterResale()">Mostra occasioni compatibili</button>
+    </div>
     <div class="simple-insight" id="oppProgress" role="status">4 occasioni verificate al giorno per 10 concorrenti, cumulabili nel mese. Accedi per consultare i conteggi.</div>
     <p>Le occasioni imprenditoriali selezionate attraverso fonti pubbliche sono condivise con tutti i concorrenti che soddisfano i requisiti dichiarati. Le categorie comprendono rivendita automatizzata, prodotti digitali e licenze, immobili, beni produttivi, attività d’impresa partnership e bonus monetizzabili (benvenuto, invita un amico, cashback, affiliazioni e incentivi). Ogni opportunità va verificata per fonte, prezzo, costi, liquidità, rischio di perdita e fattibilità reale prima di qualsiasi decisione. Non costituiscono una valutazione professionale di adeguatezza o una promessa di rendimento.</p>
     <p class="simple-insight"><strong>Protezione antifrode:</strong> sono ammesse solo schede con fonte ufficiale, riscontro indipendente sull’identità e revisione documentata. Non inviare password, OTP o anticipi a sconosciuti. Anche una scheda verificata non garantisce il guadagno: controlla le condizioni prima di agire.</p><details class="opp-preferences" open id="oppPreferences">
@@ -1041,6 +1046,8 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_WfRntbpiz1lk_0nGl2rslA_e5r33ofj
 let sbClient = null;
 let sbUser = null;
 let oppLoadVersion=0,oppProfileUser="",oppLastSnapshot="",oppLoading=false;
+let wcChannelAccess=null,wcChannelRevision=0,wcChannelBusy=false,wcChannelCheckedAt=0;
+const WC_SPOCKET_MIN=2000;
 let assignedLessons=[],questionLessons=[];
 const CF_OPP_CATEGORIES=Object.freeze(["asset","digital","business","property","partnership","resale","licensing","bonus"]);
 let onlineGameId = "";
@@ -1515,7 +1522,30 @@ function safe(value) {
 
 
 const oppLabels={available:"Disponibile",expired:"Scaduta",recheck:"Da riverificare",proposed:"Proposta",rejected:"Rifiutata · archiviata",standby:"Standby",accepted:"Accettata",realized:"Realizzata (autodichiarata)"};
+function wcSpocketRequired(o){const v=o?.verification||{};return o?.category==="resale"&&/spocket/i.test([v.provider,v.official_domain,JSON.stringify(v.resale_review||{})].join(" "));}
+function wcSpocketUnlocked(){return wcChannelAccess?.unlocked===true&&wcChannelAccess?.real===true&&Number(wcChannelAccess.spendable_eur)>=WC_SPOCKET_MIN;}
+function wcRenderChannelAccess(){
+ const unlocked=wcSpocketUnlocked(),real=wcChannelAccess?.real===true,n=real?Math.max(0,Number(wcChannelAccess.spendable_eur)||0):0;
+ const badge=document.getElementById("wcSpocketBadge");if(!badge)return;
+ badge.textContent=unlocked?"Sbloccato":"Bloccato";badge.className="opp-pill "+(unlocked?"available":"recheck");
+ document.getElementById("wcSpocketProgress").value=Math.min(n,WC_SPOCKET_MIN);
+ document.getElementById("wcSpocketProgressText").textContent=unlocked?money(n)+" disponibili · requisito raggiunto.":real?money(n)+" / "+money(WC_SPOCKET_MIN)+" · mancano "+money(Math.max(0,WC_SPOCKET_MIN-n))+".": "Requisito: "+money(WC_SPOCKET_MIN)+" di liquidità reale disponibile.";
+ const link=document.getElementById("wcSpocketLink");link.classList.toggle("hidden",!unlocked);
+ if(unlocked)link.href="https://help.spocket.co/en/articles/8409105-how-do-i-connect-spocket-with-ebay";else link.removeAttribute("href");
+ document.getElementById("wcSpocketButton").disabled=!unlocked;
+}
+function wcResetChannelAccess(){wcChannelRevision++;wcChannelAccess=null;wcChannelBusy=false;wcChannelCheckedAt=0;wcRenderChannelAccess();}
+async function wcRefreshChannelAccess(force=false,reload=false){
+ if(!sbClient||!sbUser||!onlineGameId){wcResetChannelAccess();return;}
+ if(wcChannelBusy||(!force&&Date.now()-wcChannelCheckedAt<8000))return;
+ const ver=++wcChannelRevision,userId=sbUser.id,gameId=onlineGameId,before=wcSpocketUnlocked();wcChannelBusy=true;
+ try{const x=await sbClient.rpc("pi_wc_channel_access");if(ver!==wcChannelRevision||sbUser?.id!==userId||onlineGameId!==gameId)return;
+ wcChannelAccess=x.error?null:x.data;wcChannelCheckedAt=Date.now();wcRenderChannelAccess();
+ }catch{if(ver===wcChannelRevision){wcChannelAccess=null;wcRenderChannelAccess();}}
+ finally{if(ver===wcChannelRevision){wcChannelBusy=false;if(before!==wcSpocketUnlocked()){oppLastSnapshot="";if(reload&&!oppLoading)loadOpportunities(true);}}}
+}
 function oppClear(){
+  wcResetChannelAccess();
   oppLoadVersion++;oppProfileUser="";oppLastSnapshot="";oppLoading=false;assignedLessons=[];questionLessons=[];forgeOpportunityRows=[];clearForgeSimulation();document.getElementById("forgeFilter").value="all";document.getElementById("forgeSector").value="all";document.getElementById("forgeFilterStatus").textContent="";renderLearning();updateHomeOpportunities(null);
   const feed=document.getElementById("oppFeed");if(feed)feed.replaceChildren();
   const status=document.getElementById("oppStatus");if(status)status.textContent="Accedi per consultare le opportunità.";
@@ -1572,12 +1602,13 @@ function oppRender(rows,userId){
   rows=filterForgeRows(rows,document.getElementById("forgeFilter").value,document.getElementById("forgeSector").value);document.getElementById("forgeFilterStatus").textContent=rows.length+" di "+forgeOpportunityRows.length+" schede";
   if(!rows.length){root.append(oppNode("p",forgeOpportunityRows.length?"Nessuna scheda corrisponde ai filtri.":"Nessuna opportunità verificata assegnata al tuo profilo. Le proposte non vengono inventate quando mancano fonti."));return;}
   for(const entry of rows){
-    const o=entry.opportunity||{},state=entry.market_state==="available"&&!(Date.parse(entry.opportunity.recheck_at)>Date.now())?"recheck":entry.market_state,decision=entry.decision;
+    const o=entry.opportunity||{},channelLocked=wcSpocketRequired(o)&&!wcSpocketUnlocked(),state=channelLocked?"recheck":entry.market_state==="available"&&!(Date.parse(entry.opportunity.recheck_at)>Date.now())?"recheck":entry.market_state,decision=entry.decision;
     const v=o.verification;
     const card=oppNode("article",undefined,"opp-card");
     card.dataset.risk=String(o.risk_level||"").toLowerCase();
     card.append(oppNode("span",decision==="realized"?oppLabels.realized:decision==="rejected"?oppLabels.rejected:oppLabels[state]||"Da riverificare","opp-pill "+(state==="available"?"available":state==="expired"?"expired":"recheck")));
     card.append(oppNode("h3",o.title||"Opportunità"),oppNode("p",o.description||""));
+    if(channelLocked)card.append(oppNode("p","ⓘ Spocket bloccato: sono necessari 2.000,00 € di liquidità reale disponibile.","note"));
     card.append(oppNode("p","Capitale minimo dichiarato: "+money(Number(o.min_capital_eur))+" · Rischio: "+String(o.risk_level||"non indicato")));
     card.append(oppNode("p","Stato mercato: "+(oppLabels[state]||"Da riverificare")+" · Verifica: "+oppDate(o.checked_at),"note"),oppNode("p",o.market_reason||"","note"));
     if(decision==="standby")card.append(oppNode("p","Standby fino al "+oppDate(entry.standby_until)+". Nessuna prenotazione.","note"));
@@ -1636,6 +1667,7 @@ async function loadOpportunities(silent=false){
       document.querySelectorAll('input[name="oppInterest"]').forEach(e=>e.checked=!!p.data?.interests?.includes(e.value));
       oppProfileUser=userId;document.getElementById("oppPreferences").open=!p.data;
     }
+    await wcRefreshChannelAccess(true);
     const refreshed=await sbClient.rpc("pi_opportunity_refresh");if(refreshed.error)throw refreshed.error;
     const [result,quota]=await Promise.all([sbClient.rpc("pi_opportunity_feed"),sbClient.rpc("pi_cf_opportunity_progress")]);
     if(version!==oppLoadVersion||sbUser?.id!==userId)return;
@@ -1662,6 +1694,7 @@ async function saveOpportunityProfile(){
 async function oppDecide(id,action,userId){
   if(!cfRealWrite()||sbUser?.id!==userId||!sbClient)return;
   const slot=forgeOpportunityRows.find(e=>e.opportunity.id===id);
+  if(["accepted","standby"].includes(action)&&wcSpocketRequired(slot?.opportunity)&&!wcSpocketUnlocked())return;
   if(action==="accepted"&&(!slot||!wcVerifiedOpportunity(slot.opportunity)||slot.market_state!=="available"||!(Date.parse(slot.opportunity.recheck_at)>Date.now())||!confirm("Hai controllato il regolamento sul dominio ufficiale e i requisiti? Nessun pagamento viene effettuato e nessun guadagno è garantito.")))return;
   if(action==="realized"&&!confirm("Confermi di avere già realizzato l'operazione nel mondo reale? Per un bonus registra soltanto l’incasso realmente ricevuto e gli esborsi sostenuti. Questa dichiarazione non esegue pagamenti né registra incassi automaticamente."))return;
   const r=await sbClient.rpc("pi_opportunity_decide",{p_opportunity_id:id,p_decision:action});
@@ -2177,7 +2210,7 @@ function wcFilterResale(){
   document.getElementById("forgeFilter").scrollIntoView({block:"start"});
 }
 function wcOpenResaleGuide(){
-  showSection("academy");academyTab("opportunita");document.getElementById("wcResaleStart").open=true;document.getElementById("wcResaleStart").scrollIntoView({block:"start"});
+  showSection("academy");academyTab("opportunita");document.getElementById("wcResaleStart").open=true;document.getElementById("wcSpocketCard").scrollIntoView({block:"start"});
 }
 function academyTab(area){
   if(!Object.hasOwn(academyGuides,area))return;
@@ -2212,6 +2245,7 @@ function renderBeginnerDashboard(activities,rows,net){
 }
 
 function render() {
+  if(!document.getElementById("academy")?.classList.contains("hidden"))wcRefreshChannelAccess(false,true);
   const day = state.day;
   const month = Math.min(6, Math.ceil(day / 30));
 
