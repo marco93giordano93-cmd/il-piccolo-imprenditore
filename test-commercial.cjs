@@ -1,0 +1,13 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const h=fs.readFileSync('index.html','utf8');
+const x=h.slice(h.indexOf('const WC_COMMERCIAL_PLANS='),h.indexOf('function openPersonalPlanTasks()'));
+const c=vm.createContext({Object,Number});vm.runInContext(x,c);
+const evalx=s=>JSON.parse(JSON.stringify(vm.runInContext(s,c)));
+assert.deepEqual(evalx('WC_COMMERCIAL_PLANS.map(p=>[p.price,p.questions,p.checks])'),[[9.99,5,15],[14.99,7,35],[24.99,10,70],[49.99,25,150]]);
+assert.equal(evalx('personalPlan("unavailable",0,0)').length,1);
+assert.equal(evalx('personalPlan("virtual",500,0,2)').length,3);
+assert.match(evalx('personalPlan("virtual",500,0,2)')[2],/senza impegnare denaro reale/);
+assert.match(evalx('personalPlan("real",-10,-20)')[0],/liquidità negativa/);
+assert.ok(h.includes('CF_AI_ENABLED=false'));assert.ok(h.includes('10 domande per concorrente ogni giorno'));
+assert.ok(h.includes('non acquistabile'));
+console.log('PASS: commercial tiers, virtual/real local plan, no billing or beta quota changes');

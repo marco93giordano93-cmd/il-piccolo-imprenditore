@@ -515,6 +515,12 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
 .forge-choice .quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .forge-choice label{display:block;margin:14px 0 6px}.forge-choice input{width:100%}.forge-choice h2{color:#e6bf77}
 @media(max-width:480px){.forge-choice .quick-actions{grid-template-columns:1fr}}
+.wc-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.wc-plan{padding:14px;border:1px solid #ffffff20;background:#111b26;border-radius:12px;min-width:0}
+.wc-plan strong{color:#e6bf77;font-size:1.2rem}.wc-plan h4{margin:0 0 7px}.wc-plan p{margin:5px 0}
+.wc-help details{border-bottom:1px solid #ffffff1a;padding:10px 0}.wc-help details:last-child{border:0}.wc-help summary{cursor:pointer}
+@media(min-width:950px){.wc-plans{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:400px){.wc-plans{grid-template-columns:1fr}}
 </style>
 <meta name="theme-color" content="#0b1019">
 <link rel="manifest" href="./manifest.webmanifest?v=wealthcraft" crossorigin="use-credentials">
@@ -546,6 +552,12 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
 
 <section id="account" aria-labelledby="pageTitle">
   <div class="panel profile-tools"><h3>Il tuo account</h3><div class="quick-actions"><button type="button" class="secondary" onclick="showSection('rules')">Regolamento e dati</button><button type="button" class="secondary" onclick="showSection('dashboard')">Vai alla Home</button></div><p class="note">La beta è gratuita e riservata ai 10 invitati.</p></div>
+  <div class="panel wc-help"><h3>Aiuto rapido</h3>
+   <details><summary>Non riesco ad accedere</summary><p>Verifica la connessione, l'indirizzo email confermato e la password. Per recuperarla usa “Ho dimenticato la password”. L'accesso alla partita beta richiede un invito e l'apertura autorizzata.</p></details>
+   <details><summary>Come installo Wealthcraft?</summary><p>Apri il sito da Chrome su Android o Safari su iPhone e usa il menu del browser per installare o aggiungere alla schermata Home. Se compare “Installa app”, puoi usarlo direttamente.</p></details>
+   <details><summary>Il saldo o un movimento non è corretto</summary><p>Controlla se stai consultando il registro virtuale o reale, poi aggiorna la pagina. Non creare un secondo movimento per correggere un dato già registrato. Se il problema persiste, contatta il gestore della beta senza inviare password o dati di pagamento.</p></details>
+   <details><summary>Quanto costa? Come funziona il limite AI?</summary><p>La beta è gratuita. Le 10 domande giornaliere sono previste per ciascun invitato quando l'AI sarà autorizzata. I piani commerciali sono futuri, non acquistabili e non cambiano l'accesso alla beta.</p></details>
+  </div>
   <div class="panel registration-panel">
     <h3>Registrati e partecipa gratuitamente</h3>
     <p>La partecipazione è gratuita. Wealthcraft inizia con 30 giorni di formazione virtuale sul mercato reale; poi puoi scegliere se passare al registro reale. L’Accademia AI è facoltativa.</p>
@@ -859,10 +871,12 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
 
   <div class="panel hidden" id="forgeDirector">
     <div class="forge-heading"><h2>Il tuo direttore finanziario · beta</h2><span class="forge-tag">Metodo guidato</span></div>
-    <p class="note">Riepilogo automatico del tuo registro dichiarato. Non è un'analisi AI, una valutazione di adeguatezza o un consiglio finanziario professionale.</p>
-    <div class="forge-results"><div><small>Liquidità registrata</small><strong id="forgeDirectorCash">—</strong></div><div><small>Risultato mese</small><strong id="forgeDirectorNet">—</strong></div><div><small>Reddito mensile stimato</small><strong id="forgeDirectorForecast">—</strong></div></div>
+    <p class="note" id="wcPlanContext">Riepilogo automatico del tuo registro dichiarato. Non è un'analisi AI, una valutazione di adeguatezza o un consiglio finanziario professionale.</p>
+    <div class="forge-results"><div><small id="wcCashLabel">Liquidità registrata</small><strong id="forgeDirectorCash">—</strong></div><div><small id="wcNetLabel">Risultato mese</small><strong id="forgeDirectorNet">—</strong></div><div><small id="wcForecastLabel">Reddito mensile stimato</small><strong id="forgeDirectorForecast">—</strong></div></div>
     <p id="forgeDirectorInsight"></p>
-    <button type="button" class="secondary" onclick="showSection('dashboard');document.getElementById('forgeDaily').scrollIntoView({block:'start'})">Segui il piano di oggi</button>
+    <h3>Piano personale di questa settimana</h3><ul id="wcPlanSteps"></ul>
+    <p class="note">Elaborato localmente senza consumare domande o inviare dati all'AI; disponibile in entrambe le modalità.</p>
+    <button type="button" class="secondary" onclick="openPersonalPlanTasks()">Segui il piano di oggi</button>
     <button type="button" class="secondary" onclick="academyTab('analisi')">Simula prima di decidere</button>
     <button id="forgeQuestion" type="button" class="secondary" onclick="prepareForgeQuestion()" disabled>Prepara una domanda sul mio quadro</button>
     <p class="note">La preparazione è locale: potrai modificare la domanda prima di inviarla. Non include email, nickname o altri partecipanti. Il tutor resterà sospeso fino ad autorizzazione.</p>
@@ -923,6 +937,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
     <div class="forge-filter"><div><label for="forgeFilter">Mostra</label><select id="forgeFilter"><option value="all">Tutte le schede</option><option value="available">Disponibili per me</option><option value="accepted">Accettate</option><option value="standby">In standby</option><option value="archived">Storico e indisponibili</option></select></div><div><label for="forgeSector">Settore</label><select id="forgeSector"><option value="all">Tutti</option><option value="resale">Rivendita</option><option value="digital">Digitale</option><option value="licensing">Licenze</option><option value="asset">Beni produttivi</option><option value="business">Imprese</option><option value="property">Immobili</option><option value="partnership">Collaborazioni</option></select></div></div>
     <p class="note" id="forgeFilterStatus" role="status"></p><div id="oppFeed" aria-live="polite"></div>
   </div>
+  <div class="panel"><details><summary>Pacchetti dell’Accademia previsti dopo la beta</summary><p class="note">Listino commerciale previsto, non acquistabile. Tutti includono analisi economica personale, pianificazione e accesso alle occasioni condivise idonee. La beta resta gratuita; nessun costo o cambio di quota.</p><div id="wcCommercialPlans" class="wc-plans"></div></details></div>
   <div class="panel academy-panel">
     <h2>Accademia finanziaria AI</h2>
     <p><strong>Formazione per chi investe e opera con capitale reale.</strong> L'Accademia AI è un percorso facoltativo di formazione e crescita finanziaria pensato per aiutarti a riconoscere, comprendere e valutare opportunità economiche concrete anche nel mondo reale.</p>
@@ -2338,21 +2353,51 @@ function renderForgeDaily(activities,rows){
   button.type="button";button.onclick=()=>{showSection(task.section);if(task.tab&&task.section==="academy")academyTab(task.tab);};content.append(label,small,button);row.append(check,content);root.append(row);
  }
 }
+const WC_COMMERCIAL_PLANS=Object.freeze([
+ {name:"Essential",price:9.99,questions:5,checks:15,benefit:"Analisi personale e piano imprenditoriale"},
+ {name:"Plus",price:14.99,questions:7,checks:35,benefit:"Più approfondimenti e pianificazione"},
+ {name:"Pro",price:24.99,questions:10,checks:70,benefit:"Analisi più approfondita del portafoglio"},
+ {name:"Ultra",price:49.99,questions:25,checks:150,benefit:"Business plan, studio della concorrenza, scenari e report strategici previsti"}
+]);
+function renderCommercialPlans(){
+ const root=document.getElementById("wcCommercialPlans");root.replaceChildren();
+ for(const p of WC_COMMERCIAL_PLANS){const card=oppNode("article",undefined,"wc-plan");card.append(oppNode("h4",p.name),oppNode("strong",money(p.price)+"/mese"),oppNode("p",p.questions+" domande al giorno"),oppNode("p",p.checks+" verifiche online al mese"),oppNode("p",p.benefit,"note"));root.append(card);}
+}
+function personalPlan(mode,balance,net,positions=0){
+ if(mode==="unavailable"||!Number.isFinite(balance)||!Number.isFinite(net))return ["Accedi alla partita e attendi il caricamento del registro."];
+ if(mode==="virtual")return ["Rivedi saldo virtuale e "+positions+" operazioni aperte; confronta costi e fonti.","Simula lo scenario di mancata vendita e confronta i ricavi ipotetici con i costi.","Completa una missione o rifletti su un risultato simulato, senza impegnare denaro reale."];
+ return [balance<0?"Controlla la liquidità negativa e gli impegni prima di nuovi esborsi.":"Controlla liquidità, entrate e uscite effettive del periodo.",net<0?"Analizza i costi che hanno determinato il risultato negativo.":"Confronta il risultato effettivo con le stime delle attività.","Valuta margini, rischi, valore residuo e possibili processi automatizzati; non confondere stime e incassi."];
+}
+function openPersonalPlanTasks(){
+ if(cfRealMode()){showSection("dashboard");document.getElementById("forgeDaily").scrollIntoView({block:"start"});}
+ else{showSection("training");document.getElementById("trainingMissionArea").scrollIntoView({block:"start"});}
+}
 function prepareForgeQuestion(){
- if(!ledgerReady||!sbUser||!onlineGameId)return;
+ const real=cfRealMode(),ready=!!(sbUser&&onlineGameId&&(real?ledgerReady:trainingState));
+ if(!ready)return;
  const input=document.getElementById("aiMessage");
  if(input.value.trim()&&!confirm("Sostituire la domanda già scritta con una bozza del tuo quadro?"))return;
- input.value="Aiutami a interpretare il mio quadro imprenditoriale dichiarato, senza suggerire strumenti finanziari o promettere rendimenti. Liquidità registrata: "+document.getElementById("forgeDirectorCash").textContent+"; risultato mensile effettivo: "+document.getElementById("forgeDirectorNet").textContent+"; reddito mensile stimato: "+document.getElementById("forgeDirectorForecast").textContent+". Quali dati dovrei verificare e quali domande dovrei pormi prima di una nuova decisione economica?";
+ input.value="Aiutami a interpretare il mio quadro imprenditoriale "+(real?"reale dichiarato":"esclusivamente virtuale, senza denaro reale")+"; saldo: "+document.getElementById("forgeDirectorCash").textContent+"; risultato: "+document.getElementById("forgeDirectorNet").textContent+". Spiega rischi, ipotesi e costi senza promettere rendimenti o suggerire strumenti finanziari.";
  document.getElementById("aiStatus").textContent="Bozza preparata sul dispositivo. Nessun dato inviato. Puoi modificarla.";
  input.focus();
 }
 function renderForgeDirector(monthNet,forecast){
- const ready=!!(ledgerReady&&sbUser&&onlineGameId);
+ const real=cfRealMode(),ready=!!(sbUser&&onlineGameId&&(real?ledgerReady:trainingState));
+ const mode=!ready?"unavailable":real?"real":"virtual";
+ const positions=ready&&!real?(trainingState.positions||[]):[];
+ const virtualNet=positions.filter(p=>["closed","transferred"].includes(p.status)).reduce((a,p)=>a+Number(p.outcome||0)-Number(p.price||0)-Number(p.costs||0),0);
+ const net=real?Number(monthNet):virtualNet,balance=real?Number(state.cash):Number(trainingState?.balance);
  document.getElementById("forgeQuestion").disabled=!ready;
- document.getElementById("forgeDirectorCash").textContent=ready?money(state.cash):"—";
- document.getElementById("forgeDirectorNet").textContent=ready?money(monthNet):"—";
- document.getElementById("forgeDirectorForecast").textContent=ready?money(forecast):"—";
- document.getElementById("forgeDirectorInsight").textContent=!ready?"Accedi alla partita per consultare i tuoi dati.":state.cash<0?"La liquidità registrata è negativa. Rivedi il registro e gli impegni prima di nuovi esborsi.":monthNet<0?"Questo mese le uscite registrate superano gli incassi. Controlla i costi prima di nuove operazioni.":"Confronta incassi effettivi e reddito stimato. Valuta tempi, costi e rischi prima di assumere nuovi impegni.";
+ document.getElementById("wcPlanContext").textContent=real?"Registro reale autodichiarato. Analisi locale, non consulenza finanziaria.":"Registro esclusivamente virtuale: risultati simulati, nessun denaro reale; analisi locale.";
+ document.getElementById("wcCashLabel").textContent=real?"Liquidità registrata":"Saldo virtuale";
+ document.getElementById("wcNetLabel").textContent=real?"Risultato mese":"Risultato virtuale concluso";
+ document.getElementById("wcForecastLabel").textContent=real?"Reddito mensile stimato":"Operazioni virtuali aperte";
+ document.getElementById("forgeDirectorCash").textContent=ready?(real?money(balance):formatVirtual(balance)):"—";
+ document.getElementById("forgeDirectorNet").textContent=ready?(real?money(net):formatVirtual(net)):"—";
+ document.getElementById("forgeDirectorForecast").textContent=ready?(real?money(forecast):String(positions.filter(p=>p.status==="open").length)):"—";
+ document.getElementById("forgeDirectorInsight").textContent=!ready?"Accedi alla partita per consultare i tuoi dati.":real?"Confronta le entrate effettive con le stime; registra solo fatti economici reali.":"I risultati simulati non prevedono guadagni reali. Valuta il rischio prima di ogni scelta.";
+ const root=document.getElementById("wcPlanSteps");root.replaceChildren();
+ personalPlan(mode,balance,net,positions.filter(p=>p.status==="open").length).forEach(step=>root.append(oppNode("li",step)));
 }
 
 
@@ -2491,6 +2536,7 @@ function renderTrainingRanking(){
 }
 function renderTraining(){
  const s=trainingState,real=!!s?.real,active=cfRealWrite();
+ if(!real||!ledgerReady)renderForgeDirector(0,0);
  document.getElementById("trainingHome").classList.toggle("hidden",real);
  document.getElementById("realDashboard").classList.toggle("hidden",!real);
  document.getElementById("trainingMode").textContent=!s?"WEALTHCRAFT · FORMAZIONE":s.ended?"PERCORSO CONCLUSO":real?"WEALTHCRAFT · REALE":s.day<=30?"WEALTHCRAFT · FORMAZIONE":"WEALTHCRAFT · VIRTUALE";
@@ -2559,6 +2605,7 @@ document.getElementById("realChoice").addEventListener("cancel",e=>{e.preventDef
 
 
 document.getElementById("transactionList").addEventListener("click",event=>{const button=event.target.closest("[data-confirm-transaction]");if(button)confirmLegacy(button.dataset.confirmTransaction);});
+renderCommercialPlans();
 academyTab("opportunita");
 renderQuota();
 render();
