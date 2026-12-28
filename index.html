@@ -750,7 +750,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
 </div></section>
 
 <section id="ranking" class="hidden" aria-labelledby="pageTitle">
- <div class="panel"><h3>Classifica virtuale</h3><p class="note">Ordinata per missioni completate, poi risultati di operazioni con input controllati dal gestore. Gli esiti non controllati sono mostrati separatamente e non rompono la parità. Non è una graduatoria di rendimenti reali.</p><div id="trainingRanking"></div></div>
+ <div class="panel"><h3>Classifica virtuale</h3><p class="note">Confronto tra partecipanti nella stessa settimana personale. Ordinata per missioni completate, poi risultati di operazioni con input controllati dal gestore. Gli esiti non controllati sono mostrati separatamente e non rompono la parità. Non è una graduatoria di rendimenti reali.</p><div id="trainingRanking"></div></div>
  <div id="trainingRealRanking" class="panel competitors-panel hidden"><h3>Classifica reale</h3><div id="competitorDashboard"><p>Accedi alla partita per vedere la classifica.</p></div></div>
 </section>
 <section id="training" class="hidden" aria-labelledby="pageTitle">
@@ -916,11 +916,11 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
       <summary>Il mio profilo di ricerca (privato)</summary>
       <label for="oppCountry">Paese in cui cerchi attività (codice ISO, es. IT)</label>
       <input id="oppCountry" maxlength="2" placeholder="IT" autocomplete="country" pattern="[A-Za-z]{2}">
-      <label for="oppBudget">Budget di ricerca dichiarato (virtuale o reale secondo la modalità, €)</label>
-      <input id="oppBudget" type="number" min="0" max="100000000" step="0.01" placeholder="Es. 500">
+      <label for="oppBudget">Budget libero per nuove opportunità (€; indica quanto rimane dopo impegni e riserve)</label>
+      <input id="oppBudget" type="number" min="0" max="100000000" step="0.01" placeholder="Es. 500,00">
       <fieldset class="opp-interests">
         <legend>Settori di interesse</legend>
-        <label><input type="checkbox" name="oppInterest" value="bonus"> Bonus monetizzabili, cashback e invita un amico</label>
+        <label><input type="checkbox" name="oppInterest" value="bonus"> Bonus monetizzabili, cashback e invita un amico (solo reale)</label>
         <label><input type="checkbox" name="oppInterest" value="asset"> Beni produttivi</label>
         <label><input type="checkbox" name="oppInterest" value="digital"> Attività digitali</label>
         <label><input type="checkbox" name="oppInterest" value="business"> Imprese e servizi</label>
@@ -976,7 +976,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
 <h3>5. Registro reale</h3>
 <p>Registra una sola volta gli incassi e gli esborsi effettivi, indicando importo, descrizione ed eventuale attività collegata. Tutti gli importi sono in euro a due decimali. L'app non richiede documenti, ma i dati restano autodichiarati; rispetta gli obblighi di documentazione e fiscali esterni. Le offerte di quote e partnership non eseguono pagamenti o trasferimenti giuridici. Le transazioni non si generano automaticamente al trascorrere dei giorni.</p>
 <h3>6. Indicatori e classifica</h3>
-<p>Liquidità = capitale iniziale + entrate − uscite. Il patrimonio stimato aggiunge il valore dichiarato degli attivi posseduti, secondo le quote; non è una perizia. Il reddito ricorrente previsto è una proiezione, quello effettivo comprende solo flussi registrati. La classifica reale considera il rendimento netto di cassa percentuale rispetto al capitale iniziale; le stime non fanno punteggio. I risultati negativi contano, a pari percentuale si condivide la posizione. La classifica virtuale è separata e considera missioni e risultati su input controllati. Confronta anche il giorno personale, perché gli iscritti possono essere in fasi diverse.</p>
+<p>Liquidità = capitale iniziale + entrate − uscite. Il patrimonio stimato aggiunge il valore dichiarato degli attivi posseduti, secondo le quote; non è una perizia. Il reddito ricorrente previsto è una proiezione, quello effettivo comprende solo flussi registrati. La classifica reale considera il rendimento netto di cassa percentuale rispetto al capitale iniziale; le stime non fanno punteggio. I risultati negativi contano, a pari percentuale si condivide la posizione. La classifica virtuale è separata e considera missioni e risultati su input controllati. Le graduatorie confrontano concorrenti nella stessa settimana personale di percorso, perché gli iscritti possono essere in fasi diverse. La posizione può cambiare quando si passa alla settimana successiva.</p>
 <h3>7. Accademia AI e opportunità</h3>
 <p>Le proposte devono essere lecite, concrete, attuali, geograficamente attuabili e supportate da fonti consultabili. Devono distinguere costi, capitale, tempi, rischi e scenari di utile e perdita, con una lezione pertinente. Le proposte compatibili sono condivise tra gli idonei considerando modalità, luogo, capitale libero, condizioni e disponibilità. Il sistema privilegia chi ha avuto meno occasioni concretamente sfruttabili; i livelli superiori ampliano la ricerca. Nell'arco della sessione ogni concorrente deve poter trovare occasioni di crescita, senza promessa di reddito. La ricerca non crea proposte fittizie né forza operazioni quando non esistono. Le opportunità non utilizzabili per cause di mercato vengono indicate come scadute e possono generare un recupero; il rifiuto o l'inattività del concorrente non generano recupero. Standby dura fino a sette giorni, non riserva nulla. Accetta significa intenzione, non acquisto. L'AI non è un consulente abilitato; niente raccomandazioni operative su azioni, ETF, obbligazioni o titoli di Stato nella beta. La teoria su questi strumenti è ammessa solo per domande esplicite. I bonus reali richiedono promotore e termini ufficiali, verifica indipendente, condizioni e costi; conta solo l'incasso realmente ottenuto.</p>
 <h3>8. Pacchetti facoltativi</h3>
@@ -2180,7 +2180,7 @@ function renderCompetitorDashboard(day, month) {
   rows.forEach((r,i)=>{r.rank=i&&r.score===rows[i-1].score?rows[i-1].rank:i+1;});
   const own=rows.find(row=>row.p.id===sbUser?.id);
   if(own)rank.textContent=own.rank+'ª / '+rows.length;
-  box.innerHTML='<p class="note">Classifica reale per rendimento netto di cassa: (entrate − uscite confermate) / capitale iniziale individuale × 100. Valori autodichiarati; le stime patrimoniali non determinano il risultato.</p>'+rows.map((r,index)=>{
+  box.innerHTML='<p class="note">Classifica reale tra partecipanti nella stessa settimana personale, per rendimento netto di cassa: (entrate − uscite confermate) / capitale iniziale individuale × 100. Valori autodichiarati; le stime patrimoniali non determinano il risultato.</p>'+rows.map((r,index)=>{
     const max=Math.max(1,...r.recurringByMonth.map(Math.abs));
     const bars=r.recurringByMonth.map((v,i)=>{const height=Math.max(4,Math.min(100,Math.abs(v)/max*100));return '<div style="flex:1;min-width:0;text-align:center"><div title="'+(i+1)+'° mese: '+money(v)+'" style="height:74px;display:flex;align-items:flex-end;justify-content:center"><div style="width:70%;height:'+height+'%;background:'+(v>=0?'#4bdfac':'#ff8291')+';border-radius:4px 4px 0 0"></div></div><small>M'+(i+1)+'</small></div>';}).join('');
     return '<div class="panel"><h2>'+r.rank+'. '+safe(r.p.nickname)+(sbUser&&r.p.id===sbUser.id?' (tu)':'')+'</h2><div class="grid"><div class="metric"><small>Cashflow ricorrente effettivo</small><strong>'+money(r.monthlyCashflow)+'</strong></div><div class="metric"><small>Stabilità</small><strong>'+r.stability.toFixed(0)+'%</strong></div><div class="metric"><small>Ricchezza stimata</small><strong>'+money(r.wealth)+'</strong></div><div class="metric"><small>Rendimento netto di cassa</small><strong>'+returnLabel(r.score)+'</strong></div><div class="metric"><small>Capitale iniziale</small><strong>'+money(r.capital)+'</strong></div><div class="metric"><small>Liquidità</small><strong>'+money(r.cash)+'</strong></div><div class="metric"><small>Attività</small><strong>'+r.activities.length+'</strong></div></div><p class="note">Andamento mensile dei movimenti ricorrenti netti</p><div style="display:flex;gap:6px;align-items:flex-end">'+bars+'</div></div>';
@@ -2543,7 +2543,7 @@ function renderTrainingRanking(){
  const rows=trainingState?.virtual_ranking||[];
  if(!rows.length){root.append(tNode("p","Classifica virtuale disponibile dopo l'accesso."));return;}
  let rank=0;rows.forEach((r,i)=>{if(i===0||rows[i-1].score!==r.score||Number(rows[i-1].verified_net)!==Number(r.verified_net))rank=i+1;
-  const card=trainingPanel(rank+". "+r.nickname+(r.me?" (tu)":""),r.score+" / 6 missioni · risultato dichiarato "+formatVirtual(r.net)+" · esito con input controllati "+formatVirtual(r.verified_net||0));
+  const card=trainingPanel(rank+". "+r.nickname+(r.me?" (tu)":""),(r.day?"Giorno "+r.day+" · ":"")+r.score+" / 6 missioni · risultato dichiarato "+formatVirtual(r.net)+" · esito con input controllati "+formatVirtual(r.verified_net||0));
   root.append(card);
  });
 }
@@ -2577,6 +2577,7 @@ function renderTraining(){
  document.getElementById("trainingRealRanking").classList.toggle("hidden",!real);
  const filter=document.getElementById("forgeFilter");for(const option of filter.options)if(["standby","accepted"].includes(option.value))option.disabled=!real;
  if(!real&&["standby","accepted"].includes(filter.value))filter.value="all";
+ const bonusSector=document.querySelector('#forgeSector option[value="bonus"]');if(bonusSector){bonusSector.hidden=!real;bonusSector.disabled=!real;if(!real&&document.getElementById("forgeSector").value==="bonus")document.getElementById("forgeSector").value="all";}
 
  document.getElementById("advanceDayButton").disabled=!active;
  if(s?.real&&s.ended){document.getElementById("transactionSubmit").disabled=true;document.querySelectorAll('button[onclick="addActivity()"]').forEach(b=>b.disabled=true);}
