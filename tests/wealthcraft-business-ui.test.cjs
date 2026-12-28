@@ -1,0 +1,11 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const h=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+for(const id of ['wcBusinessPanel','wcAdminPanel','wcReferralPanel','wcCreditBalance','wcGrowthPanel','wcAdminMonth','wcWilling'])assert.ok(h.includes('id="'+id+'"'));
+for(const f of ['pi_wc_my_business','pi_wc_save_business_profile','pi_wc_claim_referral','pi_wc_save_growth','pi_wc_admin_report','pi_wc_report_outcome'])assert.ok(h.includes(f));
+assert.ok(h.includes('const wcSemester={"Virtuale":21.99,"Essential":54.99,"Plus":82.99,"Pro":139.99,"Ultra":279.99}'));
+assert.ok(h.includes('CF_AI_ENABLED=false'));
+assert.ok(h.includes('wcAdminPanel").hidden=!a.admin'));
+assert.ok(h.includes('wcRenderQuality(card,o.wc_quality)'));
+assert.ok(h.includes('decision==="realized"&&trainingState?.real'));
+assert.ok(!h.includes('Avvia bonus virtuale'));
+console.log('PASS: interface controls, dormant payments, role-gated admin, outcomes, prices, no virtual bonuses');
