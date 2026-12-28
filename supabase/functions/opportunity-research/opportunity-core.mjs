@@ -39,6 +39,27 @@ function inCitations(url, research){ const safe=safeHttps(url); if(!safe||!Array
 function parseDate(value){ if(typeof value!=="string"||!value.includes("T"))throw Error("Data non valida"); const time=Date.parse(value); if(!Number.isFinite(time))throw Error("Data non valida");return time; }
 // A citation proves discovery, not legitimacy. The authorized reviewer must
 // independently check the organizer, terms, identity and actual availability.
+export const RESALE_CHECKS=Object.freeze(["provenance_checked","authenticity_checked","product_safety_checked","recalls_checked","inventory_checked","logistics_checked","delivery_checked","returns_checked","warranty_checked","secure_payment_checked","price_disclosure_checked","seller_identity_checked","marketplace_rules_checked","privacy_checked"]);
+export const RESALE_LINKS=Object.freeze(["product_evidence_url","market_comparable_url","logistics_url","sales_channel_terms_url","returns_url","payment_url","safety_gate_url"]);
+export function resaleReview(raw,research){
+  const r=raw.verification?.resale_review;
+  if(!r||!RESALE_CHECKS.every(k=>r[k]===true))throw Error("Tutela consumatori: controlli di rivendita mancanti");
+  const out={};
+  for(const k of RESALE_CHECKS)out[k]=true;
+  for(const k of RESALE_LINKS){out[k]=inCitations(r[k],research);if([...new URL(out[k]).searchParams.keys()].some(k=>/^(ref|referral|invite|aff|affiliate|promo_code|friend_code|codice_amico)$/i.test(k)))throw Error("Link commerciale affiliato non ammesso");}
+  if(!["ec.europa.eu","commission.europa.eu"].includes(new URL(out.safety_gate_url).hostname)||!/safety[-_ ]?gate/i.test(new URL(out.safety_gate_url).pathname))throw Error("Consultazione Safety Gate ufficiale richiesta");
+  if(!["stock_owned_fulfillment","wholesale_direct"].includes(r.logistics_model))throw Error("Rivendita da magazzino proprio o fornitore all’ingrosso verificato richiesta");
+  if(r.comparable_kind!=="completed_sale")throw Error("Comparabile di vendita conclusa obbligatorio");
+  if(!["new","used","refurbished"].includes(r.condition))throw Error("Condizione del bene non valida");
+  out.logistics_model=r.logistics_model;out.comparable_kind=r.comparable_kind;out.condition=r.condition;
+  for(const k of ["product_identifier","supplier_details","safety_review","delivery_plan","returns_plan","warranty_plan","payment_plan","price_vat_basis","market_comparable_details"])out[k]=requireText(r,k,1500);
+  for(const k of ["acquisition_cents","inbound_cents","fulfillment_cents","selling_fees_cents","refund_reserve_cents","expected_revenue_cents"]){if(!Number.isSafeInteger(r[k])||r[k]<0||r[k]>10000000000)throw Error("Importo non valido: "+k);out[k]=r[k];}
+  if(out.acquisition_cents<=0||out.refund_reserve_cents<=0)throw Error("Capitale e riserva resi devono essere previsti");
+  const costs=out.acquisition_cents+out.inbound_cents+out.fulfillment_cents+out.selling_fees_cents+out.refund_reserve_cents;
+  if(out.expected_revenue_cents<=costs)throw Error("Margine prudenziale non positivo");
+  out.capital_cents=costs;out.margin_cents=out.expected_revenue_cents-costs;
+  return out;
+}
 export function fraudReview(raw,research,now=Date.now()){
   const a=raw.verification;
   if(!a||!["identity_checked","terms_checked","legality_checked","availability_checked","no_fraud_indicators","location_checked","costs_checked"].every(k=>a[k]===true))throw Error("Controlli antifrode obbligatori non completati");
@@ -53,6 +74,7 @@ export function fraudReview(raw,research,now=Date.now()){
   const out={remote_or_national:true,official_domain:domain,terms_url:terms,identity_url:independent,reviewed_at:new Date(now).toISOString()};
   for(const k of ["provider","eligibility","location","legal_basis","tax_note","payout_conditions","payout_timing","review_notes"])out[k]=requireText(a,k,3000);
   for(const k of ["identity_checked","terms_checked","legality_checked","availability_checked","no_fraud_indicators","location_checked","costs_checked"])out[k]=true;
+  if(research.category==="resale")out.resale_review=resaleReview(raw,research);
   if(research.category==="bonus"){
     if(!["welcome","referral","cashback","commercial","affiliate","other"].includes(a.bonus_kind)||!["cash","withdrawable_credit"].includes(a.payout_type)||a.monetizable!==true||a.no_abuse!==true)throw Error("Bonus non monetizzabile o condizioni non verificate");
     for(const k of ["gross_eur","required_spend_eur","other_cost_eur"]){const v=a[k];if(typeof v!=="number"||!Number.isFinite(v)||v<0||v>100000000||Math.round(v*100)/100!==v)throw Error("Importo bonus non valido: "+k);out[k]=v;}
@@ -80,7 +102,9 @@ export function buildOpportunity(raw,research,now=Date.now()){
   const source=inCitations(raw.source_url,research);
   if(research.category==="bonus"&&capital<raw.verification?.required_spend_eur+raw.verification?.other_cost_eur)throw Error("Capitale minimo inferiore agli esborsi richiesti");
   const fields={};for(const [k,max] of Object.entries({title:200,description:6000,costs:6000,risks:6000,development_plan:10000,scenario_down:6000,scenario_base:6000,scenario_up:6000,assumptions:6000,lesson:12000}))fields[k]=requireText(raw,k,max);
-  return {...fields,...reviewFields(raw,research,now),research_id:research.id,source_url:source,source_key:canonicalSource(source),category:research.category,country:research.country,min_capital_eur:capital,risk_level:raw.risk_level,sources:research.sources};
+  const reviewed=reviewFields(raw,research,now);
+  if(research.category==="resale"&&Math.round(capital*100)<reviewed.verification.resale_review.capital_cents)throw Error("Capitale minimo inferiore agli esborsi e alla riserva");
+  return {...fields,...reviewed,research_id:research.id,source_url:source,source_key:canonicalSource(source),category:research.category,country:research.country,min_capital_eur:capital,risk_level:raw.risk_level,sources:research.sources};
 }
 export function effectiveMarketStatus(card,now=Date.now()){
   if(card.market_status==="expired"||(card.verified_deadline&&Date.parse(card.verified_deadline)<=now))return "expired";
@@ -98,3 +122,4 @@ export function decide(current,action,card,profile,now=Date.now()){
   }
   return {...current,decision:action,decided_at:new Date(now).toISOString(),standby_until:action==="standby"?new Date(now+7*86400000).toISOString():null};
 }
+
