@@ -1494,7 +1494,7 @@ function oppRender(rows,userId){
     const links=oppNode("details");links.append(oppNode("summary","Fonti e approfondimenti"));
     for(const src of state==="available"?[ {url:v.terms_url,title:"Regolamento ufficiale"},{url:v.identity_url,title:"Riscontro indipendente"} ]:[]){const a=oppLink(src.url,src.title||src.url);if(a)links.append(a);}
     card.append(links);
-    if(o.category==="bonus"&&trainingState&&!trainingState.real&&!trainingState.ended&&state==="available"&&entry.eligible&&!entry.market_blocked_at&&![ "rejected","realized" ].includes(decision)){const done=trainingState.bonuses?.some(b=>b.opportunity_id===o.id);const btn=oppNode("button",done?"Bonus già nel registro virtuale":"Avvia bonus virtuale","secondary");btn.type="button";btn.disabled=!!done;btn.onclick=async()=>{if(!confirm("Solo simulazione: esborsi virtuali "+money(v.required_spend_eur+v.other_cost_eur)+", orizzonte "+v.payout_days+" giorni. Hai letto i requisiti e il regolamento? Nessun conto verrà aperto."))return;showSection("training");await trainingCall("bonus_start",{opportunity_id:o.id,confirm:true});document.getElementById("trainingBonusPanel").scrollIntoView({block:"start"});};card.append(btn);}
+    if(o.category==="bonus"&&trainingState&&!trainingState.real&&!trainingState.ended&&state==="available"&&entry.eligible&&!entry.market_blocked_at&&![ "rejected","realized" ].includes(decision)){const done=trainingState.bonuses?.some(b=>b.opportunity_id===o.id);const btn=oppNode("button",done?"Bonus già nel registro virtuale":"Avvia bonus virtuale","secondary");btn.type="button";btn.disabled=!!done;btn.onclick=async()=>{if(!confirm("Solo simulazione: esborsi virtuali "+money(v.required_spend_eur+v.other_cost_eur)+", orizzonte "+v.payout_days+" giorni. Hai letto i requisiti e il regolamento? Nessun conto verrà aperto."))return;await trainingCall("bonus_start",{opportunity_id:o.id,confirm:true});showSection("training");document.getElementById("trainingBonusPanel").scrollIntoView({block:"start"});};card.append(btn);}
     if(o.category!=="bonus"&&cfTrainingMode()&&state==="available"&&entry.eligible&&!entry.market_blocked_at){const vb=oppNode("button","Esercitati con questa opportunità","secondary");vb.type="button";vb.onclick=()=>trainingOpenOpportunity(o);card.append(vb);}
     if(cfRealWrite()&&decision!=="rejected"&&decision!=="realized"&&!entry.market_blocked_at){
       const actions=oppNode("div",undefined,"opp-actions");
@@ -2588,8 +2588,9 @@ function renderTraining(){
  // A status poll should not overwrite typed inputs, except when the underlying dataset changes.
  const snapshot=JSON.stringify(s);
  if(document.getElementById("trainingPositions").dataset.snapshot!==snapshot){
-  document.getElementById("trainingPositions").dataset.snapshot=snapshot;trainingRenderPositions(s);trainingRenderBonuses(s);trainingRenderMarket(s);trainingRenderMissions(s);
+  document.getElementById("trainingPositions").dataset.snapshot=snapshot;trainingRenderPositions(s);trainingRenderMarket(s);trainingRenderMissions(s);
  }
+ trainingRenderBonuses(s);
  renderTrainingRanking();
  document.getElementById("trainingRealRanking").classList.toggle("hidden",!real);
  const filter=document.getElementById("forgeFilter");for(const option of filter.options)if(["standby","accepted"].includes(option.value))option.disabled=!real;
