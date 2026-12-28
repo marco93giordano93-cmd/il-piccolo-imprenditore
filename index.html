@@ -546,7 +546,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
   </div>
 
 <section id="account" aria-labelledby="pageTitle">
-  <div class="panel profile-tools"><h3>Il tuo account</h3><div class="quick-actions"><button type="button" class="secondary" onclick="showSection('rules')">Regolamento e dati</button><button type="button" class="secondary" onclick="showSection('dashboard')">Vai alla Home</button></div><p class="note">La beta è riservata ai 10 invitati.</p></div>
+  <div class="panel profile-tools"><h3>Il tuo account</h3><p id="wcConsumerScore" class="note" hidden></p><div class="quick-actions"><button type="button" class="secondary" onclick="showSection('rules')">Regolamento e dati</button><button type="button" class="secondary" onclick="showSection('dashboard')">Vai alla Home</button></div><p class="note">La beta è riservata ai 10 invitati.</p></div>
   <div class="panel wc-help"><h3>Aiuto rapido</h3>
    <details><summary>Non riesco ad accedere</summary><p>Verifica la connessione, l'indirizzo email confermato e la password. Per recuperarla usa “Ho dimenticato la password”. L'accesso alla partita beta richiede un invito e l'apertura autorizzata.</p></details>
    <details><summary>Come installo Wealthcraft?</summary><p>Apri il sito da Chrome su Android o Safari su iPhone e usa il menu del browser per installare o aggiungere alla schermata Home. Se compare “Installa app”, puoi usarlo direttamente.</p></details>
@@ -1099,7 +1099,7 @@ async function connectSupabase() {
 let wcBusinessRevision=0,wcBusinessData=null,wcLastActive="";
 function wcRecordActivity(user){const key=user+":"+new Date().toLocaleDateString("en-CA",{timeZone:"Europe/Rome"});if(wcLastActive===key||!sbClient)return;wcLastActive=key;sbClient.rpc("pi_wc_mark_active").then(r=>{if(r.error&&wcLastActive===key)wcLastActive="";}).catch(()=>{if(wcLastActive===key)wcLastActive="";});}
 function wcClearBusiness(){
- wcBusinessRevision++;wcBusinessData=null;wcLastActive="";
+ wcBusinessRevision++;wcBusinessData=null;wcLastActive="";document.getElementById("wcConsumerScore").hidden=true;document.getElementById("wcConsumerScore").textContent="";
  for(const id of ["wcBusinessPanel","wcAdminPanel","wcReferralPanel","wcGrowthPanel"])document.getElementById(id).hidden=true;
  for(const id of ["wcGoal","wcReferralCode","wcReferralInput","wcGrowthGoal","wcGrowthAction","wcGrowthReview","wcScore"])document.getElementById(id).value="";
  document.getElementById("wcPreference").value="unsure";document.getElementById("wcBusinessStatus").textContent="";
@@ -1121,6 +1121,8 @@ async function wcLoadBusiness(){
  document.getElementById("wcGrowthPanel").hidden=!a.growth_allowed;
  if(a.growth){set("wcGrowthGoal",a.growth.goal);set("wcGrowthAction",a.growth.action_plan);set("wcGrowthReview",a.growth.review_on);}
  document.getElementById("wcAdminPanel").hidden=!a.admin;
+ const scoreBox=document.getElementById("wcConsumerScore");scoreBox.hidden=true;try{const score=await sbClient.rpc("pi_wc_consumer_my_score");if(rev===wcBusinessRevision&&sbUser?.id===u&&!score.error&&score.data?.score!=null){scoreBox.textContent="Affidabilità imprenditoriale documentata: "+score.data.score+"/100 (solo visibile a te e al gestore).";scoreBox.hidden=false;}}catch{}
+ if(rev!==wcBusinessRevision||sbUser?.id!==u)return;
  if(a.admin&&!document.getElementById("wcAdminMonth").value){document.getElementById("wcAdminMonth").value=new Date().toISOString().slice(0,7);wcLoadAdmin();}
  }catch{if(rev===wcBusinessRevision)document.getElementById("wcBusinessStatus").textContent="Collegamento non disponibile.";}
 }
@@ -1514,9 +1516,25 @@ function oppLink(url,label){
 }
 function oppDate(v){const d=new Date(v);return Number.isFinite(d.getTime())?d.toLocaleString("it-IT"):"Non indicata";}
 function oppDetail(parent,title,value){const d=oppNode("details");d.append(oppNode("summary",title),oppNode("p",value||"Dato non disponibile"));parent.append(d);}
+const WC_RESALE_CHECKS=["provenance_checked","authenticity_checked","product_safety_checked","recalls_checked","inventory_checked","logistics_checked","delivery_checked","returns_checked","warranty_checked","secure_payment_checked","price_disclosure_checked","seller_identity_checked","marketplace_rules_checked","privacy_checked"];
+const WC_RESALE_LINKS=[["product_evidence_url","Riscontro del prodotto"],["market_comparable_url","Vendita conclusa comparabile"],["logistics_url","Logistica"],["sales_channel_terms_url","Condizioni del canale di vendita"],["returns_url","Resi e garanzia"],["payment_url","Condizioni di pagamento"],["safety_gate_url","Safety Gate ufficiale"]];
+function wcResaleVerified(o){
+ const r=o?.verification?.resale_review;
+ return !!r&&WC_RESALE_CHECKS.every(k=>r[k]===true)&&WC_RESALE_LINKS.every(([k])=>!!oppLink(r[k]))&&r.comparable_kind==="completed_sale"&&["stock_owned_fulfillment","wholesale_direct"].includes(r.logistics_model)&&Number.isSafeInteger(r.capital_cents)&&r.capital_cents>0&&Number.isSafeInteger(r.margin_cents)&&r.margin_cents>0;
+}
+function wcRenderResale(card,o,state,userId){
+ const r=o.verification.resale_review,d=oppNode("details");d.append(oppNode("summary","Tutela del consumatore e logistica"));
+ d.append(oppNode("p","Revisione documentale registrata: non costituisce certificazione o garanzia di assenza di frodi.","note"),oppNode("p","Prodotto: "+r.product_identifier+" · Condizione: "+({new:"nuovo",used:"usato",refurbished:"ricondizionato"}[r.condition]||"—")),oppNode("p","Modello: "+(r.logistics_model==="wholesale_direct"?"Fornitore all’ingrosso con spedizione diretta":"Scorta acquistata e gestita da terzi")),oppNode("p","Acquisto: "+money(r.acquisition_cents/100)+" · Trasporto in entrata: "+money(r.inbound_cents/100)+" · Logistica: "+money(r.fulfillment_cents/100)+" · Commissioni: "+money(r.selling_fees_cents/100)+" · Riserva resi: "+money(r.refund_reserve_cents/100)),oppNode("p","Capitale prudenziale: "+money(r.capital_cents/100)+" · Margine ipotetico prima delle imposte: "+money(r.margin_cents/100)),oppNode("p",r.price_vat_basis,"note"));
+ for(const [label,k] of [["Provenienza","supplier_details"],["Controllo sicurezza e richiami","safety_review"],["Consegna","delivery_plan"],["Resi","returns_plan"],["Garanzia","warranty_plan"],["Pagamento","payment_plan"],["Riscontro del mercato","market_comparable_details"]])oppDetail(d,label,r[k]);
+ if(state==="available")for(const [k,label] of WC_RESALE_LINKS){const a=oppLink(r[k],label);if(a){const p=oppNode("p");p.append(a);d.append(p);}}
+ card.append(d);
+ const report=oppNode("details");report.append(oppNode("summary","Segnala un problema di sicurezza o correttezza"),oppNode("p","Non inserire nominativi, indirizzi, dati di pagamento o altre informazioni personali. La segnalazione è esaminata dal gestore.","note"));
+ const select=oppNode("select");select.setAttribute("aria-label","Motivo della segnalazione");for(const [v,l] of [["authenticity","Autenticità"],["safety","Sicurezza prodotto"],["availability","Disponibilità"],["delivery","Consegna"],["refund","Reso o rimborso"],["payment","Pagamento"],["misleading","Descrizione ingannevole"],["other","Altro"]]){const opt=oppNode("option",l);opt.value=v;select.append(opt);}
+ const note=oppNode("textarea");note.maxLength=500;note.placeholder="Descrivi il riscontro (10–500 caratteri)";note.setAttribute("aria-label","Descrizione del problema");const status=oppNode("p","","note");status.setAttribute("role","status");const send=oppNode("button","Invia segnalazione","secondary");send.type="button";send.onclick=async()=>{if(sbUser?.id!==userId||!sbClient)return;const value=note.value.trim();if(value.length<10){status.textContent="Descrizione troppo breve.";return;}send.disabled=true;try{const x=await sbClient.rpc("pi_wc_consumer_report",{p_opportunity:o.id,p_reason:select.value,p_details:value});if(sbUser?.id!==userId)return;status.textContent=x.error?"Segnalazione non registrata (eventuale segnalazione già in esame).":"Segnalazione ricevuta, in attesa di revisione.";if(!x.error)note.value="";}catch{status.textContent="Connessione non disponibile.";}finally{send.disabled=false;}};report.append(select,note,send,status);card.append(report);
+}
 function wcVerifiedOpportunity(o){
   const v=o?.verification;
-  return !!v&&v.remote_or_national===true&&["identity_checked","terms_checked","legality_checked","availability_checked","no_fraud_indicators","location_checked","costs_checked"].every(k=>v[k]===true)&&typeof v.official_domain==="string"&&!!oppLink(v.terms_url)&&!!oppLink(v.identity_url)&&!!oppLink(o.source_url)&&new URL(o.source_url).hostname===v.official_domain&&(o.category!=="bonus"||(v.monetizable===true&&v.no_abuse===true&&Number.isFinite(v.net_before_tax_eur)&&v.net_before_tax_eur>0&&Number.isInteger(v.payout_days)&&v.payout_days>=1&&v.payout_days<=180));
+  return (o?.category!=="resale"||wcResaleVerified(o))&&!!v&&v.remote_or_national===true&&["identity_checked","terms_checked","legality_checked","availability_checked","no_fraud_indicators","location_checked","costs_checked"].every(k=>v[k]===true)&&typeof v.official_domain==="string"&&!!oppLink(v.terms_url)&&!!oppLink(v.identity_url)&&!!oppLink(o.source_url)&&new URL(o.source_url).hostname===v.official_domain&&(o.category!=="bonus"||(v.monetizable===true&&v.no_abuse===true&&Number.isFinite(v.net_before_tax_eur)&&v.net_before_tax_eur>0&&Number.isInteger(v.payout_days)&&v.payout_days>=1&&v.payout_days<=180));
 }
 function oppRender(rows,userId){
   const root=document.getElementById("oppFeed");root.replaceChildren();
@@ -1538,6 +1556,7 @@ function oppRender(rows,userId){
     if(entry.market_blocked_at)card.append(oppNode("p",entry.replacement_id?"Occasione esterna non sfruttabile: sostituita.":"Occasione esterna non sfruttabile: recupero in attesa.","note"),oppNode("p",entry.market_blocked_reason||"","note"));
     if(entry.eligible===false&&decision!=="realized"&&decision!=="rejected")card.append(oppNode("p","Il profilo dichiarato non soddisfa più i requisiti attuali.","note"));
     wcRenderQuality(card,o.wc_quality);
+    if(o.category==="resale")wcRenderResale(card,o,state,userId);
     card.append(oppNode("p","Promotore: "+v.provider+" · Dominio ufficiale: "+v.official_domain,"note"));
     if(o.category==="bonus")card.append(oppNode("p","Bonus lordo potenziale: "+money(v.gross_eur)+" · Esborso richiesto: "+money(v.required_spend_eur)+" · Altri costi: "+money(v.other_cost_eur)+" · Margine prudenziale prima delle imposte: "+money(v.net_before_tax_eur)),oppNode("p","Nessun incasso garantito. Bonus una tantum o commissione effettivamente maturata, non rendita ricorrente.","note"));
     oppDetail(card,"Requisiti, territorio e incasso",[v.eligibility,v.location,v.payout_conditions,v.payout_timing].join("\n"));
