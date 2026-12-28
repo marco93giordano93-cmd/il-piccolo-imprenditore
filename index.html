@@ -762,6 +762,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
  <div class="forge-grid"><div><label for="trainingPrice">Prezzo di acquisto (€)</label><input id="trainingPrice" type="number" min=".01" step=".01"></div><div><label for="trainingCosts">Costi complessivi (€)</label><input id="trainingCosts" type="number" min="0" step=".01"></div><div><label for="trainingBenchmark">Ricavo comparabile netto di costi di vendita (€)</label><input id="trainingBenchmark" type="number" min="0" step=".01"></div><div><label for="trainingHorizon">Orizzonte di vendita (giorni reali)</label><input id="trainingHorizon" type="number" min="1" max="180" step="1"></div></div>
  <button type="button" id="trainingBuyButton" onclick="trainingBuy()" disabled>Acquista solo virtualmente</button><button class="secondary" type="button" onclick="trainingResetForm()">Azzera</button>
  </div>
+ <div class="panel" id="trainingBonusPanel"><h2>Bonus e liquidità virtuale</h2><p class="note">Usa le occasioni verificate del Radar. Il saldo virtuale registra gli esborsi e, dopo l’orizzonte documentato, uno scenario di incasso o mancato incasso. Non sono profitti reali, non incidono direttamente sulla classifica e non si trasferiscono al conto reale.</p><button type="button" class="secondary" onclick="showSection('academy');academyTab('opportunita');document.getElementById('forgeSector').value='bonus';forgeFilterChanged()">Cerca bonus nel Radar</button><div id="trainingBonuses"></div></div>
  <div class="panel"><h2>Portafoglio e laboratorio degli errori</h2><div id="trainingPositions"></div></div>
  <div class="panel"><h2>Mercato virtuale fra concorrenti</h2><p class="note">La cessione trasferisce una quota (anche il 100%) della posizione virtuale, senza riservare l'offerta reale. I piani di collaborazione sono simulati, senza ripartizione automatica di capitale.</p><div id="trainingMarket"></div><h3>Collaborazioni</h3><div id="trainingCollabs"></div></div>
  <div class="panel" id="trainingMissionArea"><h2>Missioni imprenditoriali</h2><p class="note">Esercizi introduttivi del gioco; la formazione dell'Accademia rimane legata alle occasioni e alle domande. Non si obbliga a spendere denaro, neppure virtuale.</p><progress id="trainingMissionProgress" max="6" value="0" aria-label="Missioni completate"></progress><div id="trainingMissions"></div></div>
@@ -938,7 +939,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
     <div class="forge-filter"><div><label for="forgeFilter">Mostra</label><select id="forgeFilter"><option value="all">Tutte le schede</option><option value="available">Disponibili per me</option><option value="accepted">Accettate</option><option value="standby">In standby</option><option value="archived">Storico e indisponibili</option></select></div><div><label for="forgeSector">Settore</label><select id="forgeSector"><option value="all">Tutti</option><option value="bonus">Bonus monetizzabili</option><option value="resale">Rivendita</option><option value="digital">Digitale</option><option value="licensing">Licenze</option><option value="asset">Beni produttivi</option><option value="business">Imprese</option><option value="property">Immobili</option><option value="partnership">Collaborazioni</option></select></div></div>
     <p class="note" id="forgeFilterStatus" role="status"></p><div id="oppFeed" aria-live="polite"></div>
   </div>
-  <div class="panel"><details><summary>Pacchetti dell’Accademia previsti dopo la beta</summary><p class="note">Listino commerciale previsto, non acquistabile. Tutti includono analisi economica personale, pianificazione e accesso alle occasioni condivise idonee. La beta resta gratuita; nessun costo o cambio di quota.</p><div id="wcCommercialPlans" class="wc-plans"></div></details></div>
+  <div class="panel"><details><summary>Pacchetti dell’Accademia previsti dopo la beta</summary><p class="note">Listino commerciale previsto, non acquistabile. Volumi condivisi per piano, soggetti a disponibilità reale e revisione. Nessun piano acquistabile durante la beta. Tutti includono analisi economica personale, pianificazione e accesso alle occasioni condivise idonee. La beta resta gratuita; nessun costo o cambio di quota.</p><div id="wcCommercialPlans" class="wc-plans"></div></details></div>
   <div class="panel academy-panel">
     <h2>Accademia finanziaria AI</h2>
     <p><strong>Formazione per chi investe e opera con capitale reale.</strong> L'Accademia AI è un percorso facoltativo di formazione e crescita finanziaria pensato per aiutarti a riconoscere, comprendere e valutare opportunità economiche concrete anche nel mondo reale.</p>
@@ -982,7 +983,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
     <p>La classifica reale ordina per rendimento netto di cassa percentuale: (entrate effettive confermate − uscite effettive confermate) ÷ capitale iniziale individuale × 100. Esempio: 100 € netti su 250 € = 40%; 200 € netti su 1.000 € = 20%. I risultati negativi sono inclusi; a pari percentuale arrotondata a due decimali si condivide la posizione. Né le previsioni né i valori residui stimati aumentano il punteggio. Il costo di un attivo riduce il rendimento di cassa anche se l’attivo conserva valore: il patrimonio stimato e il reddito ricorrente sono pertanto mostrati separatamente. I dati sono dichiarati dai concorrenti, non certificati da una banca. La classifica virtuale resta distinta.</p>
     <h3>9. Accademia AI facoltativa</h3>
     <p>L'Accademia è uno strumento di formazione finanziaria e imprenditoriale. Ogni opportunità concreta deve derivare da fonti effettivamente consultate e datate. La scheda comprende descrizione, link alla fonte originale, verifica della disponibilità, capitale necessario, costi, rischi motivati (basso, medio o alto), piano di sviluppo con azioni e tempi, scenari favorevole, intermedio e sfavorevole con possibili guadagni e perdite, ipotesi e limiti, una lezione economico-finanziaria specifica e link verificabili per approfondire. Non si inventano offerte, dati, rendimenti, probabilità, norme o fonti: in mancanza di verifica l'opportunità non è presentata come disponibile. Le indicazioni legali, fiscali e finanziarie devono basarsi su informazioni pertinenti e aggiornate. L'AI non è un consulente finanziario o legale abilitato e non garantisce guadagni; durante la beta sono escluse proposte e raccomandazioni su azioni quotate, ETF, obbligazioni e titoli di Stato. La teoria su questi strumenti può essere trattata solo in risposta a domande esplicite, senza indicazioni operative. La formazione riguarda esclusivamente l’opportunità proposta o la domanda del concorrente.</p>
-    <p>Le occasioni lecite monetizzabili comprendono bonus bancari, programmi invita un amico, cashback, incentivi e affiliazioni. Le schede richiedono identità verificata del promotore, regolamento ufficiale, riscontro indipendente, verifica legale, geografica e temporale, requisiti, esborsi e condizioni di incasso. Nessuna pubblicazione in caso di dubbio. Niente auto-inviti abusivi, account fittizi, anticipi a sconosciuti o credenziali condivise. Il bonus una tantum non è reddito ricorrente: in modalità reale conta soltanto l’importo effettivamente incassato, registrando separatamente i costi; in modalità virtuale ogni esito resta simulato.</p>
+    <p>Le occasioni lecite monetizzabili comprendono bonus bancari, programmi invita un amico, cashback, incentivi e affiliazioni. Le schede richiedono identità verificata del promotore, regolamento ufficiale, riscontro indipendente, verifica legale, geografica e temporale, requisiti, esborsi e condizioni di incasso. Nessuna pubblicazione in caso di dubbio. Niente auto-inviti abusivi, account fittizi, anticipi a sconosciuti o credenziali condivise. Il bonus una tantum non è reddito ricorrente: in modalità reale conta soltanto l’importo effettivamente incassato, registrando separatamente i costi; in modalità virtuale ogni esito resta simulato. Il registro bonus consente una sola simulazione per offerta e concorrente; i costi diminuiscono il saldo virtuale e il partecipante può registrare uno scenario di incasso o mancato incasso solo dopo il periodo documentato. Non è attribuita una probabilità e il risultato non entra direttamente nella classifica.</p>
     <h3>10. Opportunità condivise e disponibilità del mercato</h3>
     <p>Per ogni gruppo beta di 10 concorrenti maturano quattro opportunità al giorno, cumulabili per 30 giorni (120 schede distinte, quando verificabili). Le ricerche privilegiano i profili con meno occasioni accessibili, la pubblicazione raggiunge tutti gli idonei. Se un’occasione viene rifiutata o persa per inattività resta conteggiata; una perdita indipendente dalla volontà del concorrente, confermata sulla base di evidenze, genera un recupero individuale. Nessuna garanzia di realizzazione o guadagno.</p>
     <p>Il sistema previsto propone la stessa opportunità reale a tutti i concorrenti delle partite attive che soddisfano i requisiti oggettivi di accesso pertinenti (ad esempio capitale minimo dichiarato, area geografica, interesse e condizioni richieste dall'offerta), senza rivelare i profili, le conversazioni o i patrimoni individuali. L'ammissibilità tecnica non equivale a una valutazione professionale di adeguatezza. La condivisione non attribuisce esclusiva al primo concorrente e non riserva automaticamente l'opportunità.</p>
@@ -1450,7 +1451,7 @@ function oppDate(v){const d=new Date(v);return Number.isFinite(d.getTime())?d.to
 function oppDetail(parent,title,value){const d=oppNode("details");d.append(oppNode("summary",title),oppNode("p",value||"Dato non disponibile"));parent.append(d);}
 function wcVerifiedOpportunity(o){
   const v=o?.verification;
-  return !!v&&["identity_checked","terms_checked","legality_checked","availability_checked","no_fraud_indicators","location_checked","costs_checked"].every(k=>v[k]===true)&&typeof v.official_domain==="string"&&!!oppLink(v.terms_url)&&!!oppLink(v.identity_url)&&!!oppLink(o.source_url)&&new URL(o.source_url).hostname===v.official_domain&&(o.category!=="bonus"||(v.monetizable===true&&v.no_abuse===true&&Number.isFinite(v.net_before_tax_eur)&&v.net_before_tax_eur>0));
+  return !!v&&v.remote_or_national===true&&["identity_checked","terms_checked","legality_checked","availability_checked","no_fraud_indicators","location_checked","costs_checked"].every(k=>v[k]===true)&&typeof v.official_domain==="string"&&!!oppLink(v.terms_url)&&!!oppLink(v.identity_url)&&!!oppLink(o.source_url)&&new URL(o.source_url).hostname===v.official_domain&&(o.category!=="bonus"||(v.monetizable===true&&v.no_abuse===true&&Number.isFinite(v.net_before_tax_eur)&&v.net_before_tax_eur>0&&Number.isInteger(v.payout_days)&&v.payout_days>=1&&v.payout_days<=180));
 }
 function oppRender(rows,userId){
   const root=document.getElementById("oppFeed");root.replaceChildren();
@@ -1493,6 +1494,7 @@ function oppRender(rows,userId){
     const links=oppNode("details");links.append(oppNode("summary","Fonti e approfondimenti"));
     for(const src of state==="available"?[ {url:v.terms_url,title:"Regolamento ufficiale"},{url:v.identity_url,title:"Riscontro indipendente"} ]:[]){const a=oppLink(src.url,src.title||src.url);if(a)links.append(a);}
     card.append(links);
+    if(o.category==="bonus"&&trainingState&&!trainingState.real&&!trainingState.ended&&state==="available"&&entry.eligible&&!entry.market_blocked_at&&![ "rejected","realized" ].includes(decision)){const done=trainingState.bonuses?.some(b=>b.opportunity_id===o.id);const btn=oppNode("button",done?"Bonus già nel registro virtuale":"Avvia bonus virtuale","secondary");btn.type="button";btn.disabled=!!done;btn.onclick=async()=>{if(!confirm("Solo simulazione: esborsi virtuali "+money(v.required_spend_eur+v.other_cost_eur)+", orizzonte "+v.payout_days+" giorni. Hai letto i requisiti e il regolamento? Nessun conto verrà aperto."))return;showSection("training");await trainingCall("bonus_start",{opportunity_id:o.id,confirm:true});document.getElementById("trainingBonusPanel").scrollIntoView({block:"start"});};card.append(btn);}
     if(o.category!=="bonus"&&cfTrainingMode()&&state==="available"&&entry.eligible&&!entry.market_blocked_at){const vb=oppNode("button","Esercitati con questa opportunità","secondary");vb.type="button";vb.onclick=()=>trainingOpenOpportunity(o);card.append(vb);}
     if(cfRealWrite()&&decision!=="rejected"&&decision!=="realized"&&!entry.market_blocked_at){
       const actions=oppNode("div",undefined,"opp-actions");
@@ -2369,14 +2371,15 @@ function renderForgeDaily(activities,rows){
  }
 }
 const WC_COMMERCIAL_PLANS=Object.freeze([
- {name:"Essential",price:9.99,questions:5,checks:15,benefit:"Analisi personale e piano imprenditoriale"},
- {name:"Plus",price:14.99,questions:7,checks:35,benefit:"Più approfondimenti e pianificazione"},
- {name:"Pro",price:24.99,questions:10,checks:70,benefit:"Analisi più approfondita del portafoglio"},
- {name:"Ultra",price:49.99,questions:25,checks:150,benefit:"Business plan, studio della concorrenza, scenari e report strategici previsti"}
+ {name:"Virtuale",price:3.99,questions:3,checks:5,opportunities:1,benefit:"Percorso solo virtuale, analisi personale e piano"},
+ {name:"Essential",price:9.99,questions:5,checks:15,opportunities:2,benefit:"Analisi personale e piano imprenditoriale"},
+ {name:"Plus",price:14.99,questions:7,checks:35,opportunities:3,benefit:"Più approfondimenti e pianificazione"},
+ {name:"Pro",price:24.99,questions:10,checks:70,opportunities:4,benefit:"Analisi più approfondita del portafoglio"},
+ {name:"Ultra",price:49.99,questions:25,checks:150,opportunities:5,benefit:"Business plan, studio della concorrenza, scenari e report strategici previsti"}
 ]);
 function renderCommercialPlans(){
  const root=document.getElementById("wcCommercialPlans");root.replaceChildren();
- for(const p of WC_COMMERCIAL_PLANS){const card=oppNode("article",undefined,"wc-plan");card.append(oppNode("h4",p.name),oppNode("strong",money(p.price)+"/mese"),oppNode("p",p.questions+" domande al giorno"),oppNode("p",p.checks+" verifiche online al mese"),oppNode("p",p.benefit,"note"));root.append(card);}
+ for(const p of WC_COMMERCIAL_PLANS){const card=oppNode("article",undefined,"wc-plan");card.append(oppNode("h4",p.name),oppNode("strong",money(p.price)+"/mese"),oppNode("p",p.questions+" domande al giorno"),oppNode("p",p.checks+" verifiche online al mese"),oppNode("p",p.opportunities+" occasioni al giorno per 10 iscritti al piano, cumulabili nel mese quando verificabili"),oppNode("p",p.benefit,"note"));root.append(card);}
 }
 function personalPlan(mode,balance,net,positions=0){
  if(mode==="unavailable"||!Number.isFinite(balance)||!Number.isFinite(net))return ["Accedi alla partita e attendi il caricamento del registro."];
@@ -2400,7 +2403,8 @@ function renderForgeDirector(monthNet,forecast){
  const real=cfRealMode(),ready=!!(sbUser&&onlineGameId&&(real?ledgerReady:trainingState));
  const mode=!ready?"unavailable":real?"real":"virtual";
  const positions=ready&&!real?(trainingState.positions||[]):[];
- const virtualNet=positions.filter(p=>["closed","transferred"].includes(p.status)).reduce((a,p)=>a+Number(p.outcome||0)-Number(p.price||0)-Number(p.costs||0),0);
+ const bonuses=ready&&!real?(trainingState.bonuses||[]):[];
+ const virtualNet=bonuses.filter(b=>b.status==="closed").reduce((a,b)=>a+Number(b.outcome)-Number(b.cost),0)+positions.filter(p=>["closed","transferred"].includes(p.status)).reduce((a,p)=>a+Number(p.outcome||0)-Number(p.price||0)-Number(p.costs||0),0);
  const net=real?Number(monthNet):virtualNet,balance=real?Number(state.cash):Number(trainingState?.balance);
  document.getElementById("forgeQuestion").disabled=!ready;
  document.getElementById("wcPlanContext").textContent=real?"Registro reale autodichiarato. Analisi locale, non consulenza finanziaria.":"Registro esclusivamente virtuale: risultati simulati, nessun denaro reale; analisi locale.";
@@ -2409,10 +2413,10 @@ function renderForgeDirector(monthNet,forecast){
  document.getElementById("wcForecastLabel").textContent=real?"Reddito mensile stimato":"Operazioni virtuali aperte";
  document.getElementById("forgeDirectorCash").textContent=ready?(real?money(balance):formatVirtual(balance)):"—";
  document.getElementById("forgeDirectorNet").textContent=ready?(real?money(net):formatVirtual(net)):"—";
- document.getElementById("forgeDirectorForecast").textContent=ready?(real?money(forecast):String(positions.filter(p=>p.status==="open").length)):"—";
+ document.getElementById("forgeDirectorForecast").textContent=ready?(real?money(forecast):String(positions.filter(p=>p.status==="open").length+bonuses.filter(b=>b.status==="open").length)):"—";
  document.getElementById("forgeDirectorInsight").textContent=!ready?"Accedi alla partita per consultare i tuoi dati.":real?"Confronta le entrate effettive con le stime; registra solo fatti economici reali.":"I risultati simulati non prevedono guadagni reali. Valuta il rischio prima di ogni scelta.";
  const root=document.getElementById("wcPlanSteps");root.replaceChildren();
- personalPlan(mode,balance,net,positions.filter(p=>p.status==="open").length).forEach(step=>root.append(oppNode("li",step)));
+ personalPlan(mode,balance,net,positions.filter(p=>p.status==="open").length+bonuses.filter(b=>b.status==="open").length).forEach(step=>root.append(oppNode("li",step)));
 }
 
 
@@ -2503,6 +2507,18 @@ function prepareTrainingTutor(p){
  input.value="Analizza questo esercizio virtuale, senza presumere una vendita reale: "+String(p.title).slice(0,120)+". Prezzo dichiarato "+money(p.price)+", costi "+money(p.costs)+", comparabile dichiarato "+money(p.benchmark)+", esito simulato "+money(p.outcome)+". Quali ipotesi e costi dovrei verificare, come valuto il rischio e quali competenze posso migliorare? Distingui sempre fatti verificati da ipotesi.";
  showSection("academy");academyTab("formazione");document.getElementById("aiStatus").textContent="Bozza dal laboratorio virtuale: nessun dato inviato. Modifica prima dell'invio quando il servizio sarà attivo.";input.focus();
 }
+function trainingRenderBonuses(s){
+ const root=document.getElementById("trainingBonuses");root.replaceChildren();
+ if(!s?.bonuses?.length){root.append(tNode("p","Nessun bonus simulato nel registro."));return;}
+ for(const b of s.bonuses){
+  const c=trainingPanel(b.title,b.status==="open"?"In simulazione":"Scenario concluso");
+  const due=new Date(Date.parse(b.opened_at)+b.payout_days*86400000);
+  c.append(tNode("p","Esborso "+formatVirtual(b.cost)+" · incasso potenziale "+formatVirtual(b.expected_gross)),tNode("p","Scenario positivo "+formatVirtual(Number(b.expected_gross)-Number(b.cost))+" · scenario negativo "+formatVirtual(-Number(b.cost)),"note"));
+  if(b.status==="open"){c.append(tNode("p","Esito registrabile dal "+oppDate(due)+". Nessuna probabilità attribuita ai due scenari.","note"));if(!s.real&&!s.ended){c.append(tButton("Simula condizioni rispettate",()=>trainingCall("bonus_close",{id:b.id,scenario:"conditions_met"}),Date.now()<due.getTime()),tButton("Simula mancato incasso",()=>trainingCall("bonus_close",{id:b.id,scenario:"conditions_failed"}),Date.now()<due.getTime()));}}
+  else c.append(tNode("p","Esito simulato: "+formatVirtual(b.outcome)+" · margine "+formatVirtual(Number(b.outcome)-Number(b.cost))+" (prima delle imposte)","note"));
+  oppDetail(c,"Lezione dall’opportunità",b.lesson);root.append(c);
+ }
+}
 function trainingRenderPositions(s){
  const root=document.getElementById("trainingPositions");root.replaceChildren();
  if(!s?.positions?.length){root.append(tNode("p","Nessuna operazione virtuale registrata."));return;}
@@ -2566,13 +2582,13 @@ function renderTraining(){
  document.getElementById("trainingBuyButton").disabled=!s||s.real||s.ended;
  document.getElementById("trainingMissionProgress").value=s?.completed?.length||0;
  const completed=s?.completed?.length||0;
- document.getElementById("trainingPassport").textContent=completed+" / 6 esercizi completati · "+(s?.positions?.length||0)+" operazioni avviate · "+(s?.reviews?.length||0)+" riflessioni. "+(s?"Giorno "+s.day+".":"Accedi per registrare i progressi.");
+ document.getElementById("trainingPassport").textContent=completed+" / 6 esercizi completati · "+((s?.positions?.length||0)+(s?.bonuses?.length||0))+" operazioni avviate · "+(s?.reviews?.length||0)+" riflessioni. "+(s?"Giorno "+s.day+".":"Accedi per registrare i progressi.");
  document.getElementById("trainingIndex").textContent=s?Math.round(completed/6*100)+"/100":"—";
  const graph=document.getElementById("trainingSkills");graph.replaceChildren();trainingMissions.forEach((m,i)=>{const a=tNode("div",undefined,"forge-scenario");a.append(tNode("span",m[0]),tNode("strong",s?.completed?.includes(i+1)?"✓ Esercizio superato":"Da verificare"));graph.append(a);});
  // A status poll should not overwrite typed inputs, except when the underlying dataset changes.
  const snapshot=JSON.stringify(s);
  if(document.getElementById("trainingPositions").dataset.snapshot!==snapshot){
-  document.getElementById("trainingPositions").dataset.snapshot=snapshot;trainingRenderPositions(s);trainingRenderMarket(s);trainingRenderMissions(s);
+  document.getElementById("trainingPositions").dataset.snapshot=snapshot;trainingRenderPositions(s);trainingRenderBonuses(s);trainingRenderMarket(s);trainingRenderMissions(s);
  }
  renderTrainingRanking();
  document.getElementById("trainingRealRanking").classList.toggle("hidden",!real);
