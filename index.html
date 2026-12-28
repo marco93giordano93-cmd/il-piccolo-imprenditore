@@ -476,6 +476,33 @@ nav button.nav-link{width:100%;padding:10px 6px;font-size:14px;min-width:0;white
 .opp-card .opp-pill{font-weight:700}
 @media(max-width:1050px){#dashboard{grid-template-columns:minmax(0,1fr);grid-template-areas:"summary" "next" "progress" "journey" "goals" "recent" "analysis" "results" "report"}}
 @media(max-width:600px){nav{max-width:none;gap:3px}nav button.nav-link{font-size:11px;padding:8px 3px;min-height:44px}#ranking #competitorDashboard{grid-template-columns:1fr}.sidebar{gap:7px}.main-content{padding-top:16px}.page-heading{margin-bottom:13px}.dashboard-summary .cash-highlight{padding:15px}.hero-bottom>div{padding:8px}.hero-bottom strong{font-size:19px!important}.quick-actions button{flex-basis:80px}}
+
+/* Forge Method: compact, responsive workbench */
+.forge-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.forge-heading h3,.forge-heading h2{margin:0}
+.forge-tag{font-size:.75rem;color:#e5c181;border:1px solid #a7844a66;padding:4px 9px;border-radius:20px}
+.forge-task{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid #ffffff16;align-items:start}
+.forge-task input,.forge-check input{width:19px;height:19px;margin:2px 0;accent-color:#e5c181}
+.forge-task label,.forge-check label{margin:0;cursor:pointer}
+.forge-task button{margin-top:7px;min-height:36px;padding:6px 12px;width:auto}
+.forge-task small{display:block;color:var(--muted);margin-top:4px}
+.forge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.forge-grid label{display:block;margin:0 0 4px;line-height:1.35}
+.forge-grid input{margin-bottom:0}
+.forge-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.forge-results>div{background:#101b28;border:1px solid #ffffff19;border-radius:12px;padding:12px;min-width:0}
+.forge-results small{display:block;color:#aab8ca;font-size:.73rem}
+.forge-results strong{display:block;font-size:clamp(1rem,3vw,1.35rem);margin-top:5px;overflow-wrap:anywhere}
+.forge-scenario{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff18;padding:8px 0}
+.forge-scenario strong{white-space:nowrap}
+.forge-check{display:flex;align-items:start;gap:10px;margin:10px 0}
+.forge-filter{display:flex;gap:9px;align-items:end;flex-wrap:wrap;margin:12px 0}
+.forge-filter>div{flex:1;min-width:130px}
+.forge-filter select{width:100%;margin:0}
+.forge-audit{background:#ffffff08;border:1px solid #ffffff15;border-radius:10px;padding:9px 12px;margin:10px 0}
+.forge-audit p{margin:4px 0}.forge-audit strong{color:#e5c181}
+.forge-summary{font-size:.88rem;color:#b9c9d9}
+@media(max-width:480px){.forge-grid{gap:9px}.forge-results{grid-template-columns:1fr}.forge-results>div{display:flex;align-items:center;justify-content:space-between;gap:10px}.forge-results strong{margin:0}.forge-filter>div{min-width:100%}}
 </style>
 <meta name="theme-color" content="#0b1019">
 <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -590,6 +617,13 @@ nav button.nav-link{width:100%;padding:10px 6px;font-size:14px;min-width:0;white
       
     </div>
     <p class="note" style="margin-top:12px">Non devi spendere per partecipare. Valuta sempre costi e rischi prima di decidere.</p>
+  </div>
+  <div class="panel" id="forgeDaily">
+    <div class="forge-heading"><h3>Il piano di oggi</h3><span class="forge-tag" id="forgeDate">—</span></div>
+    <p class="note" id="forgeDailyIntro">Pochi passi concreti, senza obbligo di spendere.</p>
+    <div id="forgeDailyTasks"></div>
+    <progress id="forgeDailyProgress" value="0" max="3" aria-label="Azioni di oggi completate"></progress>
+    <p class="note" id="forgeDailyStatus"></p>
   </div>
   <div class="panel">
     <h3>Il mio obiettivo mensile</h3>
@@ -772,10 +806,41 @@ nav button.nav-link{width:100%;padding:10px 6px;font-size:14px;min-width:0;white
     <button type="button" class="secondary" data-academy="opportunita" onclick="academyTab('opportunita')">Opportunità</button>
     <button type="button" class="secondary" data-academy="strategia" onclick="academyTab('strategia')">Strategia</button>
     <button type="button" class="secondary" data-academy="formazione" onclick="academyTab('formazione')">Formazione</button>
-    <button type="button" class="secondary" data-academy="analisi" onclick="academyTab('analisi')">Analisi</button>
+    <button type="button" class="secondary" data-academy="analisi" onclick="academyTab('analisi')">Simulatore</button>
     <button type="button" class="secondary" data-academy="ottimizzazione" onclick="academyTab('ottimizzazione')">Ottimizzazione</button>
     </div><div id="academyGuide"></div></div>
 
+  <div class="panel hidden" id="forgeDirector">
+    <div class="forge-heading"><h2>Il tuo direttore finanziario · beta</h2><span class="forge-tag">Metodo guidato</span></div>
+    <p class="note">Riepilogo automatico del tuo registro dichiarato. Non è un'analisi AI, una valutazione di adeguatezza o un consiglio finanziario professionale.</p>
+    <div class="forge-results"><div><small>Liquidità registrata</small><strong id="forgeDirectorCash">—</strong></div><div><small>Risultato mese</small><strong id="forgeDirectorNet">—</strong></div><div><small>Reddito mensile stimato</small><strong id="forgeDirectorForecast">—</strong></div></div>
+    <p id="forgeDirectorInsight"></p>
+    <button type="button" class="secondary" onclick="showSection('dashboard');document.getElementById('forgeDaily').scrollIntoView({block:'start'})">Segui il piano di oggi</button>
+    <button type="button" class="secondary" onclick="academyTab('analisi')">Simula prima di decidere</button>
+    <button id="forgeQuestion" type="button" class="secondary" onclick="prepareForgeQuestion()" disabled>Prepara una domanda sul mio quadro</button>
+    <p class="note">La preparazione è locale: potrai modificare la domanda prima di inviarla. Non include email, nickname o altri partecipanti. Il tutor resterà sospeso fino ad autorizzazione.</p>
+    <button type="button" class="secondary" onclick="showSection('market')">Consulta collaborazioni e quote</button>
+  </div>
+  <div class="panel hidden" id="forgeSimulator">
+    <div class="forge-heading"><h2>Simula prima di investire</h2><span class="forge-tag">Nessun movimento reale</span></div>
+    <p id="forgeSimContext" class="note">Simula una tua idea o un'opportunità assegnata. Inserisci soltanto ipotesi ragionate e costi controllati.</p>
+    <div class="forge-grid">
+      <div><label for="forgePurchase">Acquisto / avvio (€)</label><input id="forgePurchase" type="number" min="0" max="100000000" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+      <div><label for="forgeOther">Altri costi fissi (€)</label><input id="forgeOther" type="number" min="0" max="100000000" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+      <div><label for="forgeRevenue">Ricavi attesi nell'orizzonte (€)</label><input id="forgeRevenue" type="number" min="0" max="100000000" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+      <div><label for="forgeFee">Commissioni sui ricavi (%)</label><input id="forgeFee" type="number" min="0" max="100" step="0.01" inputmode="decimal" value="0"></div>
+      <div><label for="forgeDays">Orizzonte (giorni)</label><input id="forgeDays" type="number" min="1" max="3650" step="1" inputmode="numeric" placeholder="30"></div>
+      <div><label for="forgeReserve">Riserva imprevisti (€)</label><input id="forgeReserve" type="number" min="0" max="100000000" step="0.01" inputmode="decimal" value="0"></div>
+      <div><label for="forgeDown">Ricavi scenario sfavorevole (%)</label><input id="forgeDown" type="number" min="0" max="100" step="1" inputmode="numeric" value="70"></div>
+      <div><label for="forgeUp">Ricavi scenario favorevole (%)</label><input id="forgeUp" type="number" min="100" max="300" step="1" inputmode="numeric" value="115"></div>
+    </div>
+    <p class="note" id="forgeSimStatus" role="status">Compila acquisto, altri costi, ricavi e orizzonte per calcolare.</p>
+    <div class="forge-results"><div><small>Esborso + riserva</small><strong id="forgeSimCost">—</strong></div><div><small>Margine prima delle imposte</small><strong id="forgeSimNet">—</strong></div><div><small>Ricavi di pareggio (con riserva)</small><strong id="forgeSimBreak">—</strong></div></div>
+    <div id="forgeSimScenarios"></div>
+    <p id="forgeSimBudget" class="note"></p>
+    <p class="note">Gli scenari non sono probabilità né previsioni. Nessun valore residuo inventato; la riserva è trattata prudenzialmente come costo potenziale. Imposte e contributi non sono calcolati: aggiungi le stime pertinenti ai costi dopo averle verificate. I dati non vengono salvati né modificano il registro.</p>
+    <button type="button" class="secondary" onclick="clearForgeSimulation()">Azzera simulazione</button>
+  </div>
   <div class="panel hidden" id="academyLearning">
     <h2>Formazione sulle tue opportunità</h2>
     <p class="note">Le lezioni partono esclusivamente dalle opportunità assegnate al tuo profilo oppure dalle domande che rivolgi al tutor. Non vengono proposte lezioni generiche.</p>
@@ -783,7 +848,7 @@ nav button.nav-link{width:100%;padding:10px 6px;font-size:14px;min-width:0;white
     <div id="learningLessons"></div>
   </div>
   <div class="panel opportunity-panel" id="academyOpportunities">
-    <h2>Opportunità condivise</h2>
+    <h2>Radar delle opportunità</h2>
     <div class="simple-insight" id="oppProgress" role="status">4 occasioni verificate al giorno per 10 concorrenti, cumulabili nel mese. Accedi per consultare i conteggi.</div>
     <p>Le occasioni imprenditoriali selezionate attraverso fonti pubbliche sono condivise con tutti i concorrenti che soddisfano i requisiti dichiarati. Le categorie comprendono rivendita automatizzata, prodotti digitali e licenze, immobili, beni produttivi, attività d’impresa e partnership. Ogni opportunità va verificata per fonte, prezzo, costi, liquidità, rischio di perdita e fattibilità reale prima di qualsiasi decisione. Non costituiscono una valutazione professionale di adeguatezza o una promessa di rendimento.</p>
     <details class="opp-preferences" open id="oppPreferences">
@@ -808,7 +873,8 @@ nav button.nav-link{width:100%;padding:10px 6px;font-size:14px;min-width:0;white
     </details>
     <button type="button" class="secondary" onclick="loadOpportunities()">Aggiorna opportunità</button>
     <p id="oppStatus" class="note" role="status">Accedi per consultare le opportunità.</p>
-    <div id="oppFeed" aria-live="polite"></div>
+    <div class="forge-filter"><div><label for="forgeFilter">Mostra</label><select id="forgeFilter"><option value="all">Tutte le schede</option><option value="available">Disponibili per me</option><option value="accepted">Accettate</option><option value="standby">In standby</option><option value="archived">Storico e indisponibili</option></select></div><div><label for="forgeSector">Settore</label><select id="forgeSector"><option value="all">Tutti</option><option value="resale">Rivendita</option><option value="digital">Digitale</option><option value="licensing">Licenze</option><option value="asset">Beni produttivi</option><option value="business">Imprese</option><option value="property">Immobili</option><option value="partnership">Collaborazioni</option></select></div></div>
+    <p class="note" id="forgeFilterStatus" role="status"></p><div id="oppFeed" aria-live="polite"></div>
   </div>
   <div class="panel academy-panel">
     <h2>Accademia finanziaria AI</h2>
@@ -833,7 +899,7 @@ nav button.nav-link{width:100%;padding:10px 6px;font-size:14px;min-width:0;white
 <section id="rules" class="hidden" aria-labelledby="pageTitle"><div class="panel"><button type="button" class="secondary" onclick="showSection('account')">Torna al profilo</button></div>
   <div class="panel rules-panel">
     <h2>Regolamento di Capital Forge</h2>
-    <p class="note">Revisione del 28 dicembre 2026 · Le funzioni indicate come previste sono ancora in sviluppo.</p>
+    <p class="note">Revisione del 28 dicembre 2026 · Metodo Forge: piano quotidiano, radar e simulatore. I progressi del piano restano sul dispositivo, non incidono sulla classifica. Il simulatore non registra movimenti e il tutor AI è sospeso fino ad autorizzazione.</p>
     <h3>1. Accesso e partite</h3>
     <p>La partecipazione è gratuita. Per giocare occorrono un nickname, un indirizzo email confermato e una password di almeno 12 caratteri, con maiuscola, minuscola, numero e simbolo. Il nickname è visibile agli altri concorrenti. L’assegnazione alla partita è automatica: ogni partita può accogliere fino a 100 concorrenti; raggiunto il limite, i nuovi iscritti sono assegnati a una nuova partita indipendente. Non è previsto un codice di invito obbligatorio. Durante la beta privata l’accesso alla partita è limitato ai 10 indirizzi autorizzati e alla finestra di test.</p>
     <h3>2. Durata, capitale e obiettivo</h3>
@@ -1288,7 +1354,7 @@ function safe(value) {
 
 const oppLabels={available:"Disponibile",expired:"Scaduta",recheck:"Da riverificare",proposed:"Proposta",rejected:"Rifiutata · archiviata",standby:"Standby",accepted:"Accettata",realized:"Realizzata (autodichiarata)"};
 function oppClear(){
-  oppLoadVersion++;oppProfileUser="";oppLastSnapshot="";oppLoading=false;assignedLessons=[];questionLessons=[];renderLearning();updateHomeOpportunities(null);
+  oppLoadVersion++;oppProfileUser="";oppLastSnapshot="";oppLoading=false;assignedLessons=[];questionLessons=[];forgeOpportunityRows=[];clearForgeSimulation();document.getElementById("forgeFilter").value="all";document.getElementById("forgeSector").value="all";document.getElementById("forgeFilterStatus").textContent="";renderLearning();updateHomeOpportunities(null);
   const feed=document.getElementById("oppFeed");if(feed)feed.replaceChildren();
   const status=document.getElementById("oppStatus");if(status)status.textContent="Accedi per consultare le opportunità.";
   const progress=document.getElementById("oppProgress");if(progress)progress.textContent="4 occasioni verificate al giorno per 10 concorrenti, cumulabili nel mese.";
@@ -1309,8 +1375,9 @@ function oppDetail(parent,title,value){const d=oppNode("details");d.append(oppNo
 function oppRender(rows,userId){
   const root=document.getElementById("oppFeed");root.replaceChildren();
   rows=Array.isArray(rows)?rows.filter(entry=>CF_OPP_CATEGORIES.includes(entry?.opportunity?.category)):[];
-  assignedLessons=contextLessons(rows);renderLearning();updateHomeOpportunities(rows);
-  if(!rows.length){root.append(oppNode("p","Nessuna opportunità verificata assegnata al tuo profilo. Le proposte non vengono inventate quando mancano fonti."));return;}
+  forgeOpportunityRows=rows;assignedLessons=contextLessons(rows);renderLearning();updateHomeOpportunities(rows);
+  rows=filterForgeRows(rows,document.getElementById("forgeFilter").value,document.getElementById("forgeSector").value);document.getElementById("forgeFilterStatus").textContent=rows.length+" di "+forgeOpportunityRows.length+" schede";
+  if(!rows.length){root.append(oppNode("p",forgeOpportunityRows.length?"Nessuna scheda corrisponde ai filtri.":"Nessuna opportunità verificata assegnata al tuo profilo. Le proposte non vengono inventate quando mancano fonti."));return;}
   for(const entry of rows){
     const o=entry.opportunity||{},state=entry.market_state,decision=entry.decision;
     const card=oppNode("article",undefined,"opp-card");
@@ -1325,6 +1392,11 @@ function oppRender(rows,userId){
     if(entry.eligible===false&&decision!=="realized"&&decision!=="rejected")card.append(oppNode("p","Il profilo dichiarato non soddisfa più i requisiti attuali.","note"));
     const original=oppLink(o.source_url,"Fonte originale");if(original)card.append(original);
     const evidence=oppLink(o.market_evidence_url,"Fonte dell'ultima verifica del mercato");if(evidence)card.append(evidence);
+    const audit=oppNode("div",undefined,"forge-audit");
+    const checked=new Date(o.checked_at),age=Date.now()-checked.getTime();
+    audit.append(oppNode("strong","Controlli prima di decidere"),oppNode("p",!Number.isFinite(age)||age<0||age>48*3600000?"Verifica da aggiornare: controlla di nuovo fonte e disponibilità.":"Data di verifica registrata: "+oppDate(o.checked_at)+". Non garantisce disponibilità attuale.","note"));
+    audit.append(oppNode("p","Fonte originale: "+(original?"presente":"non utilizzabile")+" · approfondimenti HTTPS: "+(Array.isArray(o.sources)?o.sources.filter(src=>oppLink(src?.url)).length:0)+". La presenza di link non certifica l'affidabilità.","note"));
+    const sim=oppNode("button","Simula questa opportunità","secondary");sim.type="button";sim.addEventListener("click",()=>{if(sbUser?.id!==userId)return;clearForgeSimulation();document.getElementById("forgeSimContext").textContent="Scenario per: "+String(o.title||"opportunità")+". Trascrivi i costi e i ricavi verificabili dalla scheda; nessuna cifra viene ipotizzata automaticamente.";academyTab("analisi");document.getElementById("forgeSimulator").scrollIntoView({block:"start"});});audit.append(sim);card.append(audit);
     oppDetail(card,"Piano di sviluppo",o.development_plan);oppDetail(card,"Costi e rischi",String(o.costs||"")+"\n"+String(o.risks||""));
     oppDetail(card,"Scenario sfavorevole – perdite possibili",o.scenario_down);
     oppDetail(card,"Scenario intermedio",o.scenario_base);
@@ -1368,7 +1440,7 @@ async function loadOpportunities(silent=false){
     if(qp){if(!quota.error&&q&&Number.isInteger(q.published)&&Number.isInteger(q.target_today)){qp.textContent="Gruppo: "+q.published+" / "+q.target_today+" opportunità maturate; obiettivo mensile "+q.month_target+". Da recuperare: "+Math.max(0,q.target_today-q.published)+". Le tue occasioni: "+q.personal_received+". Sostituzioni in attesa: "+q.personal_recovery+".";}else qp.textContent="Quota non disponibile; nessuna occasione verrà inventata."; }
     const snapshot=JSON.stringify(result.data);
     if(snapshot!==oppLastSnapshot || !silent){oppRender(result.data,userId);oppLastSnapshot=snapshot;status.textContent="Elenco aggiornato. Le occasioni scadute e le lezioni rimangono nello storico.";}
-  }catch(e){if(version===oppLoadVersion&&sbUser?.id===userId){document.getElementById("oppFeed").replaceChildren();assignedLessons=[];renderLearning();updateHomeOpportunities(null);status.textContent="Archivio non ancora disponibile o collegamento non riuscito. Riprova più tardi.";oppLastSnapshot="";}}
+  }catch(e){if(version===oppLoadVersion&&sbUser?.id===userId){document.getElementById("oppFeed").replaceChildren();forgeOpportunityRows=[];document.getElementById("forgeFilterStatus").textContent="";assignedLessons=[];renderLearning();updateHomeOpportunities(null);status.textContent="Archivio non ancora disponibile o collegamento non riuscito. Riprova più tardi.";oppLastSnapshot="";}}
   finally{if(version===oppLoadVersion)oppLoading=false;}
 }
 async function saveOpportunityProfile(){
@@ -1874,15 +1946,18 @@ function renderLearning(){
     const button=oppNode("button",progress.completed.includes(lesson.id)?"✓ Consultata":"Segna come consultata","secondary");
     button.type="button";button.disabled=!key||progress.completed.includes(lesson.id);
     button.addEventListener("click",()=>{if(learningKey()!==key)return;const current=readLearning();if(!current.completed.includes(lesson.id))current.completed.push(lesson.id);if(writeLearning(current)){renderLearning();renderJourney();}});
-    card.append(button);root.append(card);
+    const review=oppNode("details");review.append(oppNode("summary","Verifica la tua comprensione"));
+    review.append(oppNode("p","Per questa specifica lezione, prova a spiegare quali costi, ipotesi e vincoli sono rilevanti e quale informazione manca prima di prendere una decisione. Se non riesci, rileggi le fonti o poni una domanda al tutor quando sarà attivo.","note"));
+    if(lesson.source!=="Domanda personale"){const a=oppNode("button","Apri il simulatore","secondary");a.type="button";a.onclick=()=>{clearForgeSimulation();document.getElementById("forgeSimContext").textContent="Simulazione legata alla lezione: "+lesson.title;academyTab("analisi");};review.append(a);}
+    card.append(review,button);root.append(card);
   }
 }
 
 const academyGuides={
  opportunita:["Opportunità condivise","Consulta soltanto schede pubblicate con fonti verificate; nessuna occasione è riservata automaticamente."],
- strategia:["Strategia","Approfondisci la strategia di un’opportunità assegnata o chiedi al tutor chiarimenti sul tuo progetto."],
+ strategia:["Strategia","Consulta il tuo quadro personale e scegli il prossimo passo senza obbligo di investire."],
  formazione:["Formazione","Lezioni tratte dalle tue opportunità assegnate e dalle tue domande al tutor."],
- analisi:["Analisi","Analisi a partire dalle schede assegnate o dalle domande che rivolgi al tutor."],
+ analisi:["Simulatore","Verifica la sostenibilità di un’operazione senza utilizzare denaro reale."],
  ottimizzazione:["Ottimizzazione","Approfondimenti sui miglioramenti delle opportunità assegnate o richiesti espressamente al tutor."]
 };
 function academyTab(area){
@@ -1892,6 +1967,8 @@ function academyTab(area){
   const paragraph=document.createElement("p");paragraph.textContent=academyGuides[area][1];guide.append(heading,paragraph);
   document.getElementById("academyOpportunities").classList.toggle("hidden",area!=="opportunita");
   document.getElementById("academyLearning").classList.toggle("hidden",area!=="formazione");
+  document.getElementById("forgeSimulator").classList.toggle("hidden",area!=="analisi");
+  document.getElementById("forgeDirector").classList.toggle("hidden",area!=="strategia");
   if(area==="formazione")renderLearning();
   document.querySelectorAll("[data-academy]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.academy===area)));
 }
@@ -1966,6 +2043,7 @@ function render() {
   renderPersonalPlan(myActivities,myTransactions,day);
   renderJourney();
   renderBeginnerDashboard(myActivities,myTransactions,all.net);
+  renderForgeDaily(myActivities,myTransactions);renderForgeDirector(monthly.net,forecast);
   renderAdvancedDashboard(myActivities,state.transactions.filter(t=>sbUser&&t.userId===sbUser.id),day,daily);
   document.getElementById("resetTransactionsButton").disabled = onlineMode;
   document.getElementById("resetAllButton").disabled = onlineMode;
@@ -2118,6 +2196,98 @@ function resetAll() {
   state = emptyState();
   save();
 }
+
+/* Forge Method: deterministic helpers. No network calls, no ledger writes. */
+let forgeOpportunityRows=[];
+function filterForgeRows(rows,filter,sector){
+ return rows.filter(e=>{
+  if(sector!=="all"&&e.opportunity?.category!==sector)return false;
+  const live=e.market_state==="available"&&e.eligible===true&&!e.market_blocked_at&&!["rejected","realized"].includes(e.decision);
+  if(filter==="available")return live&&e.decision!=="accepted";
+  if(filter==="accepted")return e.decision==="accepted";
+  if(filter==="standby")return e.decision==="standby";
+  if(filter==="archived")return !live;
+  return true;
+ });
+}
+function forgeFilterChanged(){if(!sbUser)return;oppRender(forgeOpportunityRows,sbUser.id);}
+for(const id of ["forgeFilter","forgeSector"])document.getElementById(id).addEventListener("change",forgeFilterChanged);
+const forgeSimFields=["forgePurchase","forgeOther","forgeRevenue","forgeFee","forgeDays","forgeReserve","forgeDown","forgeUp"];
+function simulateForge(v){
+ const keys=["purchase","other","revenue","fee","days","reserve","down","up"];
+ if(keys.some(k=>!Number.isFinite(v[k]))||[v.purchase,v.other,v.revenue,v.reserve].some(n=>n<0||n>1e8)||v.fee<0||v.fee>100||!Number.isInteger(v.days)||v.days<1||v.days>3650||v.down<0||v.down>100||v.up<100||v.up>300)return null;
+ const invested=v.purchase+v.other+v.reserve,netRate=1-v.fee/100;
+ const net=f=>v.revenue*f*netRate-invested;
+ return {invested,net:net(1),breakEven:netRate>0?invested/netRate:invested===0?0:null,scenarios:[-invested,net(v.down/100),net(1),net(v.up/100)]};
+}
+function renderForgeSim(){
+ const raws=forgeSimFields.map(id=>document.getElementById(id).value);
+ const [purchase,other,revenue,fee,days,reserve,down,up]=raws.map(n=>n===""?NaN:Number(n));
+ const result=simulateForge({purchase,other,revenue,fee,days,reserve,down,up});
+ const root=document.getElementById("forgeSimScenarios");root.replaceChildren();
+ const out=(id,text)=>{document.getElementById(id).textContent=text;};
+ for(const id of ["forgeSimCost","forgeSimNet","forgeSimBreak"])out(id,"—");
+ out("forgeSimBudget","");
+ if(!result){out("forgeSimStatus","Inserisci importi non negativi, commissioni 0–100%, orizzonte intero 1–3650 giorni e scenari validi.");return;}
+ out("forgeSimStatus","Scenario ipotetico su "+days+" giorni.");
+ out("forgeSimCost",money(result.invested));out("forgeSimNet",money(result.net));out("forgeSimBreak",result.breakEven===null?"Non raggiungibile":money(result.breakEven));
+ ["Nessuna vendita","Sfavorevole ("+down+"%)","Intermedio (100%)","Favorevole ("+up+"%)"].forEach((label,i)=>{
+  const row=oppNode("div",undefined,"forge-scenario");row.append(oppNode("span",label),oppNode("strong",money(result.scenarios[i]),result.scenarios[i]<0?"red":result.scenarios[i]>0?"green":""));root.append(row);
+ });
+ if(ledgerReady&&sbUser&&onlineGameId){out("forgeSimBudget",result.invested>state.cash?"L'esborso supera la liquidità registrata. Non assumere che sia finanziabile.":"Liquidità registrata: "+money(state.cash)+". Il confronto non dimostra che l'operazione sia sostenibile o appropriata.");}
+}
+function clearForgeSimulation(){
+ const defaults=["","","","0","","0","70","115"];
+ forgeSimFields.forEach((id,i)=>document.getElementById(id).value=defaults[i]);
+ document.getElementById("forgeSimContext").textContent="Simula una tua idea o un'opportunità assegnata. Inserisci soltanto ipotesi ragionate e costi controllati.";
+ renderForgeSim();
+}
+for(const id of forgeSimFields)document.getElementById(id).addEventListener("input",renderForgeSim);
+function forgeRomeDay(){return new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
+function forgeDailyKey(){return goalKey()?"cf-method-daily:"+goalKey():null;}
+function forgeDailyRead(key,date){
+ try{const p=JSON.parse(localStorage.getItem(key)||"null");return p?.date===date&&Array.isArray(p.done)?new Set(p.done.filter(x=>["review","learn","plan"].includes(x))):new Set();}catch{return new Set();}
+}
+function forgeDailyTasks(ready,activities,rows){
+ return [
+  {id:"review",title:"Controlla il tuo registro",text:!ready?"Accedi alla partita per controllare i dati effettivi.":rows.length?"Verifica gli incassi e le spese già registrati.":"Non inventare movimenti: registra solo incassi o spese effettivi.",label:ready?"Apri registro":"Accedi",section:ready?"transactions":"account"},
+  {id:"learn",title:"Studia un'opportunità o una fonte",text:"Controlla costi, condizioni e validità della fonte. Se non ci sono occasioni, puoi saltare questo passo.",label:"Apri radar",section:"academy",tab:"opportunita"},
+  {id:"plan",title:"Valuta il prossimo passo",text:activities.length?"Rivedi una tua attività: costi, margini e possibilità di automatizzare.":"Simula una tua idea senza effettuare acquisti.",label:activities.length?"Le mie attività":"Simulatore",section:activities.length?"activities":"academy",tab:"analisi"}
+ ];
+}
+function renderForgeDaily(activities,rows){
+ const date=forgeRomeDay(),key=forgeDailyKey(),done=key?forgeDailyRead(key,date):new Set(),root=document.getElementById("forgeDailyTasks");
+ // Avoid stealing focus during regular online updates.
+ const tasks=forgeDailyTasks(ledgerReady,activities,rows);
+ const version=JSON.stringify([key,date,[...done],tasks]);
+ if(root.dataset.version===version)return;root.dataset.version=version;
+ root.replaceChildren();document.getElementById("forgeDate").textContent=date.split("-").reverse().join("/");
+ document.getElementById("forgeDailyProgress").value=done.size;
+ document.getElementById("forgeDailyStatus").textContent=done.size+" / 3 passaggi autodichiarati · "+(key?"salvati su questo dispositivo; nessun effetto sulla classifica.":"accedi per salvare il progresso.");
+ for(const task of tasks){
+  const row=oppNode("div",undefined,"forge-task"),check=document.createElement("input"),content=oppNode("div"),label=oppNode("label",task.title),small=oppNode("small",task.text),button=oppNode("button",task.label,"secondary");
+  check.type="checkbox";check.id="forgeTask-"+task.id;check.checked=done.has(task.id);check.disabled=!key;label.htmlFor=check.id;
+  check.onchange=()=>{if(forgeDailyKey()!==key||forgeRomeDay()!==date){render();return;}const d=forgeDailyRead(key,date);check.checked?d.add(task.id):d.delete(task.id);try{localStorage.setItem(key,JSON.stringify({date,done:[...d]}));}catch{check.checked=!check.checked;document.getElementById("forgeDailyStatus").textContent="Impossibile salvare su questo dispositivo.";return;}document.getElementById("forgeDailyProgress").value=d.size;document.getElementById("forgeDailyStatus").textContent=d.size+" / 3 passaggi autodichiarati · salvati su questo dispositivo; nessun effetto sulla classifica.";root.dataset.version=JSON.stringify([key,date,[...d],tasks]);};
+  button.type="button";button.onclick=()=>{showSection(task.section);if(task.tab&&task.section==="academy")academyTab(task.tab);};content.append(label,small,button);row.append(check,content);root.append(row);
+ }
+}
+function prepareForgeQuestion(){
+ if(!ledgerReady||!sbUser||!onlineGameId)return;
+ const input=document.getElementById("aiMessage");
+ if(input.value.trim()&&!confirm("Sostituire la domanda già scritta con una bozza del tuo quadro?"))return;
+ input.value="Aiutami a interpretare il mio quadro imprenditoriale dichiarato, senza suggerire strumenti finanziari o promettere rendimenti. Liquidità registrata: "+document.getElementById("forgeDirectorCash").textContent+"; risultato mensile effettivo: "+document.getElementById("forgeDirectorNet").textContent+"; reddito mensile stimato: "+document.getElementById("forgeDirectorForecast").textContent+". Quali dati dovrei verificare e quali domande dovrei pormi prima di una nuova decisione economica?";
+ document.getElementById("aiStatus").textContent="Bozza preparata sul dispositivo. Nessun dato inviato. Puoi modificarla.";
+ input.focus();
+}
+function renderForgeDirector(monthNet,forecast){
+ const ready=!!(ledgerReady&&sbUser&&onlineGameId);
+ document.getElementById("forgeQuestion").disabled=!ready;
+ document.getElementById("forgeDirectorCash").textContent=ready?money(state.cash):"—";
+ document.getElementById("forgeDirectorNet").textContent=ready?money(monthNet):"—";
+ document.getElementById("forgeDirectorForecast").textContent=ready?money(forecast):"—";
+ document.getElementById("forgeDirectorInsight").textContent=!ready?"Accedi alla partita per consultare i tuoi dati.":state.cash<0?"La liquidità registrata è negativa. Rivedi il registro e gli impegni prima di nuovi esborsi.":monthNet<0?"Questo mese le uscite registrate superano gli incassi. Controlla i costi prima di nuove operazioni.":"Confronta incassi effettivi e reddito stimato. Valuta tempi, costi e rischi prima di assumere nuovi impegni.";
+}
+
 
 document.getElementById("transactionList").addEventListener("click",event=>{const button=event.target.closest("[data-confirm-transaction]");if(button)confirmLegacy(button.dataset.confirmTransaction);});
 academyTab("opportunita");
