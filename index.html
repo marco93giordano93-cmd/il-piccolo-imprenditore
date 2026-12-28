@@ -445,7 +445,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradi
 /* Compact five-destination interface, same business logic. */
 [hidden]{display:none!important}
 #account:not(.signed-in) .signout-button{display:none}#account.signed-in .registration-panel,#account.signed-in .login-fields{display:none}#account.signed-in .account-side{grid-column:1/-1}
-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%;max-width:760px;background:transparent}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;width:100%;max-width:760px;background:transparent}
 nav button.nav-link{width:100%;padding:10px 6px;font-size:14px;min-width:0;white-space:normal}
 #navOpportunityBadge{display:inline-block;background:#55d6a0;color:#091c15;border-radius:20px;padding:1px 5px;font-size:11px}
 #dashboard{grid-template-areas:"summary next" "summary progress" "journey goals" "recent recent" "analysis analysis" "results report";grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr)}
@@ -523,7 +523,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
 @media(max-width:400px){.wc-plans{grid-template-columns:1fr}}
 </style>
 <meta name="theme-color" content="#0b1019">
-<link rel="manifest" href="./manifest.webmanifest?v=wealthcraft" crossorigin="use-credentials">
+<link rel="manifest" href="./manifest.webmanifest?v=wealthcraft-20261228" crossorigin="use-credentials">
 <script>window.cfInstallPrompt=null;window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();window.cfInstallPrompt=event;});</script>
 <meta name="apple-mobile-web-app-title" content="Wealthcraft">
 <link rel="apple-touch-icon" href="./icons/icon-180.png?v=wealthcraft">
@@ -542,7 +542,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
     <button type="button" class="nav-link academy-nav" data-section="academy" onclick="showSection('academy')">Accademia <span id="navOpportunityBadge" hidden></span></button>
     <button type="button" class="nav-link" data-section="ranking" onclick="showSection('ranking')">Classifica</button>
     <button type="button" class="nav-link" data-section="account" aria-current="page" onclick="showSection('account')">Profilo</button>
-  </nav>
+  <button type="button" class="nav-link" data-section="dailyLessons" onclick="showSection('dailyLessons')">Lezioni</button></nav>
 </aside>
 <main id="mainContent" class="main-content">
 <div class="simple-insight" role="status">Beta privata · Accesso riservato ai 10 invitati nel periodo autorizzato dal proprietario. <button id="installCapitalForge" class="secondary" type="button" style="width:auto;min-height:38px;margin:6px 0 0">Installa app</button><p class="note" id="installMessage" aria-live="polite"></p></div>
@@ -608,7 +608,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
       <span class="forge-tag" id="trainingMode">WEALTHCRAFT · FORMAZIONE</span>
       <h3 id="trainingHomeDay">30 giorni iniziali</h3>
       <small>Capitale per esercitarti, non denaro reale</small>
-      <strong id="trainingHomeBalance">500 € virtuali</strong>
+      <strong id="trainingHomeBalance">500,00 € virtuali</strong>
       <p id="trainingHomeNext">Accedi alla partita per iniziare.</p>
       <div class="quick-actions"><button type="button" onclick="showSection('training')">La mia impresa virtuale</button><button type="button" class="secondary" onclick="showSection('academy');academyTab('opportunita')">Radar opportunità</button></div>
       <button id="trainingChooseHome" class="secondary hidden" type="button" onclick="chooseForgeReal()">Scegli modalità reale</button>
@@ -762,8 +762,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
  <div class="forge-grid"><div><label for="trainingPrice">Prezzo di acquisto (€)</label><input id="trainingPrice" type="number" min=".01" step=".01"></div><div><label for="trainingCosts">Costi complessivi (€)</label><input id="trainingCosts" type="number" min="0" step=".01"></div><div><label for="trainingBenchmark">Ricavo comparabile netto di costi di vendita (€)</label><input id="trainingBenchmark" type="number" min="0" step=".01"></div><div><label for="trainingHorizon">Orizzonte di vendita (giorni reali)</label><input id="trainingHorizon" type="number" min="1" max="180" step="1"></div></div>
  <button type="button" id="trainingBuyButton" onclick="trainingBuy()" disabled>Acquista solo virtualmente</button><button class="secondary" type="button" onclick="trainingResetForm()">Azzera</button>
  </div>
- <div class="panel" id="trainingBonusPanel"><h2>Bonus e liquidità virtuale</h2><p class="note">Usa le occasioni verificate del Radar. Il saldo virtuale registra gli esborsi e, dopo l’orizzonte documentato, uno scenario di incasso o mancato incasso. Non sono profitti reali, non incidono direttamente sulla classifica e non si trasferiscono al conto reale.</p><button type="button" class="secondary" onclick="showSection('academy');academyTab('opportunita');document.getElementById('forgeSector').value='bonus';forgeFilterChanged()">Cerca bonus nel Radar</button><div id="trainingBonuses"></div></div>
- <div class="panel"><h2>Portafoglio e laboratorio degli errori</h2><div id="trainingPositions"></div></div>
+  <div class="panel"><h2>Portafoglio e laboratorio degli errori</h2><div id="trainingPositions"></div></div>
  <div class="panel"><h2>Mercato virtuale fra concorrenti</h2><p class="note">La cessione trasferisce una quota (anche il 100%) della posizione virtuale, senza riservare l'offerta reale. I piani di collaborazione sono simulati, senza ripartizione automatica di capitale.</p><div id="trainingMarket"></div><h3>Collaborazioni</h3><div id="trainingCollabs"></div></div>
  <div class="panel" id="trainingMissionArea"><h2>Missioni imprenditoriali</h2><p class="note">Esercizi introduttivi del gioco; la formazione dell'Accademia rimane legata alle occasioni e alle domande. Non si obbliga a spendere denaro, neppure virtuale.</p><progress id="trainingMissionProgress" max="6" value="0" aria-label="Missioni completate"></progress><div id="trainingMissions"></div></div>
  <div class="panel"><div class="forge-heading"><h2>Passaporto imprenditoriale</h2><span class="forge-tag" id="trainingIndex">—</span></div><p id="trainingPassport"></p><div id="trainingSkills"></div><p class="note">Indice: percentuale dei sei esercizi superati, non una certificazione di competenza professionale o di idoneità all'investimento. Il riepilogo è disponibile durante tutto il percorso e rimane accessibile dopo la scelta reale.</p></div>
@@ -953,7 +952,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
       <p id="quotaNotice" class="note">Accedi per consultare il saldo personale.</p>
     </div>
     <label for="aiMessage">Scrivi al tutor AI</label>
-    <textarea id="aiMessage" maxlength="4000" placeholder="Es. Come posso costruire un reddito ricorrente?"></textarea>
+    <textarea id="aiMessage" maxlength="2000" placeholder="Es. Come posso costruire un reddito ricorrente?"></textarea>
     <button id="aiSendButton" type="button" disabled onclick="sendAIMessage()">Invia messaggio (sospeso)</button><p class="note">Nel ramo di collaudo le chiamate AI sono sospese per evitare costi. I contenuti formativi e i registri sono consultabili senza chiamate AI.</p>
     <p id="aiStatus" class="note">Accedi al tuo account per iniziare.</p>
     <div id="aiConversation" aria-live="polite"></div>
@@ -962,43 +961,32 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
 
 <section id="rules" class="hidden" aria-labelledby="pageTitle"><div class="panel"><button type="button" class="secondary" onclick="showSection('account')">Torna al profilo</button></div>
   <div class="panel rules-panel">
-    <h2>Regolamento di Wealthcraft</h2>
-    <p class="note">Revisione del 28 dicembre 2026 · Metodo Wealthcraft: piano quotidiano, radar e simulatore. I progressi del piano restano sul dispositivo, non incidono sulla classifica. Il simulatore non registra movimenti e il tutor AI è sospeso fino ad autorizzazione.</p>
-    <h3>1. Accesso e partite</h3>
-    <p>La partecipazione è gratuita. Per giocare occorrono un nickname, un indirizzo email confermato e una password di almeno 12 caratteri, con maiuscola, minuscola, numero e simbolo. Il nickname è visibile agli altri concorrenti. L’assegnazione alla partita è automatica: ogni partita può accogliere fino a 100 concorrenti; raggiunto il limite, i nuovi iscritti sono assegnati a una nuova partita indipendente. Non è previsto un codice di invito obbligatorio. Durante la beta privata l’accesso alla partita è limitato ai 10 indirizzi autorizzati e alla finestra di test.</p>
-    <h3>2. Durata, capitale e obiettivo</h3>
-    <p>La partita dura 180 giorni, suddivisi in sei mesi di 30 giorni. Tutti iniziano con 500,00 € virtuali, separati dal registro reale. I primi 30 giorni personali sono virtuali. Dal giorno 31 e fino alla fine della partita si può scegliere esplicitamente la modalità reale oppure continuare virtualmente. Il capitale reale iniziale è scelto individualmente tra 250,00 € e 1.000,00 €, fissato una sola volta all’attivazione e non trasferito dal portafoglio virtuale. È un importo di riferimento dichiarato, non un deposito. Non è previsto un obbligo di spendere l’intero importo né di indebitarsi. L’obiettivo è costruire ricchezza e reddito ricorrente mensile crescente e stabile, attraverso attività economiche reali. Il saldo mostrato nell’app è un dato contabile autodichiarato: non è denaro erogato, custodito o trasferito dalla piattaforma, né un credito spendibile. Non esistono rendimenti garantiti.</p>
-    <h3>3. Non essere schiavo del denaro, lascia che siano i soldi a lavorare per te</h3>
-    <p>Sono ammesse attività basate su sistemi, automazioni, deleghe, asset, partecipazioni e partnership. La priorità è creare attivi produttivi capaci di generare margine, considerando costi, rischio, liquidità e valore residuo; evitare spese improduttive e distinguere i debiti dalle spese. Nessun attivo assicura un profitto. Il contributo personale può essere presente, ma deve essere marginale: le entrate valide non devono dipendere prevalentemente dal lavoro a ore o dalla presenza continua del concorrente.</p>
-    <h3>4. Concorrenza libera</h3>
-    <p>È consentito sviluppare attività, prodotti, servizi e modelli di ricavo simili a quelli degli altri concorrenti, per incentivare qualità, efficienza e innovazione. Nella modalità reale ogni attività deve essere realmente avviata e rispettare le norme applicabili, i diritti altrui e la riservatezza. In modalità virtuale le occasioni devono essere collegate ad annunci e comparabili reali, i cui dati personali sono dichiarati dal concorrente. La duplicazione di un modello di business è ammessa; la duplicazione della stessa registrazione contabile non lo è.</p>
-    <h3>4-bis. Sessione virtuale</h3><p>Il calendario personale decorre dal giorno di ingresso; la partita termina alla scadenza comune dei 180 giorni. Il sistema propone la scelta automaticamente al giorno 31, poi ogni 10 giorni (41, 51, fino a 141), con ultimo promemoria al giorno 150. Se si resta virtuali, non vi sono penalità; un promemoria già rifiutato non ricompare nello stesso intervallo. Dal giorno 31 resta disponibile la scelta manuale fino alla fine della partita. La scelta reale richiede conferma esplicita e capitale iniziale valido, archivia il portafoglio virtuale e non trasferisce alcun credito. Nella simulazione non si riservano offerte reali. Gli acquisti richiedono un annuncio e un comparabile HTTPS distinti. I prezzi autodichiarati non sono verificati automaticamente. Alla scadenza dell'orizzonte, il sistema applica uno dei quattro scenari didattici (0%, 70%, 90% o 100% del ricavo comparabile dichiarato); non è una previsione né un prezzo effettivo di vendita. Le cessioni virtuali tra concorrenti possono interessare una parte o tutta la posizione e sono calcolate in un registro separato; costi e comparabile vengono ripartiti proporzionalmente. Le collaborazioni sono piani didattici, non contratti o quote giuridiche. La classifica virtuale ordina per missioni superate e poi risultato delle posizioni concluse i cui input sono controllati dal gestore. Gli altri esiti restano visibili come dichiarati, senza effetto sullo spareggio. Le riflessioni sono private. Le missioni non attestano idoneità finanziaria.</p><h3>5. Attività e movimenti reali</h3>
-    <p>Ogni entrata o uscita deve rappresentare un fatto economico realmente avvenuto ed essere registrata una sola volta, con importo, descrizione e attività collegata quando pertinente. Le attività comprendono entrate e costi ricorrenti dichiarati e, quando disponibile, una stima del valore. Non sono ammessi incassi inventati, guadagni simulati o valori presentati come verificati senza esserlo. Non si richiede documentazione nell’app: i dati restano autodichiarati. Questo non elimina eventuali obblighi documentali, fiscali o contabili esterni.</p>
-    <h3>6. Quote e partnership</h3>
-    <p>Sono consentite proposte di acquisto e vendita di quote e collaborazioni tra concorrenti. Le offerte indicano attività, percentuale e prezzo proposto; le partecipazioni economiche sono conteggiate secondo le quote effettivamente possedute. L'accettazione nell'app non esegue un pagamento bancario né dimostra il trasferimento giuridico della proprietà. Le parti devono realizzare l'accordo nel mondo reale e adempiere agli eventuali obblighi applicabili; l'app non richiede documentazione interna.</p>
-    <h3>7. Indicatori economici</h3>
-    <p><strong>Entrata netta cumulata:</strong> entrate totali meno uscite totali registrate. <strong>Liquidità:</strong> capitale iniziale più entrate meno uscite registrate. <strong>Reddito ricorrente giornaliero netto:</strong> entrate ricorrenti giornaliere meno i costi ricorrenti, in proporzione alle quote quando applicabile. <strong>Reddito mensile previsto:</strong> reddito ricorrente giornaliero netto moltiplicato per 30; è una proiezione, non un incasso. <strong>Reddito mensile effettivo:</strong> flussi registrati nel mese in corso che corrispondono a entrate e uscite effettive. <strong>Patrimonio stimato:</strong> liquidità registrata più valore dichiarato degli asset posseduti, secondo le quote; non costituisce una perizia né una valutazione verificata.</p>
-    <p><strong>Avanzamento delle giornate:</strong> L’avanzamento della giornata non produce movimenti. I movimenti storici restano nello storico e devono essere confermati individualmente per contribuire ai risultati. Nessuna verifica bancaria è implicita; il registro online aggiornato è in collaudo.</p>
-    <h3>8. Classifica e vincitore</h3>
-    <p>La classifica reale ordina per rendimento netto di cassa percentuale: (entrate effettive confermate − uscite effettive confermate) ÷ capitale iniziale individuale × 100. Esempio: 100 € netti su 250 € = 40%; 200 € netti su 1.000 € = 20%. I risultati negativi sono inclusi; a pari percentuale arrotondata a due decimali si condivide la posizione. Né le previsioni né i valori residui stimati aumentano il punteggio. Il costo di un attivo riduce il rendimento di cassa anche se l’attivo conserva valore: il patrimonio stimato e il reddito ricorrente sono pertanto mostrati separatamente. I dati sono dichiarati dai concorrenti, non certificati da una banca. La classifica virtuale resta distinta.</p>
-    <h3>9. Accademia AI facoltativa</h3>
-    <p>L'Accademia è uno strumento di formazione finanziaria e imprenditoriale. Ogni opportunità concreta deve derivare da fonti effettivamente consultate e datate. La scheda comprende descrizione, link alla fonte originale, verifica della disponibilità, capitale necessario, costi, rischi motivati (basso, medio o alto), piano di sviluppo con azioni e tempi, scenari favorevole, intermedio e sfavorevole con possibili guadagni e perdite, ipotesi e limiti, una lezione economico-finanziaria specifica e link verificabili per approfondire. Non si inventano offerte, dati, rendimenti, probabilità, norme o fonti: in mancanza di verifica l'opportunità non è presentata come disponibile. Le indicazioni legali, fiscali e finanziarie devono basarsi su informazioni pertinenti e aggiornate. L'AI non è un consulente finanziario o legale abilitato e non garantisce guadagni; durante la beta sono escluse proposte e raccomandazioni su azioni quotate, ETF, obbligazioni e titoli di Stato. La teoria su questi strumenti può essere trattata solo in risposta a domande esplicite, senza indicazioni operative. La formazione riguarda esclusivamente l’opportunità proposta o la domanda del concorrente.</p>
-    <p>Le occasioni lecite monetizzabili comprendono bonus bancari, programmi invita un amico, cashback, incentivi e affiliazioni. Le schede richiedono identità verificata del promotore, regolamento ufficiale, riscontro indipendente, verifica legale, geografica e temporale, requisiti, esborsi e condizioni di incasso. Nessuna pubblicazione in caso di dubbio. Niente auto-inviti abusivi, account fittizi, anticipi a sconosciuti o credenziali condivise. Il bonus una tantum non è reddito ricorrente: in modalità reale conta soltanto l’importo effettivamente incassato, registrando separatamente i costi; in modalità virtuale ogni esito resta simulato. Il registro bonus consente una sola simulazione per offerta e concorrente; i costi diminuiscono il saldo virtuale e il partecipante può registrare uno scenario di incasso o mancato incasso solo dopo il periodo documentato. Non è attribuita una probabilità e il risultato non entra direttamente nella classifica.</p>
-    <h3>10. Opportunità condivise e disponibilità del mercato</h3>
-    <p>Per ogni gruppo beta di 10 concorrenti maturano quattro opportunità al giorno, cumulabili per 30 giorni (120 schede distinte, quando verificabili). Le ricerche privilegiano i profili con meno occasioni accessibili, la pubblicazione raggiunge tutti gli idonei. Se un’occasione viene rifiutata o persa per inattività resta conteggiata; una perdita indipendente dalla volontà del concorrente, confermata sulla base di evidenze, genera un recupero individuale. Nessuna garanzia di realizzazione o guadagno.</p>
-    <p>Il sistema previsto propone la stessa opportunità reale a tutti i concorrenti delle partite attive che soddisfano i requisiti oggettivi di accesso pertinenti (ad esempio capitale minimo dichiarato, area geografica, interesse e condizioni richieste dall'offerta), senza rivelare i profili, le conversazioni o i patrimoni individuali. L'ammissibilità tecnica non equivale a una valutazione professionale di adeguatezza. La condivisione non attribuisce esclusiva al primo concorrente e non riserva automaticamente l'opportunità.</p>
-    <p><strong>Rifiuta:</strong> archivia l'opportunità individualmente senza riproporla allo stesso giocatore. <strong>Standby:</strong> sospende la decisione per un massimo di sette giorni, senza bloccare gli altri concorrenti; allo scadere occorre rivalutare la disponibilità. <strong>Accetta:</strong> manifesta l'intenzione di realizzare l'operazione nel mondo reale entro i termini indicati, senza eseguire acquisti o pagamenti. Solo dopo l'effettiva operazione il giocatore registra l'attività o il movimento reale.</p>
-    <p>Se il mercato consente ulteriori partecipazioni, l'opportunità rimane disponibile per gli altri concorrenti idonei. Se fonti aggiornate o fatti verificati indicano che l'offerta è esaurita o non più accessibile, i concorrenti che non ne hanno beneficiato visualizzano lo stato <strong>Scaduta</strong>, con motivazione e data dell'ultima verifica; la lezione resta consultabile. Per chi ha già beneficiato dell'operazione rimane lo storico personale. Quando la disponibilità non è accertabile, lo stato è <strong>Da riverificare</strong>: non si dichiarano esaurimento o disponibilità senza riscontro. Il registro condiviso e gli aggiornamenti di stato sono in collaudo; la funzione sarà resa disponibile dopo la verifica delle fonti, delle autorizzazioni e dei costi della ricerca.</p>
-    <h3>11. Crediti, abbonamenti e costi</h3>
-    <p>Il gioco resta gratuito indipendentemente dall'utilizzo dell'Accademia. Per il servizio commerciale dell'AI sono previsti crediti personali a consumo e abbonamenti facoltativi, con saldo individuale, storico e ricarica. I costi AI non saranno ripartiti sugli altri concorrenti. I crediti per il servizio non sono capitale investibile. Prezzi, modalità di acquisto e rinnovo non sono ancora definitivi; il sistema commerciale sarà attivato solo dopo il collaudo.</p>
-    <h3>12. Riservatezza e correttezza</h3>
-    <p>Il quadro riepilogativo e le informazioni condivise della partita possono essere visibili ai concorrenti secondo le funzioni del gioco. Le conversazioni con l'Accademia e le idee private non devono essere divulgate ad altri giocatori. Non inserire credenziali, chiavi API o altre informazioni sensibili nelle descrizioni pubbliche. È vietato falsificare i dati o attribuirsi i risultati di un altro concorrente.</p>
-    <h3>13. Percorso e riconoscimenti</h3><p>Le tappe introduttive, i livelli e le revisioni settimanali sono indicatori personali di metodo, salvati su questo dispositivo. Non costituiscono valutazioni professionali, incentivi a spendere, premi economici o componenti della classifica.</p>
-    <h3>14. Aggiornamento del regolamento</h3>
-    <p>Le modifiche ufficiali sono decise dal titolare del progetto e pubblicate in una versione aggiornata. I giocatori possono proporre miglioramenti ma non modificare direttamente il regolamento. La versione di prova non costituisce un servizio di custodia, intermediazione o esecuzione di investimenti. I termini del servizio e l'informativa privacy per il lancio commerciale richiedono una verifica dedicata.</p>
-  </div>
-
-  <div class="panel">
+<h2>Regolamento di Wealthcraft</h2>
+<p class="note">Versione beta · 28 dicembre 2026</p>
+<h3>Perché giochiamo</h3>
+<p>Wealthcraft nasce per aiutarti a passare dalla mentalità di chi lavora esclusivamente per ricevere uno stipendio a quella di chi impara a impiegare denaro, tempo e competenze per costruire fonti di reddito. L'obiettivo è imparare a riconoscere opportunità concrete e costruire un patrimonio di attività produttive, con entrate ricorrenti che, nel tempo, possano contribuire a coprire parte delle spese quotidiane. Non è una promessa di rendimento, né un invito a rinunciare al lavoro o alle spese essenziali. Un attivo può perdere valore; un bene di uso personale può essere utile senza produrre reddito. Una passività, in contabilità, è un debito o un obbligo. Le lezioni quotidiane aiutano a distinguere questi concetti e a prendere decisioni consapevoli.</p>
+<h3>1. Accesso, pre-apertura e durata</h3>
+<p>Registrati con nickname, email confermata e password robusta (almeno 12 caratteri, maiuscola, minuscola, numero e simbolo). Non occorrono account esterni. Nei 30 giorni precedenti l'apertura puoi esplorare il sito e leggere le lezioni, ma non giocare. Le iscrizioni alla sessione rimangono aperte fino al giorno 40 incluso, compatibilmente con la capienza. I nuovi iscritti successivi attendono la prossima sessione. Ogni partecipante dispone di 180 giorni dal proprio ingresso, divisi in sei periodi personali di 30 giorni; chi entra all'ultimo giorno termina al giorno 219 della sessione. La beta è privata, gratuita e riservata a 10 invitati; apertura e rinnovi commerciali saranno autorizzati dal gestore.</p>
+<h3>2. Modalità virtuale e reale</h3>
+<p>Inizia con 500,00 € virtuali. I primi 30 giorni personali sono esclusivamente virtuali. Dal giorno 31 puoi continuare gratuitamente o passare alla modalità reale su scelta esplicita: il sistema te lo ripropone al giorno 31, 41, 51 e così via fino al 141, poi al 150. Nessuna penalità se rimani virtuale. Per passare al reale scegli un capitale iniziale tra 250,00 € e 1.000,00 €, una sola volta; il saldo virtuale rimane separato e non è convertibile. L'app non chiede versamenti del capitale, non custodisce soldi, non compra o vende per te. Non indebitarti per giocare.</p>
+<h3>3. Non essere schiavo del denaro, lascia che siano i soldi a lavorare per te</h3>
+<p>Costruisci sistemi, automazioni, attività delegabili o altri attivi produttivi. Considera margini, rischi, valore residuo e liquidità necessaria. Non si premia il lavoro prevalentemente a ore. Puoi realizzare modelli simili a quelli di altri concorrenti nel rispetto della legge, dei diritti e della riservatezza; non duplicare i movimenti contabili.</p>
+<h3>4. Simulazione e mercato virtuale</h3>
+<p>Ogni operazione deve partire da un annuncio e da un riferimento di mercato reali. I dati inseriti sono dichiarati dal concorrente e non equivalgono a una verifica. Gli esiti didattici (0%, 70%, 90% o 100% del comparabile) mostrano il rischio e non sono una previsione. I giocatori possono scambiare posizioni o quote virtuali, senza pagamenti veri. I consumatori simulati rappresentano normali acquirenti di beni d'uso e svago: possono comprare solo dopo almeno 48 ore di esposizione ai concorrenti, a un prezzo di riferimento controllato dal gestore e aggiornato. Non comprano sempre e non garantiscono la vendita. Sono identificati come simulati, non operano mai nel registro reale. Bonus, cashback, incentivi, affiliazioni e inviti remunerati sono esclusi dal gioco virtuale. Le collaborazioni virtuali non sono contratti.</p>
+<h3>5. Registro reale</h3>
+<p>Registra una sola volta gli incassi e gli esborsi effettivi, indicando importo, descrizione ed eventuale attività collegata. Tutti gli importi sono in euro a due decimali. L'app non richiede documenti, ma i dati restano autodichiarati; rispetta gli obblighi di documentazione e fiscali esterni. Le offerte di quote e partnership non eseguono pagamenti o trasferimenti giuridici. Le transazioni non si generano automaticamente al trascorrere dei giorni.</p>
+<h3>6. Indicatori e classifica</h3>
+<p>Liquidità = capitale iniziale + entrate − uscite. Il patrimonio stimato aggiunge il valore dichiarato degli attivi posseduti, secondo le quote; non è una perizia. Il reddito ricorrente previsto è una proiezione, quello effettivo comprende solo flussi registrati. La classifica reale considera il rendimento netto di cassa percentuale rispetto al capitale iniziale; le stime non fanno punteggio. I risultati negativi contano, a pari percentuale si condivide la posizione. La classifica virtuale è separata e considera missioni e risultati su input controllati. Confronta anche il giorno personale, perché gli iscritti possono essere in fasi diverse.</p>
+<h3>7. Accademia AI e opportunità</h3>
+<p>Le proposte devono essere lecite, concrete, attuali, geograficamente attuabili e supportate da fonti consultabili. Devono distinguere costi, capitale, tempi, rischi e scenari di utile e perdita, con una lezione pertinente. Le proposte compatibili sono condivise tra gli idonei considerando modalità, luogo, capitale libero, condizioni e disponibilità. Il sistema privilegia chi ha avuto meno occasioni concretamente sfruttabili; i livelli superiori ampliano la ricerca. Nell'arco della sessione ogni concorrente deve poter trovare occasioni di crescita, senza promessa di reddito. La ricerca non crea proposte fittizie né forza operazioni quando non esistono. Le opportunità non utilizzabili per cause di mercato vengono indicate come scadute e possono generare un recupero; il rifiuto o l'inattività del concorrente non generano recupero. Standby dura fino a sette giorni, non riserva nulla. Accetta significa intenzione, non acquisto. L'AI non è un consulente abilitato; niente raccomandazioni operative su azioni, ETF, obbligazioni o titoli di Stato nella beta. La teoria su questi strumenti è ammessa solo per domande esplicite. I bonus reali richiedono promotore e termini ufficiali, verifica indipendente, condizioni e costi; conta solo l'incasso realmente ottenuto.</p>
+<h3>8. Pacchetti facoltativi</h3>
+<p>Il gioco è gratuito, l'Accademia commerciale è facoltativa. Virtuale 3,99 € (3 domande/giorno, solo virtuale); Essential 9,99 € (5, nessuna barriera di capitale o modalità); Plus 14,99 € (7, modalità reale); Pro 24,99 € (10, reale e almeno 300,00 € di capitale dichiarato al primo acquisto); Ultra 49,99 € (25, reale e almeno 500,00 € al primo acquisto). Il capitale comprende liquidità e valore dichiarato degli attivi immobilizzati, non denaro preso a prestito. Questi requisiti tutelano la capacità di investire: acquista solo servizi sostenibili, senza sottrarre denaro alle necessità. Tutti includono analisi economica personale e pianificazione; i prezzi sono mensili indicativi per il lancio commerciale. Nella beta non si effettuano acquisti. Le domande hanno un limite di 2.000 caratteri e risposte sintetiche approfondibili; le quote giornaliere sono indicate nell'app.</p>
+<h3>9. Lezioni quotidiane</h3>
+<p>Una lezione breve sugli attivi, sulla gestione della liquidità o sull'imprenditorialità viene resa disponibile ogni giorno dalla pre-apertura. Ogni lezione collega una fonte istituzionale o universitaria; i casi pratici sono esercizi e non offerte. Non è necessario acquistare l'Accademia per accedervi.</p>
+<h3>10. Correttezza, sicurezza e aggiornamenti</h3>
+<p>Non inventare risultati né condividere password o credenziali. Le conversazioni e le idee private non vengono condivise con altri concorrenti. Il titolare decide le modifiche ufficiali. Prima del lancio commerciale saranno completati termini, privacy, aspetti fiscali, autorizzazioni e procedure di controllo. L'app è uno strumento educativo e contabile, non un intermediario o una banca.</p>
+</div>
+<div class="panel">
     <h2>Gestione dati</h2>
     <button id="exportDataButton" class="secondary" onclick="exportData()">Esporta snapshot dei dati caricati (JSON)</button>
     <button id="resetTransactionsButton" class="danger" onclick="resetTransactions()">Azzera movimenti locali</button>
@@ -1007,7 +995,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
   </div>
 </section>
 
-</main>
+<section id="dailyLessons" class="hidden"><div class="panel"><h2>Costruisci i tuoi attivi</h2><p id="wcLessonPhase" class="note"></p><h3 id="wcLessonTitle"></h3><p id="wcLessonText"></p><p id="wcLessonExercise"></p><a id="wcLessonSource" target="_blank" rel="noopener noreferrer"></a><p class="note">Formazione gratuita · nessuna promessa di guadagno</p></div></section></main>
 <dialog id="realChoice" class="forge-choice" aria-labelledby="realChoiceTitle">
  <h2 id="realChoiceTitle">Il prossimo passo è una tua scelta</h2>
  <p id="realChoiceIntro">Hai completato i primi 30 giorni virtuali. Vuoi valutare la modalità reale?</p>
@@ -1144,6 +1132,8 @@ async function ensureGameAssignment() {
       status.textContent = "Prima di giocare devi confermare il tuo indirizzo email. Controlla la posta e clicca sul link ricevuto.";
       return;
     }
+    const phase=await sbClient.rpc("pi_wc_session_phase");
+    if(!phase.error&&["waiting","preopen"].includes(phase.data?.phase)){status.textContent=phase.data.phase==="preopen"?"Pre-apertura: puoi leggere le lezioni; il gioco non è ancora iniziato.":"Data di apertura non ancora autorizzata.";return;}
     const assigned = await sbClient.rpc("pi_assign_game", {p_preferred_game_id: onlineGameId || null});
     if(sbUser?.id!==userId)return;
     if (assigned.error || !assigned.data) {
@@ -1355,7 +1345,7 @@ async function loadOnlineGame(silent = false) {
     if (!silent) alert("Caricamento online non riuscito: "+failed.error.message);
     return;
   }
-  state.day=Number(game.data.current_day||1);
+  state.day=Number(trainingState?.day||game.data.current_day||1);
   gameParticipants=(members.data||[]).map(m=>({id:m.user_id,role:m.role,nickname:"Concorrente"}));
   const profileResult=await sbClient.from("pi_profiles").select("user_id,display_name").in("user_id",gameParticipants.map(p=>p.id));
   if(sbUser?.id!==userId||onlineGameId!==gameId||generation!==onlineLoadGeneration)return;
@@ -1417,7 +1407,7 @@ function save() {
 
 function money(value) {
   return Number(value || 0).toLocaleString("it-IT", {
-    style:"currency", currency:"EUR"
+    style:"currency", currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2
   });
 }
 
@@ -1455,7 +1445,7 @@ function wcVerifiedOpportunity(o){
 }
 function oppRender(rows,userId){
   const root=document.getElementById("oppFeed");root.replaceChildren();
-  rows=Array.isArray(rows)?rows.filter(entry=>CF_OPP_CATEGORIES.includes(entry?.opportunity?.category)&&wcVerifiedOpportunity(entry.opportunity)):[];
+  rows=Array.isArray(rows)?rows.filter(entry=>CF_OPP_CATEGORIES.includes(entry?.opportunity?.category)&&(entry?.opportunity?.category!=="bonus"||trainingState?.real===true)&&wcVerifiedOpportunity(entry.opportunity)):[];
   forgeOpportunityRows=rows;assignedLessons=contextLessons(rows);renderLearning();updateHomeOpportunities(rows);
   rows=filterForgeRows(rows,document.getElementById("forgeFilter").value,document.getElementById("forgeSector").value);document.getElementById("forgeFilterStatus").textContent=rows.length+" di "+forgeOpportunityRows.length+" schede";
   if(!rows.length){root.append(oppNode("p",forgeOpportunityRows.length?"Nessuna scheda corrisponde ai filtri.":"Nessuna opportunità verificata assegnata al tuo profilo. Le proposte non vengono inventate quando mancano fonti."));return;}
@@ -1494,7 +1484,6 @@ function oppRender(rows,userId){
     const links=oppNode("details");links.append(oppNode("summary","Fonti e approfondimenti"));
     for(const src of state==="available"?[ {url:v.terms_url,title:"Regolamento ufficiale"},{url:v.identity_url,title:"Riscontro indipendente"} ]:[]){const a=oppLink(src.url,src.title||src.url);if(a)links.append(a);}
     card.append(links);
-    if(o.category==="bonus"&&trainingState&&!trainingState.real&&!trainingState.ended&&state==="available"&&entry.eligible&&!entry.market_blocked_at&&![ "rejected","realized" ].includes(decision)){const done=trainingState.bonuses?.some(b=>b.opportunity_id===o.id);const btn=oppNode("button",done?"Bonus già nel registro virtuale":"Avvia bonus virtuale","secondary");btn.type="button";btn.disabled=!!done;btn.onclick=async()=>{if(!confirm("Solo simulazione: esborsi virtuali "+money(v.required_spend_eur+v.other_cost_eur)+", orizzonte "+v.payout_days+" giorni. Hai letto i requisiti e il regolamento? Nessun conto verrà aperto."))return;await trainingCall("bonus_start",{opportunity_id:o.id,confirm:true});showSection("training");document.getElementById("trainingBonusPanel").scrollIntoView({block:"start"});};card.append(btn);}
     if(o.category!=="bonus"&&cfTrainingMode()&&state==="available"&&entry.eligible&&!entry.market_blocked_at){const vb=oppNode("button","Esercitati con questa opportunità","secondary");vb.type="button";vb.onclick=()=>trainingOpenOpportunity(o);card.append(vb);}
     if(cfRealWrite()&&decision!=="rejected"&&decision!=="realized"&&!entry.market_blocked_at){
       const actions=oppNode("div",undefined,"opp-actions");
@@ -1527,7 +1516,7 @@ async function loadOpportunities(silent=false){
     if(version!==oppLoadVersion||sbUser?.id!==userId)return;
     if(result.error)throw result.error;
     const q=quota.data;const qp=document.getElementById("oppProgress");
-    if(qp){if(!quota.error&&q&&Number.isInteger(q.published)&&Number.isInteger(q.target_today)){qp.textContent="Gruppo: "+q.published+" / "+q.target_today+" opportunità maturate; obiettivo mensile "+q.month_target+". Da recuperare: "+Math.max(0,q.target_today-q.published)+". Le tue occasioni: "+q.personal_received+". Sostituzioni in attesa: "+q.personal_recovery+".";}else qp.textContent="Quota non disponibile; nessuna occasione verrà inventata."; }
+    if(qp){if(!quota.error&&q&&Number.isInteger(q.published)&&Number.isInteger(q.target_today)){qp.textContent="Occasioni ricevute nel periodo: "+q.personal_received+". Sostituzioni in attesa: "+q.personal_recovery+". Nessuna scheda inventata per colmare un conteggio.";}else qp.textContent="Quota non disponibile; nessuna occasione verrà inventata."; }
     const snapshot=JSON.stringify(result.data);
     if(snapshot!==oppLastSnapshot || !silent){oppRender(result.data,userId);oppLastSnapshot=snapshot;status.textContent="Elenco aggiornato. Le occasioni scadute e le lezioni rimangono nello storico.";}
   }catch(e){if(version===oppLoadVersion&&sbUser?.id===userId){document.getElementById("oppFeed").replaceChildren();forgeOpportunityRows=[];document.getElementById("forgeFilterStatus").textContent="";assignedLessons=[];renderLearning();updateHomeOpportunities(null);status.textContent="Archivio non ancora disponibile o collegamento non riuscito. Riprova più tardi.";oppLastSnapshot="";}}
@@ -1556,7 +1545,7 @@ async function oppDecide(id,action,userId){
   await loadOpportunities();
 }
 
-const sectionLabels={training:"Impresa virtuale",dashboard:"Home",activities:"Impresa · Attività",transactions:"Impresa · Movimenti",market:"Impresa · Quote e partnership",academy:"Accademia AI",ranking:"Classifica",account:"Profilo",rules:"Regolamento"};
+const sectionLabels={training:"Impresa virtuale",dashboard:"Home",activities:"Impresa · Attività",transactions:"Impresa · Movimenti",market:"Impresa · Quote e partnership",academy:"Accademia AI",ranking:"Classifica",account:"Profilo",rules:"Regolamento",dailyLessons:"Lezione del giorno"};
 function showSection(id) {
   if(["activities","transactions","market"].includes(id)&&!cfRealMode())id="training";
   if(!Object.hasOwn(sectionLabels,id))return;
@@ -1569,7 +1558,8 @@ function showSection(id) {
   document.querySelectorAll("[data-impresa]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.impresa===id)));
   document.getElementById("pageTitle").textContent=sectionLabels[id];
   window.scrollTo({top:0,behavior:"instant"});
-  if(id==="academy"){loadOpportunities();refreshQuestionQuota();}
+  if(id==="dailyLessons")refreshDailyLesson();
+  if(id==="academy"){loadOpportunities();refreshQuestionQuota();refreshPlanEligibility();}
   if(id==="training"&&sbUser&&onlineGameId&&Date.now()-trainingLoadedAt>30000)trainingCall("status",{},true);
   if(id==="dashboard"&&sbUser&&onlineGameId&&!oppLoading)loadOpportunities(true);
 }
@@ -1710,7 +1700,7 @@ async function sendAIMessage() {
   const input=document.getElementById("aiMessage"),status=document.getElementById("aiStatus"),conversation=document.getElementById("aiConversation");
   const message=input.value.trim();
   if(quotaSending||quotaLoading||quotaRemaining===null||quotaRemaining<=0)return;
-  if(!message||message.length>4000){status.textContent="Scrivi una domanda valida (massimo 4.000 caratteri).";return;}
+  if(!message||message.length>2000){status.textContent="Scrivi una domanda valida (massimo 2.000 caratteri).";return;}
   if(CF_QUOTA_PREVIEW){
     quotaRemaining--;renderQuota();input.value="";
     status.textContent="Domanda dimostrativa registrata. Nessuna risposta AI o spesa: "+quotaRemaining+" disponibili.";
@@ -2377,9 +2367,13 @@ const WC_COMMERCIAL_PLANS=Object.freeze([
  {name:"Pro",price:24.99,questions:10,checks:70,opportunities:4,benefit:"Analisi più approfondita del portafoglio"},
  {name:"Ultra",price:49.99,questions:25,checks:150,opportunities:5,benefit:"Business plan, studio della concorrenza, scenari e report strategici previsti"}
 ]);
+const wcPlanRequirements={"Virtuale":"Nessun requisito; solo modalità virtuale.","Essential":"Nessuna barriera.","Plus":"Modalità reale.","Pro":"Modalità reale e capitale almeno 300,00 € al primo acquisto.","Ultra":"Modalità reale e capitale almeno 500,00 € al primo acquisto."};
+const wcPlanKeys={"Virtuale":"virtual","Essential":"essential","Plus":"plus","Pro":"pro","Ultra":"ultra"};
+let wcEligibility=null;
+async function refreshPlanEligibility(){if(!sbClient||!sbUser)return;const user=sbUser.id;const r=await sbClient.rpc("pi_wc_plan_eligibility");if(sbUser?.id===user&&!r.error){wcEligibility=r.data;renderCommercialPlans();}}
 function renderCommercialPlans(){
  const root=document.getElementById("wcCommercialPlans");root.replaceChildren();
- for(const p of WC_COMMERCIAL_PLANS){const card=oppNode("article",undefined,"wc-plan");card.append(oppNode("h4",p.name),oppNode("strong",money(p.price)+"/mese"),oppNode("p",p.questions+" domande al giorno"),oppNode("p",p.checks+" verifiche online al mese"),oppNode("p",p.opportunities+" occasioni al giorno per 10 iscritti al piano, cumulabili nel mese quando verificabili"),oppNode("p",p.benefit,"note"));root.append(card);}
+ for(const p of WC_COMMERCIAL_PLANS){const card=oppNode("article",undefined,"wc-plan");card.append(oppNode("h4",p.name),oppNode("strong",money(p.price)+"/mese"),oppNode("p",p.questions+" domande al giorno"),oppNode("p",p.checks+" verifiche online al mese"),oppNode("p","Accesso a opportunità verificate secondo profilo e disponibilità"),oppNode("p",p.benefit,"note"),oppNode("p",wcPlanRequirements[p.name],"note"),oppNode("p",wcEligibility&&wcEligibility[wcPlanKeys[p.name]]===false?"Requisiti non ancora soddisfatti":"Non acquistabile in beta","note"));root.append(card);}
 }
 function personalPlan(mode,balance,net,positions=0){
  if(mode==="unavailable"||!Number.isFinite(balance)||!Number.isFinite(net))return ["Accedi alla partita e attendi il caricamento del registro."];
@@ -2507,24 +2501,12 @@ function prepareTrainingTutor(p){
  input.value="Analizza questo esercizio virtuale, senza presumere una vendita reale: "+String(p.title).slice(0,120)+". Prezzo dichiarato "+money(p.price)+", costi "+money(p.costs)+", comparabile dichiarato "+money(p.benchmark)+", esito simulato "+money(p.outcome)+". Quali ipotesi e costi dovrei verificare, come valuto il rischio e quali competenze posso migliorare? Distingui sempre fatti verificati da ipotesi.";
  showSection("academy");academyTab("formazione");document.getElementById("aiStatus").textContent="Bozza dal laboratorio virtuale: nessun dato inviato. Modifica prima dell'invio quando il servizio sarà attivo.";input.focus();
 }
-function trainingRenderBonuses(s){
- const root=document.getElementById("trainingBonuses");root.replaceChildren();
- if(!s?.bonuses?.length){root.append(tNode("p","Nessun bonus simulato nel registro."));return;}
- for(const b of s.bonuses){
-  const c=trainingPanel(b.title,b.status==="open"?"In simulazione":"Scenario concluso");
-  const due=new Date(Date.parse(b.opened_at)+b.payout_days*86400000);
-  c.append(tNode("p","Esborso "+formatVirtual(b.cost)+" · incasso potenziale "+formatVirtual(b.expected_gross)),tNode("p","Scenario positivo "+formatVirtual(Number(b.expected_gross)-Number(b.cost))+" · scenario negativo "+formatVirtual(-Number(b.cost)),"note"));
-  if(b.status==="open"){c.append(tNode("p","Esito registrabile dal "+oppDate(due)+". Nessuna probabilità attribuita ai due scenari.","note"));if(!s.real&&!s.ended){c.append(tButton("Simula condizioni rispettate",()=>trainingCall("bonus_close",{id:b.id,scenario:"conditions_met"}),Date.now()<due.getTime()),tButton("Simula mancato incasso",()=>trainingCall("bonus_close",{id:b.id,scenario:"conditions_failed"}),Date.now()<due.getTime()));}}
-  else c.append(tNode("p","Esito simulato: "+formatVirtual(b.outcome)+" · margine "+formatVirtual(Number(b.outcome)-Number(b.cost))+" (prima delle imposte)","note"));
-  oppDetail(c,"Lezione dall’opportunità",b.lesson);root.append(c);
- }
-}
 function trainingRenderPositions(s){
  const root=document.getElementById("trainingPositions");root.replaceChildren();
  if(!s?.positions?.length){root.append(tNode("p","Nessuna operazione virtuale registrata."));return;}
  const writable=!s.real&&!s.ended;
  for(const p of s.positions){
-  const c=trainingPanel(p.title,p.status==="open"?"In portafoglio":p.status==="transferred"?"Ceduta a un concorrente (virtuale)":"Esito simulato concluso");
+  const c=trainingPanel(p.title,p.status==="open"?"In portafoglio":p.consumer_sale?"Ceduta a consumatore simulato":p.status==="transferred"?"Ceduta a un concorrente (virtuale)":"Esito simulato concluso");
   c.append(tNode("p","Quota virtuale posseduta: "+Number(p.share_pct||100)+"% · Prezzo "+formatVirtual(p.price)+" · costi "+formatVirtual(p.costs)+" · riferimento di mercato dichiarato "+formatVirtual(p.benchmark)));
   c.append(tNode("p",(p.opportunity_id?"Annuncio collegato al radar; valori trascritti dal concorrente.":"Opportunità personale: fonti autodichiarate, non verificate dal sistema.")+" Nessuna disponibilità o vendita garantita.","note"));
   tLink(c,p.source_url,"Fonte annuncio");c.append(document.createTextNode(" · "));tLink(c,p.comparable_url,"Comparabile di mercato");
@@ -2572,7 +2554,7 @@ function renderTraining(){
  document.getElementById("realDashboard").classList.toggle("hidden",!real);
  document.getElementById("trainingMode").textContent=!s?"WEALTHCRAFT · FORMAZIONE":s.ended?"PERCORSO CONCLUSO":real?"WEALTHCRAFT · REALE":s.day<=30?"WEALTHCRAFT · FORMAZIONE":"WEALTHCRAFT · VIRTUALE";
  document.getElementById("trainingHomeDay").textContent=s?"Giorno "+s.day+" / 180":"30 giorni iniziali";
- document.getElementById("trainingHomeBalance").textContent=s?formatVirtual(s.balance):"500 € virtuali";
+ document.getElementById("trainingHomeBalance").textContent=s?formatVirtual(s.balance):"500,00 € virtuali";
  document.getElementById("trainingHomeNext").textContent=!s?"Accedi alla partita per iniziare: nessun investimento necessario.":s.ended?"Il percorso è concluso. Consulta il tuo storico.":s.day<=30?"La modalità reale si sblocca dal giorno 31.":"Puoi continuare virtualmente o scegliere la modalità reale quando sei pronto.";
  document.getElementById("trainingBalance").textContent=s?formatVirtual(s.balance):"—";
  document.getElementById("trainingDay").textContent=s?"Giorno personale "+s.day+" / 180":"Accesso richiesto";
@@ -2590,7 +2572,7 @@ function renderTraining(){
  if(document.getElementById("trainingPositions").dataset.snapshot!==snapshot){
   document.getElementById("trainingPositions").dataset.snapshot=snapshot;trainingRenderPositions(s);trainingRenderMarket(s);trainingRenderMissions(s);
  }
- trainingRenderBonuses(s);
+ document.querySelectorAll('input[name="oppInterest"][value="bonus"]').forEach(e=>{e.disabled=!real;e.closest("label").hidden=!real;if(!real)e.checked=false;});
  renderTrainingRanking();
  document.getElementById("trainingRealRanking").classList.toggle("hidden",!real);
  const filter=document.getElementById("forgeFilter");for(const option of filter.options)if(["standby","accepted"].includes(option.value))option.disabled=!real;
@@ -2637,6 +2619,17 @@ document.getElementById("realChoice").addEventListener("cancel",e=>{e.preventDef
 
 
 document.getElementById("transactionList").addEventListener("click",event=>{const button=event.target.closest("[data-confirm-transaction]");if(button)confirmLegacy(button.dataset.confirmTransaction);});
+const wcDailyLessons=[["Il denaro ha una destinazione", "Prima di pensare a un affare, scrivi entrate, spese indispensabili e risparmio disponibile. Separa il denaro necessario alla vita quotidiana dal capitale che puoi rischiare.", 0], ["Attivo e passività", "Un attivo è una risorsa con valore economico; un debito è un obbligo. Un bene produttivo può generare ricavi, ma anche costi e perdite.", 1], ["Spesa non è sinonimo di debito", "Acquistare un bene di consumo riduce la liquidità; contrarre un prestito crea anche un obbligo da rimborsare. Distingui utilità, costo e debito.", 1], ["Liquidità prima di tutto", "Un patrimonio elevato non significa avere contante. Prima di acquistare, stima quando potrai nuovamente disporre dei soldi.", 1], ["Il budget personale", "Elenca le spese mensili, incluse quelle annuali ripartite per mese; osserva quanto rimane senza comprimere i bisogni essenziali.", 0], ["Ricavo e profitto", "Non chiamare profitto l'intero incasso. Sottrai costi di acquisto, vendita, gestione e oneri applicabili.", 1], ["Costi fissi e variabili", "Distingui i costi che restano anche senza vendere da quelli che aumentano con le vendite.", 2], ["Il punto di pareggio", "Dividi i costi fissi per il margine unitario positivo: ottieni le unità da vendere per coprire i costi.", 2], ["Stima prudente", "Per una stessa attività scrivi tre scenari: nessuna vendita, domanda moderata e domanda favorevole; non assegnare probabilità inventate.", 3], ["Tempo di rientro", "Calcola dopo quanto tempo gli incassi stimati recuperano l'esborso iniziale, includendo eventuali ritardi.", 3], ["Valore residuo", "Un bene può conservare un valore di rivendita, ma questo non è cassa fino alla conclusione della vendita.", 1], ["Prezzi di mercato", "Confronta offerte realmente comparabili per stato, quantità, consegna e commissioni. Non scambiare il prezzo richiesto per quello pagato.", 3], ["Fondo per imprevisti", "Proteggi le somme necessarie alle emergenze: un affare non deve compromettere bollette, casa o salute.", 0], ["Entrate ricorrenti", "Un contratto o un processo può generare incassi ripetuti. Misura i costi ricorrenti e la possibilità di interruzione.", 1], ["Debito e solvibilità", "Un debito non è reddito. Verifica scadenze e flussi prima di impegnare capitale.", 1], ["La domanda dei clienti", "Descrivi chi compra, quale bisogno soddisfi e perché il cliente dovrebbe preferire l'offerta.", 3], ["Un piccolo test", "Prima di aumentare l'impegno, prova la fattibilità con una simulazione e un piano di costi e vendite.", 3], ["Scorte ferme", "Un prodotto invenduto immobilizza capitale. Confronta il possibile margine con il tempo di giacenza.", 1], ["Delega e automazione", "Valuta il costo di delegare e la qualità del servizio; non confondere automazione con assenza di lavoro o responsabilità.", 3], ["Commissioni nascoste", "Nel margine unitario includi spedizione, resi, commissioni e ogni costo conosciuto.", 2], ["Diversifica il rischio", "Non impegnare tutto il capitale in un'unica operazione. Mantieni spazio per imprevisti e confronta scenari.", 3], ["Il valore del tempo", "Anche un progetto redditizio può richiedere troppo lavoro. Stima tempo operativo, deleghe e manutenzione.", 3], ["Controllo delle fonti", "Verifica identità e condizioni ufficiali; non dare password o codici e non procedere per paura di perdere l'occasione.", 4], ["La falsa urgenza", "Una scadenza commerciale non giustifica un controllo superficiale. Ferma la decisione se non puoi verificare il venditore.", 4], ["Pianifica una spesa futura", "Scegli una spesa periodica concreta e trasformala in un obiettivo di risparmio realistico.", 0], ["Profitto e cassa", "Le vendite a credito o le stime di valore non sono denaro incassato. Tieni distinti conto economico e flusso di cassa.", 1], ["Il piano di sviluppo", "Specifica risorse necessarie, costi, clienti, tempi e criteri per interrompere un progetto non sostenibile.", 3], ["Rivedi le spese ricorrenti", "Controlla gli abbonamenti e i costi che non usi; mantieni quelli utili. Non rinunciare a necessità essenziali.", 0], ["Crescita sostenibile", "Reinvestire tutto può creare una crisi di cassa. Prima accantona spese, impegni e margine di sicurezza.", 1], ["Il tuo piano di 30 giorni", "Scegli un obiettivo misurabile, una verifica settimanale e un limite di capitale. Il risultato non è garantito.", 3]];
+const wcLessonSources=[["Banca d’Italia — Pianificazione", "https://economiapertutti.bancaditalia.it/aree-tematiche/risparmio-e-investimenti/la-pianificazione/index.html"], ["OpenStax (Rice University) — Entrepreneurship, bilanci e flussi", "https://openstax.org/books/entrepreneurship/pages/9-4-developing-startup-financial-statements-and-projections"], ["U.S. Small Business Administration — Punto di pareggio", "https://www.sba.gov/counseling/plan-your-business/break-even-point-calculator/"], ["OpenStax (Rice University) — Entrepreneurship, business plan", "https://openstax.org/books/entrepreneurship/pages/11-4-the-business-plan"], ["Banca d’Italia — Parola di finanza", "https://economiapertutti.bancaditalia.it/strumenti/giochi/documenti/Libricino_delle_parole_Parola_di_finanza.pdf"]];
+async function refreshDailyLesson(){
+ let s=null;try{if(sbClient){const r=await sbClient.rpc("pi_wc_session_phase");if(!r.error)s=r.data;}}catch{}
+ const day=Number(s?.lesson_day||0),index=(Math.max(1,day)-1)%wcDailyLessons.length,cycle=Math.floor((Math.max(1,day)-1)/wcDailyLessons.length),lesson=wcDailyLessons[index],source=wcLessonSources[lesson[2]];
+ document.getElementById("wcLessonPhase").textContent=day?"Lezione "+day+(s.phase==="preopen"?" · pre-apertura":" · percorso"):"Anteprima · data di apertura non ancora definita";
+ document.getElementById("wcLessonTitle").textContent=lesson[0];document.getElementById("wcLessonText").textContent=lesson[1];
+ document.getElementById("wcLessonExercise").textContent=cycle?["Applica il concetto al tuo ultimo movimento.","Rivedi il piano in uno scenario sfavorevole.","Confronta un caso della tua quotidianità.","Individua un costo trascurato.","Aggiorna il tuo obiettivo mensile.","Spiega il concetto con parole tue.","Rivedi una decisione passata."][(cycle-1)%7]:"Esercizio: annota un esempio personale e una decisione che potresti migliorare.";
+ const a=document.getElementById("wcLessonSource");a.href=source[1];a.textContent=source[0];
+}
+
 renderCommercialPlans();
 academyTab("opportunita");
 renderQuota();
