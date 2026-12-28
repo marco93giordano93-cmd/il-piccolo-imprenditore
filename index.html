@@ -999,7 +999,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
 <p>Una lezione breve sugli attivi, sulla gestione della liquidità o sull'imprenditorialità viene resa disponibile ogni giorno dalla pre-apertura. Ogni lezione collega una fonte istituzionale o universitaria; i casi pratici sono esercizi e non offerte. Non è necessario acquistare l'Accademia per accedervi.</p>
 <h3>10. Invita un amico e continuità del percorso</h3><p>Le segnalazioni sono volontarie, singole e non sostituiscono le regole di accesso; non si accumulano premi multilivello. Nessun premio in beta. In futuro, solo a fronte di un primo acquisto confermato, terminato il periodo di rimborso e rispettati i termini definitivi, potrà essere riconosciuto un credito AI di 1,00 €, non convertibile in denaro e revocabile in caso di rimborso. Dopo i 180 giorni, Growth permette di conservare un piano di sviluppo personale senza riaprire la classifica conclusa. L'estensione del registro economico e le nuove sessioni commerciali richiederanno un collaudo dedicato.</p>
 <h3>11. Correttezza, sicurezza e aggiornamenti</h3>
-<p>Non inventare risultati né condividere password o credenziali. Le conversazioni e le idee private non vengono condivise con altri concorrenti. Il titolare decide le modifiche ufficiali. Prima del lancio commerciale saranno completati termini, privacy, aspetti fiscali, autorizzazioni e procedure di controllo. L'app è uno strumento educativo e contabile, non un intermediario o una banca.</p>
+<p>Non inventare risultati né condividere password o credenziali. Le conversazioni e le idee private non vengono condivise con altri concorrenti. Per la valutazione della beta il sistema registra unicamente il giorno di attività del concorrente (una registrazione al giorno), senza profili di navigazione; il gestore vede dati aggregati. Il titolare decide le modifiche ufficiali. Prima del lancio commerciale saranno completati termini, privacy, aspetti fiscali, autorizzazioni e procedure di controllo. L'app è uno strumento educativo e contabile, non un intermediario o una banca.</p>
 </div>
 <div class="panel">
     <h2>Gestione dati</h2>
@@ -1104,9 +1104,10 @@ async function connectSupabase() {
 }
 
 // Business beta: no payments, no personal data in local storage, scoped server calls.
-let wcBusinessRevision=0,wcBusinessData=null;
+let wcBusinessRevision=0,wcBusinessData=null,wcLastActive="";
+function wcRecordActivity(user){const key=user+":"+new Date().toLocaleDateString("en-CA",{timeZone:"Europe/Rome"});if(wcLastActive===key||!sbClient)return;wcLastActive=key;sbClient.rpc("pi_wc_mark_active").then(r=>{if(r.error&&wcLastActive===key)wcLastActive="";}).catch(()=>{if(wcLastActive===key)wcLastActive="";});}
 function wcClearBusiness(){
- wcBusinessRevision++;wcBusinessData=null;
+ wcBusinessRevision++;wcBusinessData=null;wcLastActive="";
  for(const id of ["wcBusinessPanel","wcAdminPanel","wcReferralPanel","wcGrowthPanel"])document.getElementById(id).hidden=true;
  for(const id of ["wcGoal","wcReferralCode","wcReferralInput","wcGrowthGoal","wcGrowthAction","wcGrowthReview","wcScore","wcWilling"])document.getElementById(id).value="";
  document.getElementById("wcPreference").value="unsure";document.getElementById("wcBusinessStatus").textContent="";
@@ -1148,7 +1149,7 @@ async function wcLoadAdmin(){
  try{const r=await sbClient.rpc("pi_wc_admin_report",{p_month:month+"-01"});if(sbUser?.id!==u||document.getElementById("wcAdminMonth").value!==month)return;if(r.error||!r.data){root.replaceChildren();plans.replaceChildren();note.textContent="Report non disponibile o accesso non autorizzato.";return;}
  const a=r.data;root.replaceChildren();plans.replaceChildren();
  const metric=(label,value)=>{const el=oppNode("div",undefined,"metric");el.append(oppNode("small",label),oppNode("strong",String(value)));root.append(el);};
- metric("Partecipanti",a.participants);metric("Schede distinte",a.opportunities);metric("Verifiche archiviate",a.archived_checks);metric("Distribuzioni",a.delivery_count);metric("Esiti dichiarati / controllati",a.declared_outcomes+" / "+a.verified_outcomes);metric("Valutazione beta",a.feedback_average??"—");metric("Disponibili a pagare",a.willing_to_pay+" · risposte con punteggio "+a.feedback_count);metric("AI contabilizzata (USD)",(Number(a.ai_usd_settled_micros||0)/1000000).toFixed(4));metric("AI riserve non chiuse (USD)",(Number(a.ai_usd_reserved_unsettled_micros||0)/1000000).toFixed(4));metric("Costi comuni registrati",money(Number(a.unallocated_cost_cents||0)/100));
+ metric("Partecipanti",a.participants);metric("Attivi nel mese",a.monthly_active);metric("Rientro giorni 30–36",a.active_day_30+" / "+a.matured_30+" (osservazione disponibile)");metric("Schede distinte",a.opportunities);metric("Verifiche archiviate",a.archived_checks);metric("Distribuzioni",a.delivery_count);metric("Esiti dichiarati / controllati",a.declared_outcomes+" / "+a.verified_outcomes);metric("Valutazione beta",a.feedback_average??"—");metric("Disponibili a pagare",a.willing_to_pay+" · risposte con punteggio "+a.feedback_count);metric("AI contabilizzata (USD)",(Number(a.ai_usd_settled_micros||0)/1000000).toFixed(4));metric("AI riserve non chiuse (USD)",(Number(a.ai_usd_reserved_unsettled_micros||0)/1000000).toFixed(4));metric("Costi comuni registrati",money(Number(a.unallocated_cost_cents||0)/100));
  for(const p of a.plans||[]){const c=oppNode("div",undefined,"item");c.append(oppNode("strong",p.plan==="free"?"Gratuito":p.plan.toUpperCase()),oppNode("p","Paganti contabilizzati nel mese: "+p.payers+" · incassi netti IVA e commissioni "+money(Number(p.net_receipts)/100)),oppNode("p","Costi diretti registrati "+money(Number(p.assigned_costs)/100)+" · contributo parziale "+money((Number(p.net_receipts)-Number(p.assigned_costs))/100),"note"));plans.append(c);}
  note.textContent="Voci di costo inserite: "+a.recorded_expense_count+". I margini parziali escludono costi comuni, voci mancanti e riconciliazioni; non sono utili né ricavi maturati.";
  }catch{if(sbUser?.id===u)note.textContent="Connessione non disponibile.";}
@@ -2525,7 +2526,7 @@ async function trainingCall(action="status",data={},silent=false){
   const {data:result,error}=await sbClient.rpc("pi_cf_training",{p_game:game,p_action:action,p_data:data});
   if(revision!==trainingRevision||sbUser?.id!==actor||onlineGameId!==game)return false;
   if(error||!result||!Array.isArray(result.positions)){if(!silent||!trainingState)document.getElementById("trainingNotice").textContent=error?.message||"Registro virtuale non disponibile."; if(action==="status"){trainingState=null;ledgerReady=false;renderTraining();}return false;}
-  trainingState=result;if(!cfRealMode())ledgerReady=false;trainingLoadedAt=Date.now();renderTraining();
+  trainingState=result;if(!result.ended)wcRecordActivity(actor);if(!cfRealMode())ledgerReady=false;trainingLoadedAt=Date.now();renderTraining();
   if(!silent)document.getElementById("trainingNotice").textContent=action==="status"?"Registro aggiornato.":"Operazione simulata registrata.";
   if(action==="real"){document.getElementById("trainingNotice").textContent="Modalità reale attivata: il portafoglio virtuale resta nello storico.";await loadOnlineGame();showSection("dashboard");}
   return true;
