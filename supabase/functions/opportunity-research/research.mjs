@@ -1,6 +1,6 @@
 // Server-only operator endpoint. No browser CORS; no personal profiles sent to web search.
 // Deploy only after test DB setup and explicit budget approval.
-import { researchInput, extractResearch, buildOpportunity, reviewFields } from "./opportunity-core.mjs";
+import { researchInput, extractResearch, buildOpportunity, reviewFields, manualResearch } from "./opportunity-core.mjs";
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 const validId=(x)=>typeof x==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
 async function secretMatches(value, expected){
@@ -27,6 +27,11 @@ Deno.serve(async(req)=>{
   try{
     const payload=await req.text(); if(payload.length>65000)return json({error:"Richiesta troppo grande"},413);
     const raw=JSON.parse(payload);
+    if(raw?.action==="manual_draft"){
+      const draft=manualResearch(raw);
+      const rows=await db("pi_opportunity_research",{method:"POST",body:JSON.stringify(draft)});
+      return json({draft:rows[0],status:"da_revisionare",origin:"manuale"});
+    }
     if(raw?.action==="plan")return json({plan:await db("rpc/pi_cf_research_plan",{method:"POST",body:"{}"})});
     if(raw?.action==="confirm_market_loss"){
       if(!validId(raw.opportunity_id)||!validId(raw.user_id)||raw.reviewed!==true)throw Error("Valutazione documentata richiesta");
