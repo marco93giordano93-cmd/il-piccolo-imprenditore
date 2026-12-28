@@ -48,8 +48,19 @@ export function resaleReview(raw,research){
   for(const k of RESALE_CHECKS)out[k]=true;
   for(const k of RESALE_LINKS){out[k]=inCitations(r[k],research);if([...new URL(out[k]).searchParams.keys()].some(k=>/^(ref|referral|invite|aff|affiliate|promo_code|friend_code|codice_amico)$/i.test(k)))throw Error("Link commerciale affiliato non ammesso");}
   if(!["ec.europa.eu","commission.europa.eu"].includes(new URL(out.safety_gate_url).hostname)||!/safety[-_ ]?gate/i.test(new URL(out.safety_gate_url).pathname))throw Error("Consultazione Safety Gate ufficiale richiesta");
-  if(!["stock_owned_fulfillment","wholesale_direct"].includes(r.logistics_model))throw Error("Rivendita da magazzino proprio o fornitore all’ingrosso verificato richiesta");
-  if(r.comparable_kind!=="completed_sale")throw Error("Comparabile di vendita conclusa obbligatorio");
+  const direct=r.logistics_model==="professional_buyback";
+  if(!["stock_owned_fulfillment","wholesale_direct","professional_buyback"].includes(r.logistics_model))throw Error("Modello logistico non ammesso");
+  if(r.comparable_kind!==(direct?"buyer_quote":"completed_sale"))throw Error("Riscontro di vendita o preventivo professionale obbligatorio");
+  if(direct){
+    if(r.professional_eligibility_checked!==true||r.quote_conditions_checked!==true||r.no_customer_search!==true||r.fulfillment_prearranged!==true)throw Error("Acquirente professionale: requisiti, preventivo, ritiro e assenza di ricerca clienti non verificati");
+    if(!Number.isInteger(r.cash_cycle_days)||r.cash_cycle_days<1||r.cash_cycle_days>30)throw Error("Ciclo di incasso documentato: massimo 30 giorni");
+    const quote=inCitations(r.buyer_quote_url,research);
+    if(new URL(quote).hostname!==new URL(out.sales_channel_url).hostname||new URL(quote).hostname===new URL(out.product_evidence_url).hostname)throw Error("Preventivo dell’acquirente distinto dal venditore richiesto");
+    if([...new URL(quote).searchParams.keys()].some(k=>/^(ref|referral|invite|aff|affiliate|promo_code|friend_code|codice_amico)$/i.test(k)))throw Error("Link affiliato non ammesso");
+    if(parseDate(r.quote_valid_until)<parseDate(raw.recheck_at))throw Error("Preventivo scade prima della prossima verifica");
+    if(!Number.isSafeInteger(r.quote_cents)||r.quote_cents!==r.expected_revenue_cents)throw Error("Il ricavo deve coincidere con il preventivo documentato");
+    Object.assign(out,{professional_eligibility_checked:true,quote_conditions_checked:true,no_customer_search:true,fulfillment_prearranged:true,cash_cycle_days:r.cash_cycle_days,buyer_quote_url:quote,quote_valid_until:r.quote_valid_until,quote_cents:r.quote_cents,quote_conditions:requireText(r,"quote_conditions",1500),cash_cycle_evidence:requireText(r,"cash_cycle_evidence",1500)});
+  }
   if(!["new","used","refurbished"].includes(r.condition))throw Error("Condizione del bene non valida");
   out.logistics_model=r.logistics_model;out.comparable_kind=r.comparable_kind;out.condition=r.condition;
   for(const k of ["purchase_channel","sales_channel","execution_steps","product_identifier","supplier_details","safety_review","delivery_plan","returns_plan","warranty_plan","payment_plan","price_vat_basis","market_comparable_details"])out[k]=requireText(r,k,1500);
