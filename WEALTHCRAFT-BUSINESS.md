@@ -19,7 +19,7 @@
 6. Nessun costo autorizzato: cf_academy_private.settings enabled=false/budget=0; wc_business_private.settings commercial_enabled=false.
 
 ## KPI da verificare in beta
-- 7/10 attivi dopo 30 giorni (misurare accessi in modo proporzionato e informato; non ancora tracciati quotidianamente).
+- 7/10 attivi dopo 30 giorni (misurazione giornaliera minima, una riga al giorno dopo accesso alla partita; report aggregato con finestra 30–36 giorni).
 - 5/10 disposti a pagare, media 8/10 (feedback facoltativo; piccolo campione).
 - Nessuna opportunità inventata; evidenze/revisione umana e controllo accessi.
 - Misurazione effettiva di costi AI, review, hosting, supporto e margini per piano. Report mostra dati rilevati e non ipotetici. Piano economico obiettivo: 650 EUR/mese fisso, 4,25 EUR/cliente variabile, da validare; compenso amministratore invariato.
