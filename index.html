@@ -441,6 +441,41 @@ body::before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradi
 .panel{background:linear-gradient(155deg,rgba(17,26,40,.86),rgba(11,19,31,.85));border-color:#69728066;box-shadow:0 12px 32px #0005}
 .navbar,nav{background-color:rgba(13,20,32,.92)}
 @media(max-width:600px){body::before{background-position:56% center}.panel{background:linear-gradient(155deg,rgba(17,26,40,.91),rgba(11,19,31,.89))}}
+
+/* Compact five-destination interface, same business logic. */
+[hidden]{display:none!important}
+#account:not(.signed-in) .signout-button{display:none}#account.signed-in .registration-panel,#account.signed-in .login-fields{display:none}#account.signed-in .account-side{grid-column:1/-1}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%;max-width:760px;background:transparent}
+nav button.nav-link{width:100%;padding:10px 6px;font-size:14px;min-width:0;white-space:normal}
+#navOpportunityBadge{display:inline-block;background:#55d6a0;color:#091c15;border-radius:20px;padding:1px 5px;font-size:11px}
+#dashboard{grid-template-areas:"summary next" "summary progress" "journey goals" "recent recent" "analysis analysis" "results report";grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr)}
+#dashboard .dashboard-summary{grid-area:summary;align-self:start}
+#dashboard .cash-highlight{background:linear-gradient(145deg,#172e35,#101b29);border-color:#50736d88}
+#dashboard #estimatedWealth{color:#efcc89;font-size:clamp(34px,5vw,56px)}
+.hero-bottom{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.hero-bottom>div{border:1px solid #5b787640;background:#12242b80;border-radius:12px;padding:10px}
+#homeBalanceGraph{margin:12px 0 16px;min-height:20px;color:var(--muted);font-size:12px}
+#homeBalanceGraph svg{display:block;width:100%;height:64px;margin-bottom:6px}
+#homeBalanceGraph small{color:#c3d6d3;font-size:11px}
+.quick-actions,.subsection-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.quick-actions button,.subsection-nav button{flex:1 1 105px;width:auto;margin:0}
+.subsection-nav{grid-column:1/-1;padding:12px}
+.subsection-nav button[aria-pressed="true"]{background:var(--accent);color:#171a1c}
+.slim-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.slim-top h3{margin:0}.slim-mode{width:auto;margin:0;font-size:12px;min-height:36px}
+.level-pill{border-radius:8px;padding:5px 9px;background:#d4ae5025;color:#f2d394;font-size:12px;font-weight:700}
+.opp-home{padding:12px;background:#152b29;border:1px solid #426b5955;border-radius:12px;margin:12px 0}
+.opp-home strong{color:#a7e9ce}.opp-home .note{margin:4px 0 8px}
+#account .profile-tools{grid-column:1/-1}
+#ranking{grid-template-columns:minmax(0,1fr)}
+#ranking #competitorDashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#ranking #competitorDashboard>p{grid-column:1/-1}
+#ranking #competitorDashboard>.panel{margin:0}
+#dashboard:not(.professional) .dashboard-collapsible:not([open]){padding:13px 15px}
+.opp-card{border-left:3px solid #bba06a}
+.opp-card .opp-pill{font-weight:700}
+@media(max-width:1050px){#dashboard{grid-template-columns:minmax(0,1fr);grid-template-areas:"summary" "next" "progress" "journey" "goals" "recent" "analysis" "results" "report"}}
+@media(max-width:600px){nav{max-width:none;gap:3px}nav button.nav-link{font-size:11px;padding:8px 3px;min-height:44px}#ranking #competitorDashboard{grid-template-columns:1fr}.sidebar{gap:7px}.main-content{padding-top:16px}.page-heading{margin-bottom:13px}.dashboard-summary .cash-highlight{padding:15px}.hero-bottom>div{padding:8px}.hero-bottom strong{font-size:19px!important}.quick-actions button{flex-basis:80px}}
 </style>
 <meta name="theme-color" content="#0b1019">
 <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -456,22 +491,21 @@ body::before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradi
     <p>Costruisci il tuo futuro giocando.</p>
   </header>
   <nav aria-label="Navigazione del gioco">
-    <button type="button" class="nav-link" data-section="account" aria-current="page" onclick="showSection('account')">Account / Partita</button>
-    <button type="button" class="nav-link" data-section="dashboard" onclick="showSection('dashboard')">Dashboard</button>
-    <button type="button" class="nav-link" data-section="activities" onclick="showSection('activities')">Attività</button>
-    <button type="button" class="nav-link" data-section="transactions" onclick="showSection('transactions')">Movimenti</button>
-    <button type="button" class="nav-link" data-section="market" onclick="showSection('market')">Quote e partnership</button>
-    <button type="button" class="nav-link academy-nav" data-section="academy" onclick="showSection('academy')">Accademia AI</button>
-    <button type="button" class="nav-link" data-section="rules" onclick="showSection('rules')">Regolamento</button>
+    <button type="button" class="nav-link" data-section="dashboard" onclick="showSection('dashboard')">Home</button>
+    <button type="button" class="nav-link" data-section="activities" onclick="showSection('activities')">Impresa</button>
+    <button type="button" class="nav-link academy-nav" data-section="academy" onclick="showSection('academy')">Accademia <span id="navOpportunityBadge" hidden></span></button>
+    <button type="button" class="nav-link" data-section="ranking" onclick="showSection('ranking')">Classifica</button>
+    <button type="button" class="nav-link" data-section="account" aria-current="page" onclick="showSection('account')">Profilo</button>
   </nav>
 </aside>
 <main id="mainContent" class="main-content">
 <div class="simple-insight" role="status">Beta privata · Accesso riservato ai 10 invitati nel periodo autorizzato dal proprietario. <button id="installCapitalForge" class="secondary" type="button" style="width:auto;min-height:38px;margin:6px 0 0">Installa app</button><p class="note" id="installMessage" aria-live="polite"></p></div>
   <div class="page-heading">
-    <h2 id="pageTitle" tabindex="-1">Account / Partita</h2>
+    <h2 id="pageTitle" tabindex="-1">Profilo</h2>
   </div>
 
 <section id="account" aria-labelledby="pageTitle">
+  <div class="panel profile-tools"><h3>Il tuo account</h3><div class="quick-actions"><button type="button" class="secondary" onclick="showSection('rules')">Regolamento e dati</button><button type="button" class="secondary" onclick="showSection('dashboard')">Vai alla Home</button></div><p class="note">La beta è gratuita e riservata ai 10 invitati.</p></div>
   <div class="panel registration-panel">
     <h3>Registrati e partecipa gratuitamente</h3>
     <p>La partecipazione è gratuita. Capital Forge è un percorso imprenditoriale basato su attività, capitale e risultati reali. L’Accademia AI è facoltativa.</p>
@@ -499,48 +533,47 @@ body::before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradi
   </div>
   <div class="account-side">
   <div class="panel login-panel">
-    <h3>Hai già un account?</h3>
-    <label for="loginEmail">Email per accedere</label>
+    <h3 id="loginHeading">Hai già un account?</h3>
+    <div class="login-fields"><label for="loginEmail">Email per accedere</label>
     <input id="loginEmail" type="email" autocomplete="username" placeholder="nome@email.it">
     <label for="loginPassword">Password</label>
     <input id="loginPassword" type="password" autocomplete="current-password" placeholder="La tua password">
     <button type="button" onclick="signIn()">Accedi</button>
-    <button type="button" class="secondary" onclick="resetPassword()">Ho dimenticato la password</button>
-    <button type="button" class="secondary" onclick="signOutUser()">Esci</button>
+    <button type="button" class="secondary" onclick="resetPassword()">Ho dimenticato la password</button></div>
+    <button type="button" class="secondary signout-button" onclick="signOutUser()">Esci</button>
     <p id="authStatus" class="note status-note" role="status">Gioco gratuito. Conferma obbligatoria dell'email prima di entrare.</p>
   </div>
   <div class="panel assignment-panel">
     <h3>Partita</h3>
-    <p id="gameStatus" class="note">Dopo la conferma dell'email, il sistema ti assegnerà automaticamente a una partita con meno di 100 partecipanti.</p>
+    <p id="gameStatus" class="note">La partita beta è riservata ai 10 invitati nel periodo stabilito.</p>
   </div>
   </div>
 </section>
 
 <section id="dashboard" class="hidden" aria-labelledby="pageTitle">
   <div class="panel dashboard-summary">
-    <h3>I miei soldi</h3>
+    <div class="slim-top"><h3 id="homeGreeting">Il tuo quadro</h3><button type="button" class="secondary slim-mode" id="dashboardMode" aria-pressed="false" onclick="toggleDashboardMode()">Vista professionale</button></div>
     <div class="cash-highlight">
-      <small class="hero-label">Quanto mi resta</small>
-      <strong id="cash">—</strong>
-      <p class="hero-note">Capitale iniziale + soldi incassati − soldi spesi. È il saldo che hai registrato, non quello della banca.</p>
+      <small class="hero-label">Patrimonio stimato</small>
+      <strong id="estimatedWealth">—</strong>
+      <p class="hero-note">Liquidità registrata + valore dichiarato degli asset. Non è un saldo bancario.</p>
+      <div id="homeBalanceGraph" aria-label="Andamento della liquidità registrata"></div>
       <div class="hero-bottom">
-        <div><small>Risultato di questo mese</small><strong id="monthly">—</strong><span class="metric-explainer">Incassi meno spese del mese.</span></div>
-        <div><small>Risultato dall’inizio</small><strong id="net">—</strong><span class="metric-explainer">Incassi meno spese di tutta la partita.</span></div>
+        <div><small>Liquidità disponibile</small><strong id="cash">—</strong></div>
+        <div><small>Reddito mensile previsto</small><strong id="forecast">—</strong><span class="metric-explainer">Stima, non incasso.</span></div>
+        <div><small>Attività avviate</small><strong id="activityCount">0</strong></div>
+        <div><small>Posizione in classifica</small><strong id="myRank">—</strong></div>
       </div>
     </div>
     <p id="simpleInsight" class="simple-insight" role="status">Accedi per consultare i tuoi risultati.</p>
-    <div class="grid">
-      <div class="metric"><small>Le mie attività</small><strong id="activityCount">0</strong><span class="metric-explainer">Progetti già avviati.</span></div>
-      <div class="metric"><small>Totale di ciò che possiedo (stima)</small><strong id="estimatedWealth">—</strong><span class="metric-explainer">Saldo + valore dichiarato delle attività.</span></div>
-    </div>
-    <details class="dashboard-more">
-      <summary>Quanto potrei guadagnare? <span class="metric-explainer">Previsioni, non soldi già incassati</span></summary>
+    <div class="quick-actions"><button type="button" onclick="quickMovement('income')">+ Entrata</button><button type="button" class="secondary" onclick="quickMovement('expense')">− Uscita</button><button type="button" class="secondary" onclick="showSection('activities')">Le attività</button></div>
+    <details class="dashboard-more pro-detail">
+      <summary>Altri indicatori economici</summary>
       <div class="grid">
+        <div class="metric"><small>Risultato di questo mese</small><strong id="monthly">—</strong></div>
+        <div class="metric"><small>Risultato dall’inizio</small><strong id="net">—</strong></div>
         <div class="metric"><small>Stima al giorno</small><strong id="daily">—</strong></div>
-        <div class="metric"><small>Stima al mese</small><strong id="forecast">—</strong></div>
-      </div>
-      <p class="note">Stime ricavate dai dati dichiarati sulle attività. I risultati possono essere diversi, anche negativi.</p>
-      <div id="forecastComparison" class="note"></div>
+      </div><p class="note">Incassi e spese effettivi separati dalle stime dichiarate.</p><div id="forecastComparison" class="note"></div>
     </details>
     <div class="ledger-quality">
       <div><strong id="ledgerQualityTitle">Stato del registro</strong><p id="ledgerQualityText">Verifica i movimenti registrati.</p></div>
@@ -548,12 +581,13 @@ body::before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradi
     </div>
   </div>
   <div class="panel next-step-panel">
-    <h3>Da dove comincio?</h3>
+    <h3>Il tuo prossimo passo</h3>
+    <div class="opp-home"><strong id="homeOpportunityCount">Opportunità non ancora caricate</strong><p id="homeOpportunityNote" class="note">Consulta le schede disponibili nella tua Accademia.</p><button type="button" class="secondary" onclick="showSection('academy');academyTab('opportunita')">Vedi opportunità</button></div>
     <p id="nextStepTitle" class="next-title">Fai un passo alla volta</p>
     <p id="nextStepText">Esplora il progetto prima di decidere se impegnare capitale reale.</p>
     <div class="next-actions">
       <button id="nextStepButton" type="button" onclick="openNextStep()">Esplora le opportunità</button>
-      <button type="button" class="secondary" onclick="showSection('academy');academyTab('opportunita')">Vai all’Accademia AI</button>
+      
     </div>
     <p class="note" style="margin-top:12px">Non devi spendere per partecipare. Valuta sempre costi e rischi prima di decidere.</p>
   </div>
@@ -564,7 +598,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradi
     <button class="secondary" onclick="savePersonalGoal()">Salva obiettivo</button><p class="note">Un obiettivo non è un obbligo di investimento né una promessa di rendimento.</p>
     <p id="goalStatus" class="note"></p>
     <progress id="goalProgress" max="100" value="0" aria-label="Obiettivo mensile"></progress>
-    <p id="weeklyReview" class="note"></p>
+    <p id="weeklyReview" class="note"></p><button type="button" class="secondary" id="reviewWeekButton" onclick="markWeekReviewed()">Rivedi la settimana</button><p class="note" id="weeklyChecklist"></p>
   </div>
   <div class="panel game-progress">
     <h3>La tua partita</h3>
@@ -577,10 +611,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradi
         <small>Mese di gioco</small>
         <strong id="month">1 / 6</strong>
       </div>
-      <div class="metric rank-metric">
-        <small>Posizione in classifica</small>
-        <strong id="myRank">—</strong>
-      </div>
+
     </div>
     <progress id="gameProgress" max="180" value="1" aria-label="Avanzamento della partita"></progress>
     <button id="advanceDayButton" onclick="advanceDay()">Concludi la giornata</button>
@@ -588,8 +619,10 @@ body::before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradi
   </div>
 
   <div class="panel journey-panel">
-    <h3>Il tuo percorso</h3>
-    <p id="journeyProgressText" class="note" role="status">Inizia senza investire denaro.</p>
+    <div class="slim-top"><h3>Il tuo percorso</h3><span class="level-pill" id="levelName">Aspirante imprenditore</span></div>
+    <p id="levelProgress" class="note">Traguardi personali, indipendenti dalla classifica.</p>
+    <details><summary>Come funzionano i livelli</summary><p class="note">I cinque livelli premiano quattro tappe di metodo: fissare un obiettivo, esplorare il registro, consultare una lezione pertinente, rivedere la settimana. Nessun investimento obbligatorio, premio economico o punto in classifica. Progressi solo su questo dispositivo.</p></details>
+    <p id="journeyProgressText" class="note" role="status">Percorso iniziale · circa 2 minuti per orientarti. Nessuna spesa richiesta.</p>
     <progress id="journeyProgress" max="3" value="0" aria-label="Passaggi introduttivi completati"></progress>
     <div class="journey-row">
       <div class="journey-step"><strong id="journeyGoal">1. Definisci un obiettivo</strong><p class="note">Una meta personale, non una promessa di rendimento.</p><button type="button" class="secondary" onclick="document.getElementById('monthlyGoal').focus()">Imposta obiettivo</button></div>
@@ -618,7 +651,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradi
       <div class="metric"><small>Uscite effettive</small><strong class="red" id="periodExpense">—</strong></div>
       <div class="metric"><small>Netto effettivo</small><strong id="periodNet">—</strong></div>
     </div>
-    <div id="cashflowCompare" class="cashflow-compare" aria-label="Entrate e uscite nel periodo"></div>
+    <button type="button" id="confirmWeekReview" class="secondary" hidden onclick="confirmWeekReview()">Confermo di aver rivisto incassi e spese della settimana</button><div id="cashflowCompare" class="cashflow-compare" aria-label="Entrate e uscite nel periodo"></div>
     <p id="periodRecurring" class="note"></p>
     <div class="trend">
       <h3>Soldi rimasti, mese per mese</h3>
@@ -636,14 +669,13 @@ body::before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradi
 
   <details class="panel dashboard-collapsible"><summary>Come vanno le mie attività?</summary><div id="activityResults"></div></details>
   <details class="panel dashboard-collapsible"><summary>Riepiloghi dei mesi precedenti</summary><div id="monthlyReport"></div><p class="note">Il patrimonio corrente è una stima; senza rilevazioni storiche non ricostruiamo patrimoni passati.</p></details>
-  <details class="panel competitors-panel dashboard-collapsible">
-    <summary>Situazione degli altri concorrenti</summary>
-    <div id="competitorDashboard"><p>Le situazioni degli altri partecipanti verranno mostrate qui.</p></div>
-  </details>
+
 
 </section>
 
+<section id="ranking" class="hidden" aria-labelledby="pageTitle"><div class="panel competitors-panel"><h3>Situazione dei concorrenti</h3><div id="competitorDashboard"><p>Accedi alla partita per vedere la classifica.</p></div></div></section>
 <section id="activities" class="hidden">
+  <div class="panel subsection-nav" role="group" aria-label="Sezioni Impresa"><button type="button" class="secondary" data-impresa="activities" onclick="showSection('activities')">Attività</button><button type="button" class="secondary" data-impresa="transactions" onclick="visitLedger()">Movimenti</button><button type="button" class="secondary" data-impresa="market" onclick="showSection('market')">Quote e partnership</button></div>
   <div class="panel">
     <h2>Avvia una nuova attività</h2>
     <label>Nome dell'attività</label>
@@ -673,6 +705,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradi
 </section>
 
 <section id="transactions" class="hidden">
+  <div class="panel subsection-nav" role="group" aria-label="Sezioni Impresa"><button type="button" class="secondary" data-impresa="activities" onclick="showSection('activities')">Attività</button><button type="button" class="secondary" data-impresa="transactions" onclick="visitLedger()">Movimenti</button><button type="button" class="secondary" data-impresa="market" onclick="showSection('market')">Quote e partnership</button></div>
   <div class="panel">
     <h2>Registra un movimento</h2>
 
@@ -707,6 +740,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradi
 
 
 <section id="market" class="hidden">
+  <div class="panel subsection-nav" role="group" aria-label="Sezioni Impresa"><button type="button" class="secondary" data-impresa="activities" onclick="showSection('activities')">Attività</button><button type="button" class="secondary" data-impresa="transactions" onclick="visitLedger()">Movimenti</button><button type="button" class="secondary" data-impresa="market" onclick="showSection('market')">Quote e partnership</button></div>
   <div class="panel">
     <h2>Mercato delle quote</h2><p class="note">Versione di collaudo: trasferimenti e nuove proposte sospesi finché il flusso di conferma delle parti non è verificato.</p>
     <p>Il proprietario può mettere in vendita una quota; un altro concorrente può proporre direttamente di acquistarla. Non è richiesta documentazione.</p>
@@ -796,12 +830,12 @@ body::before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradi
   </div>
 </section>
 
-<section id="rules" class="hidden" aria-labelledby="pageTitle">
+<section id="rules" class="hidden" aria-labelledby="pageTitle"><div class="panel"><button type="button" class="secondary" onclick="showSection('account')">Torna al profilo</button></div>
   <div class="panel rules-panel">
     <h2>Regolamento di Capital Forge</h2>
-    <p class="note">Revisione del 27 dicembre 2026 · Le funzioni indicate come previste sono ancora in sviluppo.</p>
+    <p class="note">Revisione del 28 dicembre 2026 · Le funzioni indicate come previste sono ancora in sviluppo.</p>
     <h3>1. Accesso e partite</h3>
-    <p>La partecipazione è gratuita. Per giocare occorrono un nickname, un indirizzo email confermato e una password di almeno 12 caratteri, con maiuscola, minuscola, numero e simbolo. Il nickname è visibile agli altri concorrenti. L’assegnazione alla partita è automatica: ogni partita può accogliere fino a 100 concorrenti; raggiunto il limite, i nuovi iscritti sono assegnati a una nuova partita indipendente. Non è previsto un codice di invito obbligatorio.</p>
+    <p>La partecipazione è gratuita. Per giocare occorrono un nickname, un indirizzo email confermato e una password di almeno 12 caratteri, con maiuscola, minuscola, numero e simbolo. Il nickname è visibile agli altri concorrenti. L’assegnazione alla partita è automatica: ogni partita può accogliere fino a 100 concorrenti; raggiunto il limite, i nuovi iscritti sono assegnati a una nuova partita indipendente. Non è previsto un codice di invito obbligatorio. Durante la beta privata l’accesso alla partita è limitato ai 10 indirizzi autorizzati e alla finestra di test.</p>
     <h3>2. Durata, capitale e obiettivo</h3>
     <p>La partita dura 180 giorni, suddivisi in sei mesi di 30 giorni. Il capitale reale di riferimento iniziale è di 500,00 €. L’obiettivo è costruire ricchezza e reddito ricorrente mensile crescente e stabile, attraverso attività economiche reali. Il saldo mostrato nell’app è un dato contabile autodichiarato: non è denaro erogato, custodito o trasferito dalla piattaforma, né un credito spendibile. Non esistono rendimenti garantiti.</p>
     <h3>3. Non essere schiavo del denaro, lascia che siano i soldi a lavorare per te</h3>
@@ -828,7 +862,8 @@ body::before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradi
     <p>Il gioco resta gratuito indipendentemente dall'utilizzo dell'Accademia. Per il servizio commerciale dell'AI sono previsti crediti personali a consumo e abbonamenti facoltativi, con saldo individuale, storico e ricarica. I costi AI non saranno ripartiti sugli altri concorrenti. I crediti per il servizio non sono capitale investibile. Prezzi, modalità di acquisto e rinnovo non sono ancora definitivi; il sistema commerciale sarà attivato solo dopo il collaudo.</p>
     <h3>12. Riservatezza e correttezza</h3>
     <p>Il quadro riepilogativo e le informazioni condivise della partita possono essere visibili ai concorrenti secondo le funzioni del gioco. Le conversazioni con l'Accademia e le idee private non devono essere divulgate ad altri giocatori. Non inserire credenziali, chiavi API o altre informazioni sensibili nelle descrizioni pubbliche. È vietato falsificare i dati o attribuirsi i risultati di un altro concorrente.</p>
-    <h3>13. Aggiornamento del regolamento</h3>
+    <h3>13. Percorso e riconoscimenti</h3><p>Le tappe introduttive, i livelli e le revisioni settimanali sono indicatori personali di metodo, salvati su questo dispositivo. Non costituiscono valutazioni professionali, incentivi a spendere, premi economici o componenti della classifica.</p>
+    <h3>14. Aggiornamento del regolamento</h3>
     <p>Le modifiche ufficiali sono decise dal titolare del progetto e pubblicate in una versione aggiornata. I giocatori possono proporre miglioramenti ma non modificare direttamente il regolamento. La versione di prova non costituisce un servizio di custodia, intermediazione o esecuzione di investimenti. I termini del servizio e l'informativa privacy per il lancio commerciale richiedono una verifica dedicata.</p>
   </div>
 
@@ -916,7 +951,7 @@ async function connectSupabase() {
     });
     if (sbUser) {
       await ensureGameAssignment();
-      if (sbUser?.email_confirmed_at && document.querySelector('nav [aria-current="page"]')?.dataset.section === "account") showSection("dashboard");
+      if (sbUser?.email_confirmed_at && onlineGameId && document.querySelector('nav [aria-current="page"]')?.dataset.section === "account") showSection("dashboard");
     }
   } catch(e) {
     document.getElementById("authStatus").textContent = "Collegamento temporaneamente non riuscito: " + (e && e.message ? e.message : String(e));
@@ -927,7 +962,7 @@ function updateOnlineStatus() {
   const identity=sbUser?.id||"";
   if(identity!==loadedAccount) {
     loadedAccount=identity; CF_AI_ENABLED=false;quotaRevision++; quotaRemaining=null; quotaLoading=false; quotaSending=false; document.getElementById("quotaNotice").textContent="Accedi per consultare il saldo personale.";renderQuota(); dashboardPeriod="month"; onlineLoadGeneration++; onlineGameId=""; ledgerReady=false; scoreInputs=[];
-    state=emptyState(); gameParticipants=[]; activityShares=[]; marketOffers=[]; gamePartnerships=[];
+    document.getElementById("confirmWeekReview").hidden=true; state=emptyState(); gameParticipants=[]; activityShares=[]; marketOffers=[]; gamePartnerships=[];
     document.getElementById("aiConversation").replaceChildren();
     document.getElementById("aiMessage").value="";
     document.getElementById("displayName").value="";
@@ -939,6 +974,8 @@ function updateOnlineStatus() {
   }
   if(!sbUser || (oppProfileUser && oppProfileUser!==sbUser.id))oppClear();
   if (!document.getElementById("authStatus")) return;
+  document.getElementById("account").classList.toggle("signed-in",!!sbUser);
+  document.getElementById("loginHeading").textContent=sbUser?"Sessione attiva":"Hai già un account?";
   document.getElementById("authStatus").textContent = sbUser ? "Accesso effettuato: " + sbUser.email : "Non hai effettuato l’accesso.";
   document.getElementById("gameStatus").textContent = sbUser
     ? (onlineGameId ? "Partita assegnata automaticamente. Caricamento dei dati..." : "Assegnazione automatica della partita in corso...")
@@ -1112,7 +1149,7 @@ async function signIn() {
   sbUser = result.data.user;
   updateOnlineStatus();
   await ensureGameAssignment();
-  if (sbUser && sbUser.email_confirmed_at) showSection("dashboard");
+  if (sbUser && sbUser.email_confirmed_at && onlineGameId) showSection("dashboard");
 }
 
 async function resetPassword() {
@@ -1251,7 +1288,7 @@ function safe(value) {
 
 const oppLabels={available:"Disponibile",expired:"Scaduta",recheck:"Da riverificare",proposed:"Proposta",rejected:"Rifiutata · archiviata",standby:"Standby",accepted:"Accettata",realized:"Realizzata (autodichiarata)"};
 function oppClear(){
-  oppLoadVersion++;oppProfileUser="";oppLastSnapshot="";oppLoading=false;assignedLessons=[];questionLessons=[];renderLearning();
+  oppLoadVersion++;oppProfileUser="";oppLastSnapshot="";oppLoading=false;assignedLessons=[];questionLessons=[];renderLearning();updateHomeOpportunities(null);
   const feed=document.getElementById("oppFeed");if(feed)feed.replaceChildren();
   const status=document.getElementById("oppStatus");if(status)status.textContent="Accedi per consultare le opportunità.";
   const progress=document.getElementById("oppProgress");if(progress)progress.textContent="4 occasioni verificate al giorno per 10 concorrenti, cumulabili nel mese.";
@@ -1272,11 +1309,12 @@ function oppDetail(parent,title,value){const d=oppNode("details");d.append(oppNo
 function oppRender(rows,userId){
   const root=document.getElementById("oppFeed");root.replaceChildren();
   rows=Array.isArray(rows)?rows.filter(entry=>CF_OPP_CATEGORIES.includes(entry?.opportunity?.category)):[];
-  assignedLessons=contextLessons(rows);renderLearning();
+  assignedLessons=contextLessons(rows);renderLearning();updateHomeOpportunities(rows);
   if(!rows.length){root.append(oppNode("p","Nessuna opportunità verificata assegnata al tuo profilo. Le proposte non vengono inventate quando mancano fonti."));return;}
   for(const entry of rows){
     const o=entry.opportunity||{},state=entry.market_state,decision=entry.decision;
     const card=oppNode("article",undefined,"opp-card");
+    card.dataset.risk=String(o.risk_level||"").toLowerCase();
     card.append(oppNode("span",decision==="realized"?oppLabels.realized:decision==="rejected"?oppLabels.rejected:oppLabels[state]||"Da riverificare","opp-pill "+(state==="available"?"available":state==="expired"?"expired":"recheck")));
     card.append(oppNode("h3",o.title||"Opportunità"),oppNode("p",o.description||""));
     card.append(oppNode("p","Capitale minimo dichiarato: "+money(Number(o.min_capital_eur))+" · Rischio: "+String(o.risk_level||"non indicato")));
@@ -1330,7 +1368,7 @@ async function loadOpportunities(silent=false){
     if(qp){if(!quota.error&&q&&Number.isInteger(q.published)&&Number.isInteger(q.target_today)){qp.textContent="Gruppo: "+q.published+" / "+q.target_today+" opportunità maturate; obiettivo mensile "+q.month_target+". Da recuperare: "+Math.max(0,q.target_today-q.published)+". Le tue occasioni: "+q.personal_received+". Sostituzioni in attesa: "+q.personal_recovery+".";}else qp.textContent="Quota non disponibile; nessuna occasione verrà inventata."; }
     const snapshot=JSON.stringify(result.data);
     if(snapshot!==oppLastSnapshot || !silent){oppRender(result.data,userId);oppLastSnapshot=snapshot;status.textContent="Elenco aggiornato. Le occasioni scadute e le lezioni rimangono nello storico.";}
-  }catch(e){if(version===oppLoadVersion&&sbUser?.id===userId){document.getElementById("oppFeed").replaceChildren();assignedLessons=[];renderLearning();status.textContent="Archivio non ancora disponibile o collegamento non riuscito. Riprova più tardi.";oppLastSnapshot="";}}
+  }catch(e){if(version===oppLoadVersion&&sbUser?.id===userId){document.getElementById("oppFeed").replaceChildren();assignedLessons=[];renderLearning();updateHomeOpportunities(null);status.textContent="Archivio non ancora disponibile o collegamento non riuscito. Riprova più tardi.";oppLastSnapshot="";}}
   finally{if(version===oppLoadVersion)oppLoading=false;}
 }
 async function saveOpportunityProfile(){
@@ -1354,18 +1392,66 @@ async function oppDecide(id,action,userId){
   await loadOpportunities();
 }
 
+const sectionLabels={dashboard:"Home",activities:"Impresa · Attività",transactions:"Impresa · Movimenti",market:"Impresa · Quote e partnership",academy:"Accademia AI",ranking:"Classifica",account:"Profilo",rules:"Regolamento"};
 function showSection(id) {
-  const section = document.getElementById(id);
-  const selected = document.querySelector('nav [data-section="' + id + '"]');
-  if (!section || !selected) return;
-  document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hidden", s !== section));
-  document.querySelectorAll("nav [data-section]").forEach(button => {
-    if (button === selected) button.setAttribute("aria-current", "page");
-    else button.removeAttribute("aria-current");
-  });
-  document.getElementById("pageTitle").textContent = selected.textContent.trim();
-  window.scrollTo({top: 0, behavior: "instant"});
+  if(!Object.hasOwn(sectionLabels,id))return;
+  const section=document.getElementById(id);
+  const primary=["transactions","market"].includes(id)?"activities":id==="rules"?"account":id;
+  const selected=document.querySelector('nav [data-section="'+primary+'"]');
+  if(!section||!selected)return;
+  document.querySelectorAll("main > section").forEach(s=>s.classList.toggle("hidden",s!==section));
+  document.querySelectorAll("nav [data-section]").forEach(b=>b===selected?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  document.querySelectorAll("[data-impresa]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.impresa===id)));
+  document.getElementById("pageTitle").textContent=sectionLabels[id];
+  window.scrollTo({top:0,behavior:"instant"});
   if(id==="academy"){loadOpportunities();refreshQuestionQuota();}
+  if(id==="dashboard"&&sbUser&&onlineGameId&&!oppLoading)loadOpportunities(true);
+}
+function quickMovement(type){
+  if(!["income","expense"].includes(type))return;
+  visitLedger();document.getElementById("transactionType").value=type;
+  document.getElementById("transactionAmount").focus();
+}
+function toggleDashboardMode(){
+  const target=document.getElementById("dashboard"),on=target.classList.toggle("professional");
+  const button=document.getElementById("dashboardMode");
+  button.setAttribute("aria-pressed",String(on));button.textContent=on?"Vista semplice":"Vista professionale";
+  target.querySelectorAll(".dashboard-collapsible,.dashboard-more").forEach(d=>d.open=on);
+}
+function methodLevel(flags){return ["Aspirante imprenditore","Imprenditore emergente","Costruttore di capitale","Imprenditore strategico","Maestro del capitale"][flags.filter(Boolean).length];}
+function weekKey(){const k=goalKey();return k?"cf-reviewed-week:"+k:null;}
+function reviewedWeek(){try{return Number(localStorage.getItem(weekKey()))||0;}catch{return 0;}}
+function markWeekReviewed(){
+  if(!ledgerReady||!weekKey())return;
+  setDashboardPeriod("week");
+  const details=document.querySelector(".dashboard-analysis");details.open=true;details.scrollIntoView({block:"start"});
+  // Review completion is an explicit action, not an automatic reward for opening a graph.
+  document.getElementById("confirmWeekReview").hidden=false;
+}
+function confirmWeekReview(){
+  if(!ledgerReady||!weekKey())return;
+  try{localStorage.setItem(weekKey(),String(Math.ceil(state.day/7)));}catch{return;}
+  document.getElementById("confirmWeekReview").hidden=true;renderJourney();
+}
+function renderHomeGraph(rows,day,initial){
+  const box=document.getElementById("homeBalanceGraph");box.replaceChildren();
+  if(!ledgerReady){box.textContent="Andamento disponibile dopo l’accesso alla partita.";return;}
+  const points=[Number(initial)],changes=new Map();
+  for(const t of rows){const d=Number(t.day);if(d>=1&&d<=day)changes.set(d,(changes.get(d)||0)+(t.type==="income"?1:-1)*Number(t.amount));}
+  for(let d=1;d<=day;d++)points.push(points.at(-1)+(changes.get(d)||0));
+  const min=Math.min(...points),max=Math.max(...points),range=max-min||1;
+  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),line=document.createElementNS(ns,"polyline");
+  svg.setAttribute("viewBox","0 0 320 60");svg.setAttribute("role","img");svg.setAttribute("aria-label","Liquidità registrata da "+money(points[0])+" a "+money(points.at(-1)));
+  line.setAttribute("points",points.map((v,i)=>(i*320/Math.max(1,points.length-1)).toFixed(2)+","+(max===min?30:54-(v-min)/range*48).toFixed(2)).join(" "));
+  line.setAttribute("fill","none");line.setAttribute("stroke",points.at(-1)>=initial?"#55d6a0":"#ff8291");line.setAttribute("stroke-width","2.5");line.setAttribute("vector-effect","non-scaling-stroke");svg.append(line);box.append(svg);
+  const note=document.createElement("small");note.textContent="Liquidità dal giorno 1 · "+money(points.at(-1)-initial)+" rispetto al capitale iniziale";box.append(note);
+}
+function updateHomeOpportunities(rows){
+  const available=Array.isArray(rows)?rows.filter(e=>CF_OPP_CATEGORIES.includes(e?.opportunity?.category)&&e.market_state==="available"&&e.eligible===true&&!e.market_blocked_at&&!["rejected","realized","accepted"].includes(e.decision)):null;
+  const badge=document.getElementById("navOpportunityBadge"),count=document.getElementById("homeOpportunityCount");
+  badge.hidden=!available?.length;badge.textContent=available?.length||"";
+  count.textContent=available===null?"Opportunità non ancora caricate":available.length+" opportunità disponibili per il tuo profilo";
+  document.getElementById("homeOpportunityNote").textContent=available===null?"Accedi all’Accademia per aggiornare le schede.":"Stato riportato nel registro; ricontrolla la fonte prima di decidere. Nessuna prenotazione.";
 }
 
 async function addActivity() {
@@ -1650,6 +1736,7 @@ function financialPeriod(rows,day,period,startingCapital=500) {
 let dashboardPeriod="month";
 function setDashboardPeriod(period){
   if(!["week","month","all"].includes(period))return;
+  if(period!=="week")document.getElementById("confirmWeekReview").hidden=true;
   dashboardPeriod=period;
   document.querySelectorAll("[data-period]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.period===period)));
   render();
@@ -1761,8 +1848,13 @@ function renderJourney(){
   const progress=readLearning(),k=goalKey();let goal=0;
   try{if(k==="demo")goal=demoGoal;else if(k)goal=Number(localStorage.getItem(k))||0;}catch(e){}
   const flags=[goal>0,progress.completed.length>0,progress.visited],count=flags.filter(Boolean).length;
+  const reviewed=!!k&&reviewedWeek()>0;
+  document.getElementById("levelName").textContent=methodLevel([...flags,reviewed]);
+  document.getElementById("levelProgress").textContent=(count+Number(reviewed))+" / 4 tappe di metodo · nessun effetto sulla classifica";
+  document.getElementById("reviewWeekButton").disabled=!ledgerReady;
+  document.getElementById("weeklyChecklist").textContent=ledgerReady?(reviewedWeek()===Math.ceil(state.day/7)?"✓ Revisione della settimana completata.":"Obiettivo settimanale: controlla incassi, spese e rischi, senza obbligo di nuove attività."):"Accedi per consultare il riepilogo.";
   document.getElementById("journeyProgress").value=count;
-  document.getElementById("journeyProgressText").textContent=count+" / 3 passaggi completati"+(!k?" · Accedi per salvare i progressi.":"");
+  document.getElementById("journeyProgressText").textContent="Percorso iniziale · "+count+" / 3 passaggi completati"+(!k?" · Accedi per salvare i progressi.":"");
   ["journeyGoal","journeyLearn","journeyLedger"].forEach((id,i)=>{document.getElementById(id).textContent=(flags[i]?"✓ ":i+1+". ")+["Definisci un obiettivo","Studia un’opportunità","Esplora il registro"][i];});
   if(learningRenderedKey!==learningKey())renderLearning();
 }
@@ -1859,6 +1951,8 @@ function render() {
   document.getElementById("estimatedWealth").textContent = ledgerReady?money(calculateDisplayedWealth(state.cash, myActivities, sbUser, activityShares)):"—";
   document.getElementById("activityCount").textContent = myActivities.length;
   renderPersonalTrend(myTransactions, day);
+  document.getElementById("homeGreeting").textContent=sbUser?"Bentornato, "+(gameParticipants.find(p=>p.id===sbUser.id)?.nickname||"concorrente"):"Il tuo quadro";
+  renderHomeGraph(myTransactions,day,state.startingCapital??500);
   [["daily", daily], ["forecast", forecast], ["monthly", monthly.net], ["net", all.net]].forEach(([id, value]) => {
     const element = document.getElementById(id);
     element.classList.toggle("green", ledgerReady&&value > 0);
@@ -1952,7 +2046,7 @@ function renderActivities() {
 function renderTransactions() {
   const box = document.getElementById("transactionList");
 
-  if (!state.transactions.length) {
+  if (!state.transactions.some(t=>sbUser&&t.userId===sbUser.id)) {
     box.innerHTML = "<p>Nessun movimento registrato.</p>";
     return;
   }
@@ -2029,7 +2123,7 @@ document.getElementById("transactionList").addEventListener("click",event=>{cons
 academyTab("opportunita");
 renderQuota();
 render();
-setInterval(()=>{if(!document.hidden && !document.getElementById("academy")?.classList.contains("hidden") && sbUser && onlineGameId)loadOpportunities(true);},60000);
+setInterval(()=>{if(!document.hidden && ["academy","dashboard"].some(id=>!document.getElementById(id)?.classList.contains("hidden")) && sbUser && onlineGameId)loadOpportunities(true);},60000);
 setInterval(()=>{if(!document.hidden&&!document.getElementById("academy")?.classList.contains("hidden")&&sbUser&&!quotaSending)refreshQuestionQuota();},60000);
 </script>
 <script>
