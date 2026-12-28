@@ -18,3 +18,10 @@
 - node build-beta.mjs
 - node test-forge-method.cjs
 - Test con account invitati reali e PWA fisica ancora necessari. Le fonti fornite dai partecipanti non sono certificate automaticamente; per la competizione conta solo l'input verificato.
+
+## Capital choice and ranking
+- Each player selects EUR 250–1000 (two decimal places) once upon entering real mode. No deposit, payment or virtual wallet transfer. Server enforces amount, explicit confirmation and phase; real capital is immutable.
+- Server tracks automatic reminders: day 31, 41, 51 … 141, final day 150. Dismissal is persistent across devices. The choice is voluntary; virtual mode remains available without penalty. Missed reminders show the current eligible milestone when the player next opens the app.
+- Real ranking: confirmed net cash flows / individual initial capital × 100, negative values allowed, shared rank for equal displayed two-decimal percentages. Asset valuations and recurring forecasts remain separate; this is cash return, not a financial valuation. Capital and return appear in the game's real ranking.
+- Asset-building guidance in virtual home, real home, activities, and mission 4. Rules revised. No AI or payment activation.
+- Database migration: capital-choice.sql; rollback-only fixture test: test-db-capital.sql; local tests: test-capital.cjs and test-forge-method.cjs.

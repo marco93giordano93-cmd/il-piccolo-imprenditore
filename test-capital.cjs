@@ -1,0 +1,15 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const h=fs.readFileSync('index.html','utf8');
+const code=h.slice(h.indexOf('function validRealCapital('),h.indexOf('function renderCompetitorDashboard('));
+const c=vm.createContext({Number,Math});vm.runInContext(code,c);
+const run=x=>vm.runInContext(x,c);
+assert.equal(run('capitalReturn(100,250)'),40);
+assert.equal(run('capitalReturn(200,1000)'),20);
+assert.equal(run('capitalReturn(-50,250)'),-20);
+assert.equal(run('capitalReturn(0,1000)'),0);
+assert.equal(run('capitalReturn(100,249.99)'),null);
+assert.equal(run('validRealCapital(250.001)'),false);
+assert.equal(run('validRealCapital(1000.01)'),false);
+assert.equal(run('validRealCapital(null)'),false);
+assert.equal(run('validRealCapital(999.99)'),true);
+console.log('PASS: percent return, losses, boundaries, cent precision');

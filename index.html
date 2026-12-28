@@ -510,6 +510,11 @@ nav button.nav-link{width:100%;padding:10px 6px;font-size:14px;min-width:0;white
 .training-hero strong{font-size:clamp(1.7rem,5vw,2.4rem);display:block;color:#e5c181;margin:10px 0}
 .training-hero .forge-tag{display:inline-block}
 .training-card details summary{cursor:pointer}.training-card input,.training-card select{max-width:100%}
+dialog.forge-choice{width:min(520px,calc(100% - 28px));max-height:90dvh;overflow:auto;background:#111b27;color:#f5f2eb;border:1px solid #927343;border-radius:20px;padding:24px;box-shadow:0 20px 70px #000b}
+dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
+.forge-choice .quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.forge-choice label{display:block;margin:14px 0 6px}.forge-choice input{width:100%}.forge-choice h2{color:#e6bf77}
+@media(max-width:480px){.forge-choice .quick-actions{grid-template-columns:1fr}}
 </style>
 <meta name="theme-color" content="#0b1019">
 <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -595,6 +600,7 @@ nav button.nav-link{width:100%;padding:10px 6px;font-size:14px;min-width:0;white
       <div class="quick-actions"><button type="button" onclick="showSection('training')">La mia impresa virtuale</button><button type="button" class="secondary" onclick="showSection('academy');academyTab('opportunita')">Radar opportunità</button></div>
       <button id="trainingChooseHome" class="secondary hidden" type="button" onclick="chooseForgeReal()">Scegli modalità reale</button>
     </div>
+    <div class="panel"><h3>Costruisci attivi, non solo spese</h3><p>Un attivo produttivo è una risorsa che può generare entrate al netto dei costi: un prodotto digitale, una licenza o un sistema di rivendita. Una spesa senza entrate consuma liquidità; un debito è una passività da rimborsare. Valuta sempre costi, domanda, rischio e tempi di recupero.</p><p class="note">Esempio didattico: 80 € di ricavi − 25 € di costi = 55 € di margine prima delle imposte. Nessuna entrata è garantita.</p></div>
     <div class="panel"><h3>Impara facendo</h3><p>Analizza il mercato reale, esercitati con capitale virtuale e affronta le missioni. Dal giorno 31 puoi continuare virtualmente o scegliere la modalità reale.</p><button class="secondary" type="button" onclick="showSection('training');document.getElementById('trainingMissionArea').scrollIntoView({block:'start'})">Missioni e passaporto</button></div>
   </div>
   <div id="realDashboard">
@@ -610,6 +616,8 @@ nav button.nav-link{width:100%;padding:10px 6px;font-size:14px;min-width:0;white
         <div><small>Reddito mensile previsto</small><strong id="forecast">—</strong><span class="metric-explainer">Stima, non incasso.</span></div>
         <div><small>Attività avviate</small><strong id="activityCount">0</strong></div>
         <div><small>Posizione in classifica</small><strong id="myRank">—</strong></div>
+        <div><small>Capitale iniziale scelto</small><strong id="myInitialCapital">—</strong></div>
+        <div><small>Rendimento netto di cassa</small><strong id="myCapitalReturn">—</strong></div>
       </div>
     </div>
     <p id="simpleInsight" class="simple-insight" role="status">Accedi per consultare i tuoi risultati.</p>
@@ -627,6 +635,7 @@ nav button.nav-link{width:100%;padding:10px 6px;font-size:14px;min-width:0;white
       <button type="button" class="secondary" onclick="showSection('transactions')">I miei movimenti</button>
     </div>
   </div>
+  <div class="panel"><h3>Fai lavorare i tuoi attivi</h3><p>Prima di avviare un'attività, verifica che possa generare margini dopo costi, manutenzione, commissioni e imposte. Un attivo può perdere valore o non vendere; la liquidità e il valore residuo stimato restano distinti dal rendimento di cassa.</p><button class="secondary" type="button" onclick="showSection('activities')">Analizza le tue attività</button></div>
   <div class="panel next-step-panel">
     <h3>Il tuo prossimo passo</h3>
     <div class="opp-home"><strong id="homeOpportunityCount">Opportunità non ancora caricate</strong><p id="homeOpportunityNote" class="note">Consulta le schede disponibili nella tua Accademia.</p><button type="button" class="secondary" onclick="showSection('academy');academyTab('opportunita')">Vedi opportunità</button></div>
@@ -748,7 +757,7 @@ nav button.nav-link{width:100%;padding:10px 6px;font-size:14px;min-width:0;white
 <section id="activities" class="hidden">
   <div class="panel subsection-nav" role="group" aria-label="Sezioni Impresa"><button type="button" class="secondary" data-impresa="activities" onclick="showSection('activities')">Attività</button><button type="button" class="secondary" data-impresa="transactions" onclick="visitLedger()">Movimenti</button><button type="button" class="secondary" data-impresa="market" onclick="showSection('market')">Quote e partnership</button></div>
   <div class="panel">
-    <h2>Avvia una nuova attività</h2>
+    <h2>Avvia una nuova attività</h2><p class="note">Crea un attivo produttivo: confronta ricavi realistici, tutti i costi ricorrenti e l’investimento iniziale. Registra soltanto operazioni effettive; le previsioni non sono incassi.</p>
     <label>Nome dell'attività</label>
     <input id="activityName" placeholder="Es. Distributori automatici">
 
@@ -940,12 +949,12 @@ nav button.nav-link{width:100%;padding:10px 6px;font-size:14px;min-width:0;white
     <h3>1. Accesso e partite</h3>
     <p>La partecipazione è gratuita. Per giocare occorrono un nickname, un indirizzo email confermato e una password di almeno 12 caratteri, con maiuscola, minuscola, numero e simbolo. Il nickname è visibile agli altri concorrenti. L’assegnazione alla partita è automatica: ogni partita può accogliere fino a 100 concorrenti; raggiunto il limite, i nuovi iscritti sono assegnati a una nuova partita indipendente. Non è previsto un codice di invito obbligatorio. Durante la beta privata l’accesso alla partita è limitato ai 10 indirizzi autorizzati e alla finestra di test.</p>
     <h3>2. Durata, capitale e obiettivo</h3>
-    <p>La partita dura 180 giorni, suddivisi in sei mesi di 30 giorni. Tutti iniziano con 500,00 € virtuali, separati dal registro reale. I primi 30 giorni personali sono virtuali. Dal giorno 31 e fino alla fine della partita si può scegliere esplicitamente la modalità reale oppure continuare virtualmente. Il capitale reale di riferimento iniziale è di 500,00 €, non trasferito dal portafoglio virtuale. L’obiettivo è costruire ricchezza e reddito ricorrente mensile crescente e stabile, attraverso attività economiche reali. Il saldo mostrato nell’app è un dato contabile autodichiarato: non è denaro erogato, custodito o trasferito dalla piattaforma, né un credito spendibile. Non esistono rendimenti garantiti.</p>
+    <p>La partita dura 180 giorni, suddivisi in sei mesi di 30 giorni. Tutti iniziano con 500,00 € virtuali, separati dal registro reale. I primi 30 giorni personali sono virtuali. Dal giorno 31 e fino alla fine della partita si può scegliere esplicitamente la modalità reale oppure continuare virtualmente. Il capitale reale iniziale è scelto individualmente tra 250,00 € e 1.000,00 €, fissato una sola volta all’attivazione e non trasferito dal portafoglio virtuale. È un importo di riferimento dichiarato, non un deposito. Non è previsto un obbligo di spendere l’intero importo né di indebitarsi. L’obiettivo è costruire ricchezza e reddito ricorrente mensile crescente e stabile, attraverso attività economiche reali. Il saldo mostrato nell’app è un dato contabile autodichiarato: non è denaro erogato, custodito o trasferito dalla piattaforma, né un credito spendibile. Non esistono rendimenti garantiti.</p>
     <h3>3. Non essere schiavo del denaro, lascia che siano i soldi a lavorare per te</h3>
-    <p>Sono ammesse attività basate su sistemi, automazioni, deleghe, asset, partecipazioni e partnership. Il contributo personale può essere presente, ma deve essere marginale: le entrate valide non devono dipendere prevalentemente dal lavoro a ore o dalla presenza continua del concorrente.</p>
+    <p>Sono ammesse attività basate su sistemi, automazioni, deleghe, asset, partecipazioni e partnership. La priorità è creare attivi produttivi capaci di generare margine, considerando costi, rischio, liquidità e valore residuo; evitare spese improduttive e distinguere i debiti dalle spese. Nessun attivo assicura un profitto. Il contributo personale può essere presente, ma deve essere marginale: le entrate valide non devono dipendere prevalentemente dal lavoro a ore o dalla presenza continua del concorrente.</p>
     <h3>4. Concorrenza libera</h3>
     <p>È consentito sviluppare attività, prodotti, servizi e modelli di ricavo simili a quelli degli altri concorrenti, per incentivare qualità, efficienza e innovazione. Nella modalità reale ogni attività deve essere realmente avviata e rispettare le norme applicabili, i diritti altrui e la riservatezza. In modalità virtuale le occasioni devono essere collegate ad annunci e comparabili reali, i cui dati personali sono dichiarati dal concorrente. La duplicazione di un modello di business è ammessa; la duplicazione della stessa registrazione contabile non lo è.</p>
-    <h3>4-bis. Sessione virtuale</h3><p>Il calendario personale decorre dal giorno di ingresso; la partita termina alla scadenza comune dei 180 giorni. La scelta reale archivia il portafoglio virtuale e non trasferisce alcun credito. Nella simulazione non si riservano offerte reali. Gli acquisti richiedono un annuncio e un comparabile HTTPS distinti. I prezzi autodichiarati non sono verificati automaticamente. Alla scadenza dell'orizzonte, il sistema applica uno dei quattro scenari didattici (0%, 70%, 90% o 100% del ricavo comparabile dichiarato); non è una previsione né un prezzo effettivo di vendita. Le cessioni virtuali tra concorrenti possono interessare una parte o tutta la posizione e sono calcolate in un registro separato; costi e comparabile vengono ripartiti proporzionalmente. Le collaborazioni sono piani didattici, non contratti o quote giuridiche. La classifica virtuale ordina per missioni superate e poi risultato delle posizioni concluse i cui input sono controllati dal gestore. Gli altri esiti restano visibili come dichiarati, senza effetto sullo spareggio. Le riflessioni sono private. Le missioni non attestano idoneità finanziaria.</p><h3>5. Attività e movimenti reali</h3>
+    <h3>4-bis. Sessione virtuale</h3><p>Il calendario personale decorre dal giorno di ingresso; la partita termina alla scadenza comune dei 180 giorni. Il sistema propone la scelta automaticamente al giorno 31, poi ogni 10 giorni (41, 51, fino a 141), con ultimo promemoria al giorno 150. Se si resta virtuali, non vi sono penalità; un promemoria già rifiutato non ricompare nello stesso intervallo. Dal giorno 31 resta disponibile la scelta manuale fino alla fine della partita. La scelta reale richiede conferma esplicita e capitale iniziale valido, archivia il portafoglio virtuale e non trasferisce alcun credito. Nella simulazione non si riservano offerte reali. Gli acquisti richiedono un annuncio e un comparabile HTTPS distinti. I prezzi autodichiarati non sono verificati automaticamente. Alla scadenza dell'orizzonte, il sistema applica uno dei quattro scenari didattici (0%, 70%, 90% o 100% del ricavo comparabile dichiarato); non è una previsione né un prezzo effettivo di vendita. Le cessioni virtuali tra concorrenti possono interessare una parte o tutta la posizione e sono calcolate in un registro separato; costi e comparabile vengono ripartiti proporzionalmente. Le collaborazioni sono piani didattici, non contratti o quote giuridiche. La classifica virtuale ordina per missioni superate e poi risultato delle posizioni concluse i cui input sono controllati dal gestore. Gli altri esiti restano visibili come dichiarati, senza effetto sullo spareggio. Le riflessioni sono private. Le missioni non attestano idoneità finanziaria.</p><h3>5. Attività e movimenti reali</h3>
     <p>Ogni entrata o uscita deve rappresentare un fatto economico realmente avvenuto ed essere registrata una sola volta, con importo, descrizione e attività collegata quando pertinente. Le attività comprendono entrate e costi ricorrenti dichiarati e, quando disponibile, una stima del valore. Non sono ammessi incassi inventati, guadagni simulati o valori presentati come verificati senza esserlo. Non si richiede documentazione nell’app: i dati restano autodichiarati. Questo non elimina eventuali obblighi documentali, fiscali o contabili esterni.</p>
     <h3>6. Quote e partnership</h3>
     <p>Sono consentite proposte di acquisto e vendita di quote e collaborazioni tra concorrenti. Le offerte indicano attività, percentuale e prezzo proposto; le partecipazioni economiche sono conteggiate secondo le quote effettivamente possedute. L'accettazione nell'app non esegue un pagamento bancario né dimostra il trasferimento giuridico della proprietà. Le parti devono realizzare l'accordo nel mondo reale e adempiere agli eventuali obblighi applicabili; l'app non richiede documentazione interna.</p>
@@ -953,7 +962,7 @@ nav button.nav-link{width:100%;padding:10px 6px;font-size:14px;min-width:0;white
     <p><strong>Entrata netta cumulata:</strong> entrate totali meno uscite totali registrate. <strong>Liquidità:</strong> capitale iniziale più entrate meno uscite registrate. <strong>Reddito ricorrente giornaliero netto:</strong> entrate ricorrenti giornaliere meno i costi ricorrenti, in proporzione alle quote quando applicabile. <strong>Reddito mensile previsto:</strong> reddito ricorrente giornaliero netto moltiplicato per 30; è una proiezione, non un incasso. <strong>Reddito mensile effettivo:</strong> flussi registrati nel mese in corso che corrispondono a entrate e uscite effettive. <strong>Patrimonio stimato:</strong> liquidità registrata più valore dichiarato degli asset posseduti, secondo le quote; non costituisce una perizia né una valutazione verificata.</p>
     <p><strong>Avanzamento delle giornate:</strong> L’avanzamento della giornata non produce movimenti. I movimenti storici restano nello storico e devono essere confermati individualmente per contribuire ai risultati. Nessuna verifica bancaria è implicita; il registro online aggiornato è in collaudo.</p>
     <h3>8. Classifica e vincitore</h3>
-    <p>Il vincitore è individuato al termine dei 180 giorni attraverso il punteggio complessivo, non semplicemente l'entrata netta cumulata. Il calcolo attuale è provvisorio, su 100 punti: media di tre componenti con peso uguale. Il cashflow ricorrente netto effettivo del mese è rapportato al maggiore valore positivo nella partita (zero se non positivo o se nessun concorrente ha un valore positivo); la stabilità è la percentuale dei mesi di gioco considerati, incluso il mese in corso, con movimenti ricorrenti netti positivi; il patrimonio stimato non negativo è rapportato al maggiore patrimonio stimato della partita (zero se tutti sono a zero). I valori sono autodichiarati e il metodo sarà consolidato prima dell'eventuale lancio commerciale.</p>
+    <p>La classifica reale ordina per rendimento netto di cassa percentuale: (entrate effettive confermate − uscite effettive confermate) ÷ capitale iniziale individuale × 100. Esempio: 100 € netti su 250 € = 40%; 200 € netti su 1.000 € = 20%. I risultati negativi sono inclusi; a pari percentuale arrotondata a due decimali si condivide la posizione. Né le previsioni né i valori residui stimati aumentano il punteggio. Il costo di un attivo riduce il rendimento di cassa anche se l’attivo conserva valore: il patrimonio stimato e il reddito ricorrente sono pertanto mostrati separatamente. I dati sono dichiarati dai concorrenti, non certificati da una banca. La classifica virtuale resta distinta.</p>
     <h3>9. Accademia AI facoltativa</h3>
     <p>L'Accademia è uno strumento di formazione finanziaria e imprenditoriale. Ogni opportunità concreta deve derivare da fonti effettivamente consultate e datate. La scheda comprende descrizione, link alla fonte originale, verifica della disponibilità, capitale necessario, costi, rischi motivati (basso, medio o alto), piano di sviluppo con azioni e tempi, scenari favorevole, intermedio e sfavorevole con possibili guadagni e perdite, ipotesi e limiti, una lezione economico-finanziaria specifica e link verificabili per approfondire. Non si inventano offerte, dati, rendimenti, probabilità, norme o fonti: in mancanza di verifica l'opportunità non è presentata come disponibile. Le indicazioni legali, fiscali e finanziarie devono basarsi su informazioni pertinenti e aggiornate. L'AI non è un consulente finanziario o legale abilitato e non garantisce guadagni; durante la beta sono escluse proposte e raccomandazioni su azioni quotate, ETF, obbligazioni e titoli di Stato. La teoria su questi strumenti può essere trattata solo in risposta a domande esplicite, senza indicazioni operative. La formazione riguarda esclusivamente l’opportunità proposta o la domanda del concorrente.</p>
     <h3>10. Opportunità condivise e disponibilità del mercato</h3>
@@ -980,6 +989,16 @@ nav button.nav-link{width:100%;padding:10px 6px;font-size:14px;min-width:0;white
 </section>
 
 </main>
+<dialog id="realChoice" class="forge-choice" aria-labelledby="realChoiceTitle">
+ <h2 id="realChoiceTitle">Il prossimo passo è una tua scelta</h2>
+ <p id="realChoiceIntro">Hai completato i primi 30 giorni virtuali. Vuoi valutare la modalità reale?</p>
+ <p>Puoi restare in modalità virtuale senza penalità. Nella modalità reale registri solo operazioni effettive: nessun trasferimento dei crediti virtuali e nessun versamento alla piattaforma.</p>
+ <label for="realCapitalInput">Capitale iniziale reale (€250–€1.000)</label>
+ <input id="realCapitalInput" type="number" min="250" max="1000" step="0.01" inputmode="decimal" placeholder="Indica il tuo capitale" />
+ <p class="note">Scegli solo denaro che puoi permetterti di perdere, senza indebitarti. La classifica confronta i risultati in percentuale, non premia chi parte con più soldi. Il capitale iniziale non sarà modificabile.</p>
+ <p id="realChoiceNotice" role="status" class="note"></p>
+ <div class="quick-actions"><button type="button" class="secondary" id="realStay" onclick="dismissForgeChoice()">Rimani virtuale</button><button type="button" class="secondary" id="realConfirm" onclick="confirmForgeReal()">Conferma modalità reale</button></div>
+</dialog>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
@@ -1308,7 +1327,7 @@ async function loadOnlineGame(silent = false) {
     cfRealMode()?sbClient.rpc("pi_cf_score_inputs",{p_game_id:gameId}):Promise.resolve({data:[],error:null})
   ]);
   if(sbUser?.id!==userId||onlineGameId!==gameId||generation!==onlineLoadGeneration)return;
-  ledgerReady=cfRealMode()&&!transactions.error&&!scores.error;
+  ledgerReady=cfRealMode()&&validRealCapital(trainingState?.real_capital)&&!transactions.error&&!scores.error;
   scoreInputs=ledgerReady?(scores.data||[]):[];
   const failed=[game,activities,members].find(x=>x.error);
   if(failed){
@@ -1338,7 +1357,7 @@ async function loadOnlineGame(silent = false) {
     tx=await fetchOwnTransactions(gameId,userId,false);
     if(sbUser?.id!==userId||onlineGameId!==gameId||generation!==onlineLoadGeneration)return;
   }
-  state.startingCapital=Number(game.data.starting_capital??500);
+  state.startingCapital=cfRealMode()?Number(trainingState.real_capital):Number(game.data.starting_capital??500);
   state.transactions=(tx.data||[]).map(t=>({
     id:t.id,userId:t.user_id||"",day:Number(t.game_day),type:t.movement_type,amount:Number(t.amount),
     description:t.description||"",activityId:t.activity_id||"",recurring:!!t.is_recurring,confirmation:t.confirmation_state||"legacy"
@@ -2067,6 +2086,8 @@ function render() {
   document.getElementById("monthly").textContent = ledgerReady?money(monthly.net):"—";
   document.getElementById("net").textContent = ledgerReady?(all.net > 0 ? "+" : "") + money(all.net):"—";
   document.getElementById("cash").textContent = ledgerReady?money(state.cash):"—";
+  document.getElementById("myInitialCapital").textContent=ledgerReady?money(state.startingCapital):"—";
+  document.getElementById("myCapitalReturn").textContent=ledgerReady?returnLabel(capitalReturn(all.net,state.startingCapital)):"—";
   document.getElementById("estimatedWealth").textContent = ledgerReady?money(calculateDisplayedWealth(state.cash, myActivities, sbUser, activityShares)):"—";
   document.getElementById("activityCount").textContent = myActivities.length;
   renderPersonalTrend(myTransactions, day);
@@ -2108,18 +2129,21 @@ function getParticipantName(userId) {
   return participant ? "Creata da " + participant.nickname : "Concorrente";
 }
 
+function validRealCapital(value){const n=Number(value);return Number.isFinite(n)&&n>=250&&n<=1000&&Math.abs(n*100-Math.round(n*100))<1e-7;}
+function capitalReturn(net,capital){return validRealCapital(capital)?Math.round((Number(net)/Number(capital)*100+Number.EPSILON)*100)/100:null;}
+function returnLabel(value){return value===null||!Number.isFinite(value)?"—":(value>0?"+":"")+value.toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2})+"%";}
 function renderCompetitorDashboard(day, month) {
   const box=document.getElementById('competitorDashboard'); if(!box) return;
   const rank=document.getElementById('myRank');
   rank.textContent='—';
   if(!ledgerReady||!gameParticipants.length){box.innerHTML='<p>Classifica disponibile dopo il collaudo del registro reale.</p>';return;}
   const monthCount=Math.max(1,Math.min(6,Math.ceil(day/30)));
-  const realPlayers=new Set(trainingState?.real_ids||[]);
-  const rows=gameParticipants.filter(p=>realPlayers.has(p.id)).map(p=>{
+  const capitals=new Map((trainingState?.real_capitals||[]).filter(r=>validRealCapital(r.capital)).map(r=>[r.player_id,Number(r.capital)]));
+  const rows=gameParticipants.filter(p=>capitals.has(p.id)).map(p=>{
     const activities=state.activities.filter(a=>activityShares.some(s=>s.activity_id===a.id&&s.user_id===p.id)||(!activityShares.some(s=>s.activity_id===a.id)&&a.ownerId===p.id));
     const transactions=[];
     const summary=scoreInputs.filter(t=>t.player_id===p.id);
-    const cash=Number(state.startingCapital??500)+summary.reduce((v,t)=>v+Number(t.actual_net||0),0);
+    const capital=capitals.get(p.id),net=summary.reduce((v,t)=>v+Number(t.actual_net||0),0),cash=capital+net;
     const recurringByMonth=[];
     for(let m=1;m<=monthCount;m++){const lo=(m-1)*30+1,hi=Math.min(day,m*30);recurringByMonth.push(Number(summary.find(t=>Number(t.game_month)===m)?.recurring_net||0));}
     const stability=recurringByMonth.filter(v=>v>0).length/monthCount*100;
@@ -2127,17 +2151,16 @@ function renderCompetitorDashboard(day, month) {
     let assetValue=0;
     state.activities.forEach(a=>{const share=activityShares.find(s=>s.activity_id===a.id&&s.user_id===p.id);const hasShares=activityShares.some(s=>s.activity_id===a.id);const pct=share?Number(share.percentage)/100:(!hasShares&&a.ownerId===p.id?1:0);assetValue+=(Number(a.estimatedValue)||0)*pct;});
     const wealth=Math.max(0,cash+assetValue);
-    return {p,activities,transactions,cash,recurringByMonth,stability,monthlyCashflow,wealth};
+    return {p,activities,transactions,cash,recurringByMonth,stability,monthlyCashflow,wealth,capital,net,score:capitalReturn(net,capital)};
   });
-  const maxFlow=Math.max(0,...rows.map(r=>r.monthlyCashflow)),maxWealth=Math.max(0,...rows.map(r=>r.wealth));
-  rows.forEach(r=>{const f=maxFlow>0?Math.max(0,r.monthlyCashflow)/maxFlow*100:0,w=maxWealth>0?r.wealth/maxWealth*100:0;r.score=(f+r.stability+w)/3;});
   rows.sort((a,b)=>b.score-a.score);
-  const ownRank = sbUser ? rows.findIndex(row => row.p.id === sbUser.id) : -1;
-  if (ownRank >= 0) rank.textContent = (ownRank + 1) + 'ª / ' + rows.length;
-  box.innerHTML='<p class="note">Solo partecipanti in modalità reale. Punteggio provvisorio su 100: un terzo cashflow ricorrente effettivo del mese, un terzo stabilità (mesi con flusso ricorrente positivo), un terzo ricchezza (liquidità + valore dichiarato degli asset posseduti). I valori degli asset sono autodichiarati.</p>'+rows.map((r,index)=>{
+  rows.forEach((r,i)=>{r.rank=i&&r.score===rows[i-1].score?rows[i-1].rank:i+1;});
+  const own=rows.find(row=>row.p.id===sbUser?.id);
+  if(own)rank.textContent=own.rank+'ª / '+rows.length;
+  box.innerHTML='<p class="note">Classifica reale per rendimento netto di cassa: (entrate − uscite confermate) / capitale iniziale individuale × 100. Valori autodichiarati; le stime patrimoniali non determinano il risultato.</p>'+rows.map((r,index)=>{
     const max=Math.max(1,...r.recurringByMonth.map(Math.abs));
     const bars=r.recurringByMonth.map((v,i)=>{const height=Math.max(4,Math.min(100,Math.abs(v)/max*100));return '<div style="flex:1;min-width:0;text-align:center"><div title="'+(i+1)+'° mese: '+money(v)+'" style="height:74px;display:flex;align-items:flex-end;justify-content:center"><div style="width:70%;height:'+height+'%;background:'+(v>=0?'#4bdfac':'#ff8291')+';border-radius:4px 4px 0 0"></div></div><small>M'+(i+1)+'</small></div>';}).join('');
-    return '<div class="panel"><h2>'+(index+1)+'. '+safe(r.p.nickname)+(sbUser&&r.p.id===sbUser.id?' (tu)':'')+'</h2><div class="grid"><div class="metric"><small>Cashflow ricorrente effettivo</small><strong>'+money(r.monthlyCashflow)+'</strong></div><div class="metric"><small>Stabilità</small><strong>'+r.stability.toFixed(0)+'%</strong></div><div class="metric"><small>Ricchezza stimata</small><strong>'+money(r.wealth)+'</strong></div><div class="metric"><small>Punteggio complessivo</small><strong>'+r.score.toFixed(1)+'/100</strong></div><div class="metric"><small>Liquidità</small><strong>'+money(r.cash)+'</strong></div><div class="metric"><small>Attività</small><strong>'+r.activities.length+'</strong></div></div><p class="note">Andamento mensile dei movimenti ricorrenti netti</p><div style="display:flex;gap:6px;align-items:flex-end">'+bars+'</div></div>';
+    return '<div class="panel"><h2>'+r.rank+'. '+safe(r.p.nickname)+(sbUser&&r.p.id===sbUser.id?' (tu)':'')+'</h2><div class="grid"><div class="metric"><small>Cashflow ricorrente effettivo</small><strong>'+money(r.monthlyCashflow)+'</strong></div><div class="metric"><small>Stabilità</small><strong>'+r.stability.toFixed(0)+'%</strong></div><div class="metric"><small>Ricchezza stimata</small><strong>'+money(r.wealth)+'</strong></div><div class="metric"><small>Rendimento netto di cassa</small><strong>'+returnLabel(r.score)+'</strong></div><div class="metric"><small>Capitale iniziale</small><strong>'+money(r.capital)+'</strong></div><div class="metric"><small>Liquidità</small><strong>'+money(r.cash)+'</strong></div><div class="metric"><small>Attività</small><strong>'+r.activities.length+'</strong></div></div><p class="note">Andamento mensile dei movimenti ricorrenti netti</p><div style="display:flex;gap:6px;align-items:flex-end">'+bars+'</div></div>';
   }).join('');
 }
 function renderActivities() {
@@ -2333,11 +2356,12 @@ function renderForgeDirector(monthNet,forecast){
 
 
 /* Forge Training. All economic writes go through the private virtual ledger API. */
-let trainingState=null,trainingBusy=false,trainingLoadedAt=0,trainingRevision=0,trainingContextId="";
+let trainingState=null,trainingBusy=false,trainingLoadedAt=0,trainingRevision=0,trainingContextId="",choiceSeen=null,choiceAction=false;
 function cfRealMode(){return !!trainingState?.real;}
 function cfRealWrite(){return cfRealMode()&&!trainingState?.ended;}
 function cfTrainingMode(){return !trainingState?.real;}
 function trainingClear(){
+ document.getElementById("realChoice").close();choiceSeen=null;choiceAction=false;
  trainingRevision++;trainingState=null;trainingBusy=false;trainingLoadedAt=0;trainingContextId="";
  for(const id of ["trainingTitle","trainingSource","trainingComparable","trainingPrice","trainingCosts","trainingBenchmark","trainingHorizon"])document.getElementById(id).value="";
  document.getElementById("trainingCatalogNote").textContent="Inserisci due fonti reali distinte: annuncio e riferimento di mercato.";
@@ -2359,14 +2383,14 @@ async function trainingCall(action="status",data={},silent=false){
   if(action==="real"){document.getElementById("trainingNotice").textContent="Modalità reale attivata: il portafoglio virtuale resta nello storico.";await loadOnlineGame();showSection("dashboard");}
   return true;
  }catch(e){if(revision===trainingRevision){document.getElementById("trainingNotice").textContent="Collegamento non riuscito; aggiorna il registro prima di riprovare.";if(action==="status"){trainingState=null;ledgerReady=false;renderTraining();}}return false;}
- finally{if(revision===trainingRevision)trainingBusy=false;}
+ finally{if(revision===trainingRevision){trainingBusy=false;maybeForgeChoice();}}
 }
 async function refreshTraining(){if(trainingBusy)return;await trainingCall("status");}
 const trainingMissions=[
  ["Denaro e contabilità","Una vendita da 100 € con costi di 70 € produce quale risultato prima delle imposte?",["100 € di utile","30 € di utile","70 € di utile"],"b","Ricavi meno costi: l'incasso non è l'utile."],
  ["Opportunità reali","Prima di simulare un acquisto da un annuncio, quale controllo è più utile?",["Il prezzo di vendita sperato senza fonti","Il numero di follower del venditore","Fonte originale, disponibilità e confronto di mercato"],"c","Un prezzo richiesto non è un prezzo effettivamente ottenuto."],
  ["Rivendita e margine","Quale costo va considerato oltre al prezzo di acquisto?",["Commissioni, trasporto e altri costi pertinenti","Nessun altro costo","Solo eventuali interessi"],"a","Il margine dipende da tutti i costi dell'operazione."],
- ["Sistemi e automazione","Quale scelta rappresenta un sistema di reddito secondo il regolamento?",["Vendere esclusivamente le proprie ore","Organizzare un processo ripetibile, automatizzato o delegato","Ignorare il costo della delega"],"b","La delega e l'automazione hanno costi da verificare."],
+ ["Attivi produttivi e automazione","Quale scelta può costruire un attivo produttivo?",["Acquistare un servizio ricorrente senza ricavi","Un sistema ripetibile con ricavi superiori ai costi, verificando rischi e domanda","Ignorare i costi della delega"],"b","Un attivo produttivo può generare margini; un costo o un debito non è un profitto."],
  ["Rischio e liquidità","Se non si trova un acquirente, quale conseguenza è possibile?",["Profitto garantito","Recupero automatico del capitale","Capitale immobilizzato o perdita"],"c","La disponibilità della merce non garantisce una vendita."],
  ["Piano personale","Dopo la formazione virtuale, quale decisione è sempre consentita?",["Restare virtuale e continuare a imparare","Trasferire i guadagni virtuali nel mondo reale","Investire obbligatoriamente"],"a","La scelta reale è volontaria. Nessun credito virtuale è trasferibile."]
 ];
@@ -2496,11 +2520,41 @@ function renderTraining(){
  document.getElementById("advanceDayButton").disabled=!active;
  if(s?.real&&s.ended){document.getElementById("transactionSubmit").disabled=true;document.querySelectorAll('button[onclick="addActivity()"]').forEach(b=>b.disabled=true);}
 }
-async function chooseForgeReal(){
- if(!trainingState?.can_real)return;
- if(!confirm("Vuoi iniziare a registrare esclusivamente operazioni reali? Il capitale virtuale non verrà trasferito. Il portafoglio virtuale sarà archiviato; il simulatore di analisi resta disponibile. Non è richiesto alcun pagamento."))return;
- await trainingCall("real",{confirm:true});
+function maybeForgeChoice(){
+ const s=trainingState,dialog=document.getElementById("realChoice");
+ if(!s?.can_real||s.ended){if(dialog.open&&!choiceAction)dialog.close();return;}
+ if(!s.prompt_due||choiceAction||dialog.open||choiceSeen===s.prompt_due||trainingBusy)return;
+ chooseForgeReal(true);
 }
+function chooseForgeReal(automatic=false){
+ if(!trainingState?.can_real||trainingState.ended||choiceAction)return;
+ const dialog=document.getElementById("realChoice");
+ if(dialog.open)return;
+ document.getElementById("realChoiceIntro").textContent=automatic?"Hai completato la fase introduttiva. Puoi scegliere se continuare virtualmente o passare alla modalità reale.":"Puoi scegliere se continuare virtualmente o passare alla modalità reale.";
+ document.getElementById("realCapitalInput").value="";
+ document.getElementById("realChoiceNotice").textContent="";
+ dialog.showModal();
+}
+async function dismissForgeChoice(){
+ if(choiceAction||trainingBusy)return;
+ const due=trainingState?.prompt_due;
+ choiceSeen=due??null;choiceAction=true;
+ document.getElementById("realChoice").close();
+ try{if(due){const ok=await trainingCall("prompt_dismiss",{milestone:due},true);if(!ok)document.getElementById("trainingNotice").textContent="Promemoria non salvato; la modalità virtuale resta attiva.";}}
+ finally{choiceAction=false;}
+}
+async function confirmForgeReal(){
+ if(choiceAction||trainingBusy||!trainingState?.can_real)return;
+ const input=document.getElementById("realCapitalInput"),note=document.getElementById("realChoiceNotice"),capital=Number(input.value);
+ if(!input.value||!input.checkValidity()||!validRealCapital(capital)){note.textContent="Indica un capitale da 250 a 1.000 euro (massimo due decimali).";input.focus();return;}
+ choiceAction=true;
+ const buttons=[document.getElementById("realConfirm"),document.getElementById("realStay")];buttons.forEach(b=>b.disabled=true);
+ note.textContent="Registrazione della scelta in corso…";
+ try{const ok=await trainingCall("real",{confirm:true,capital});if(ok){document.getElementById("realChoice").close();}else note.textContent=document.getElementById("trainingNotice").textContent||"Non è stato possibile confermare. Riprova.";}
+ finally{choiceAction=false;buttons.forEach(b=>b.disabled=false);}
+}
+document.getElementById("realChoice").addEventListener("cancel",e=>{e.preventDefault();dismissForgeChoice();});
+
 
 
 document.getElementById("transactionList").addEventListener("click",event=>{const button=event.target.closest("[data-confirm-transaction]");if(button)confirmLegacy(button.dataset.confirmTransaction);});
