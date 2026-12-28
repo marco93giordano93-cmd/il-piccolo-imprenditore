@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://xlgdhdphwcbapkvkkopu.supabase.co wss://xlgdhdphwcbapkvkkopu.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none';">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Capital Forge — Costruisci il tuo futuro giocando</title>
+<title>Wealthcraft — Costruisci il tuo futuro giocando</title>
 <style>
 :root {
   color-scheme: light;
@@ -182,7 +182,7 @@ label {display:block;font-size:13px;font-weight:650;color:#50483d}
 .cf-check{display:flex;align-items:center;gap:8px;margin:12px 0}.cf-check input{width:auto;margin:0}
 .academy-tabs{display:flex;flex-wrap:wrap;gap:8px}.academy-tabs button{width:auto;flex:1 1 125px;margin:0}.academy-tabs button[aria-pressed=true]{border:2px solid #ae873f}
 .cf-result{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:12px 0;border-bottom:1px solid #d8d1c5}
-/* CAPITAL FORGE — nocturnal financial workspace */
+/* WEALTHCRAFT — nocturnal financial workspace */
 :root{
   color-scheme:dark;--bg:#0a1018;--panel:#131e2a;--text:#f1f5fa;
   --muted:#a9b8cb;--green:#4bdfac;--red:#ff8291;--accent:#e7bc6c;
@@ -297,7 +297,7 @@ label{color:#d5dfeb;font-size:14px}
 @media(max-width:370px){.main-content{padding-inline:10px}.panel{padding:13px}.metric small{font-size:11px}.hero-bottom strong{font-size:19px!important}}
 
 
-/* CAPITAL FORGE — DARK EDITION 2026 */
+/* WEALTHCRAFT — DARK EDITION 2026 */
 :root{color-scheme:dark;--bg:#0b1019;--panel:#151e2b;--text:#f2f5fa;--muted:#a9b5c5;--green:#57d8a2;--red:#ff8293;--accent:#e7bc65;--border:#2b384b;--nav:#0d1420;--nav-text:#d4deeb}
 body{background:radial-gradient(ellipse at 70% -15%,#20344a 0%,transparent 42%),var(--bg);color:var(--text)}
 .sidebar{background:#0b121e;border-bottom:1px solid #2c3949}
@@ -434,7 +434,7 @@ a{color:#f0c77c}
 .journey-step strong{grid-column:1;margin:0}.journey-step p{grid-column:1;margin:0}.journey-step button{grid-column:2;grid-row:1/3;margin:0;text-wrap:wrap}
 @media(max-width:1050px){#dashboard{grid-template-columns:minmax(0,1fr);grid-template-areas:"summary" "next" "goals" "progress" "journey" "recent" "analysis" "results" "report" "competitors"}}
 @media(max-width:560px){.journey-step{grid-template-columns:1fr}.journey-step button{grid-column:1;grid-row:auto;width:100%}.dashboard-summary .cash-highlight{padding:18px}}
-/* Capital Forge: selected executive office background, no modification to image. */
+/* Wealthcraft: selected executive office background, no modification to image. */
 body{background:#0b1019;position:relative;}
 .app-shell{position:relative;z-index:1}
 body::before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,rgba(8,13,22,.06),rgba(8,13,22,.18)),url('./office-background.webp?v=2') center center / cover no-repeat;pointer-events:none}
@@ -517,16 +517,17 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
 @media(max-width:480px){.forge-choice .quick-actions{grid-template-columns:1fr}}
 </style>
 <meta name="theme-color" content="#0b1019">
-<link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
+<link rel="manifest" href="./manifest.webmanifest?v=wealthcraft" crossorigin="use-credentials">
 <script>window.cfInstallPrompt=null;window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();window.cfInstallPrompt=event;});</script>
-<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Wealthcraft">
+<link rel="apple-touch-icon" href="./icons/icon-180.png?v=wealthcraft">
 </head>
 <body>
 
 <div class="app-shell">
 <aside class="sidebar">
   <header class="brand">
-    <h1 class="brand-mark">CAPITAL FORGE</h1>
+    <h1 class="brand-mark">WEALTHCRAFT</h1>
     <p>Costruisci il tuo futuro giocando.</p>
   </header>
   <nav aria-label="Navigazione del gioco">
@@ -547,7 +548,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
   <div class="panel profile-tools"><h3>Il tuo account</h3><div class="quick-actions"><button type="button" class="secondary" onclick="showSection('rules')">Regolamento e dati</button><button type="button" class="secondary" onclick="showSection('dashboard')">Vai alla Home</button></div><p class="note">La beta è gratuita e riservata ai 10 invitati.</p></div>
   <div class="panel registration-panel">
     <h3>Registrati e partecipa gratuitamente</h3>
-    <p>La partecipazione è gratuita. Capital Forge inizia con 30 giorni di formazione virtuale sul mercato reale; poi puoi scegliere se passare al registro reale. L’Accademia AI è facoltativa.</p>
+    <p>La partecipazione è gratuita. Wealthcraft inizia con 30 giorni di formazione virtuale sul mercato reale; poi puoi scegliere se passare al registro reale. L’Accademia AI è facoltativa.</p>
     <p>Per iniziare scegli un nickname, inserisci la tua email e crea una password personale. Ti invieremo un link per confermare l'email: dopo la conferma entrerai automaticamente nella partita disponibile.</p>
     <label for="displayName">Nickname (visibile agli altri concorrenti)</label>
     <input id="displayName" maxlength="30" autocomplete="nickname" placeholder="Scegli il tuo nickname">
@@ -592,7 +593,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
 <section id="dashboard" class="hidden" aria-labelledby="pageTitle">
   <div id="trainingHome">
     <div class="panel training-hero">
-      <span class="forge-tag" id="trainingMode">FORGE TRAINING</span>
+      <span class="forge-tag" id="trainingMode">WEALTHCRAFT · FORMAZIONE</span>
       <h3 id="trainingHomeDay">30 giorni iniziali</h3>
       <small>Capitale per esercitarti, non denaro reale</small>
       <strong id="trainingHomeBalance">500 € virtuali</strong>
@@ -944,8 +945,8 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
 
 <section id="rules" class="hidden" aria-labelledby="pageTitle"><div class="panel"><button type="button" class="secondary" onclick="showSection('account')">Torna al profilo</button></div>
   <div class="panel rules-panel">
-    <h2>Regolamento di Capital Forge</h2>
-    <p class="note">Revisione del 28 dicembre 2026 · Metodo Forge: piano quotidiano, radar e simulatore. I progressi del piano restano sul dispositivo, non incidono sulla classifica. Il simulatore non registra movimenti e il tutor AI è sospeso fino ad autorizzazione.</p>
+    <h2>Regolamento di Wealthcraft</h2>
+    <p class="note">Revisione del 28 dicembre 2026 · Metodo Wealthcraft: piano quotidiano, radar e simulatore. I progressi del piano restano sul dispositivo, non incidono sulla classifica. Il simulatore non registra movimenti e il tutor AI è sospeso fino ad autorizzazione.</p>
     <h3>1. Accesso e partite</h3>
     <p>La partecipazione è gratuita. Per giocare occorrono un nickname, un indirizzo email confermato e una password di almeno 12 caratteri, con maiuscola, minuscola, numero e simbolo. Il nickname è visibile agli altri concorrenti. L’assegnazione alla partita è automatica: ogni partita può accogliere fino a 100 concorrenti; raggiunto il limite, i nuovi iscritti sono assegnati a una nuova partita indipendente. Non è previsto un codice di invito obbligatorio. Durante la beta privata l’accesso alla partita è limitato ai 10 indirizzi autorizzati e alla finestra di test.</p>
     <h3>2. Durata, capitale e obiettivo</h3>
@@ -1344,7 +1345,7 @@ async function loadOnlineGame(silent = false) {
   else gameParticipants=gameParticipants.map(p=>({...p,nickname:sbUser && p.id===sbUser.id ? (sbUser.email||"").split("@")[0] : "Concorrente"}));
   const myProfile=(profileResult.data||[]).find(x=>x.user_id===sbUser.id);
   document.getElementById("gameStatus").textContent =
-    (game.data.name || "Capital Forge") + " · " +
+    "Wealthcraft" + " · " +
     gameParticipants.length + "/10 partecipanti beta. Partita assegnata automaticamente.";
   const nicknameInput=document.getElementById("displayName");
   if (myProfile && document.activeElement!==nicknameInput) nicknameInput.value=myProfile.display_name||"";
@@ -2492,7 +2493,7 @@ function renderTraining(){
  const s=trainingState,real=!!s?.real,active=cfRealWrite();
  document.getElementById("trainingHome").classList.toggle("hidden",real);
  document.getElementById("realDashboard").classList.toggle("hidden",!real);
- document.getElementById("trainingMode").textContent=!s?"FORGE TRAINING":s.ended?"PERCORSO CONCLUSO":real?"FORGE REAL":s.day<=30?"FORGE TRAINING":"FORGE VIRTUAL";
+ document.getElementById("trainingMode").textContent=!s?"WEALTHCRAFT · FORMAZIONE":s.ended?"PERCORSO CONCLUSO":real?"WEALTHCRAFT · REALE":s.day<=30?"WEALTHCRAFT · FORMAZIONE":"WEALTHCRAFT · VIRTUALE";
  document.getElementById("trainingHomeDay").textContent=s?"Giorno "+s.day+" / 180":"30 giorni iniziali";
  document.getElementById("trainingHomeBalance").textContent=s?formatVirtual(s.balance):"500 € virtuali";
  document.getElementById("trainingHomeNext").textContent=!s?"Accedi alla partita per iniziare: nessun investimento necessario.":s.ended?"Il percorso è concluso. Consulta il tuo storico.":s.day<=30?"La modalità reale si sblocca dal giorno 31.":"Puoi continuare virtualmente o scegliere la modalità reale quando sei pronto.";
@@ -2574,7 +2575,7 @@ setInterval(()=>{if(!document.hidden&&!document.getElementById("academy")?.class
  if("serviceWorker" in navigator && location.protocol==="https:"){
   navigator.serviceWorker.register("./sw.js").then(()=>{workerState="registrata";}).catch(()=>{registrationError=true;workerState="non disponibile";});
  }else{registrationError=true;workerState="non supportata";}
- window.addEventListener("appinstalled",()=>{b.hidden=true;m.textContent="CAPITAL FORGE è stata installata.";});
+ window.addEventListener("appinstalled",()=>{b.hidden=true;m.textContent="WEALTHCRAFT è stata installata.";});
  b.addEventListener("click",async()=>{
   if(window.top!==window.self){m.textContent="Apri questo indirizzo direttamente in Chrome o Safari, fuori dalla finestra di anteprima. "+instructions();return;}
   const prompt=window.cfInstallPrompt;

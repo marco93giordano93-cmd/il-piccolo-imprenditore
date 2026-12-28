@@ -1,4 +1,4 @@
-# Forge Training / Virtual / Real — beta
+# Wealthcraft — formazione, modalità virtuale e reale (beta)
 ## Funzionalità
 - Per ogni membro invitato: 500 € virtuali, giorno personale server-side (calendario Europe/Rome), formazione iniziale giorni 1–30. Scelta reale esplicita dal giorno 31 fino alla scadenza comune dei 180 giorni. Nessun trasferimento virtuale/reale.
 - Registro virtuale privato, operazioni atomiche, fonti HTTPS distinte (annuncio e comparabile), scenari didattici deterministici a orizzonte maturato. Prezzi personali non verificati automaticamente, non si inventano vendite reali. Il radar condiviso conserva le occasioni reali; la simulazione non le prenota.
@@ -25,3 +25,6 @@
 - Real ranking: confirmed net cash flows / individual initial capital × 100, negative values allowed, shared rank for equal displayed two-decimal percentages. Asset valuations and recurring forecasts remain separate; this is cash return, not a financial valuation. Capital and return appear in the game's real ranking.
 - Asset-building guidance in virtual home, real home, activities, and mission 4. Rules revised. No AI or payment activation.
 - Database migration: capital-choice.sql; rollback-only fixture test: test-db-capital.sql; local tests: test-capital.cjs and test-forge-method.cjs.
+
+## Branding
+Wealthcraft replaces the former public name. The existing PWA ID, URL, storage keys, database identifiers, records and rules remain unchanged. The new wordmark icon is included in app-assets.json.
