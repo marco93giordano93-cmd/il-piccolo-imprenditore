@@ -911,8 +911,8 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
   <div class="panel opportunity-panel" id="academyOpportunities">
     <h2>Radar delle opportunità</h2>
     <div class="simple-insight" id="oppProgress" role="status">4 occasioni verificate al giorno per 10 concorrenti, cumulabili nel mese. Accedi per consultare i conteggi.</div>
-    <p>Le occasioni imprenditoriali selezionate attraverso fonti pubbliche sono condivise con tutti i concorrenti che soddisfano i requisiti dichiarati. Le categorie comprendono rivendita automatizzata, prodotti digitali e licenze, immobili, beni produttivi, attività d’impresa e partnership. Ogni opportunità va verificata per fonte, prezzo, costi, liquidità, rischio di perdita e fattibilità reale prima di qualsiasi decisione. Non costituiscono una valutazione professionale di adeguatezza o una promessa di rendimento.</p>
-    <details class="opp-preferences" open id="oppPreferences">
+    <p>Le occasioni imprenditoriali selezionate attraverso fonti pubbliche sono condivise con tutti i concorrenti che soddisfano i requisiti dichiarati. Le categorie comprendono rivendita automatizzata, prodotti digitali e licenze, immobili, beni produttivi, attività d’impresa partnership e bonus monetizzabili (benvenuto, invita un amico, cashback, affiliazioni e incentivi). Ogni opportunità va verificata per fonte, prezzo, costi, liquidità, rischio di perdita e fattibilità reale prima di qualsiasi decisione. Non costituiscono una valutazione professionale di adeguatezza o una promessa di rendimento.</p>
+    <p class="simple-insight"><strong>Protezione antifrode:</strong> sono ammesse solo schede con fonte ufficiale, riscontro indipendente sull’identità e revisione documentata. Non inviare password, OTP o anticipi a sconosciuti. Anche una scheda verificata non garantisce il guadagno: controlla le condizioni prima di agire.</p><details class="opp-preferences" open id="oppPreferences">
       <summary>Il mio profilo di ricerca (privato)</summary>
       <label for="oppCountry">Paese in cui cerchi attività (codice ISO, es. IT)</label>
       <input id="oppCountry" maxlength="2" placeholder="IT" autocomplete="country" pattern="[A-Za-z]{2}">
@@ -920,6 +920,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
       <input id="oppBudget" type="number" min="0" max="100000000" step="0.01" placeholder="Es. 500">
       <fieldset class="opp-interests">
         <legend>Settori di interesse</legend>
+        <label><input type="checkbox" name="oppInterest" value="bonus"> Bonus monetizzabili, cashback e invita un amico</label>
         <label><input type="checkbox" name="oppInterest" value="asset"> Beni produttivi</label>
         <label><input type="checkbox" name="oppInterest" value="digital"> Attività digitali</label>
         <label><input type="checkbox" name="oppInterest" value="business"> Imprese e servizi</label>
@@ -934,7 +935,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
     </details>
     <button type="button" class="secondary" onclick="loadOpportunities()">Aggiorna opportunità</button>
     <p id="oppStatus" class="note" role="status">Accedi per consultare le opportunità.</p>
-    <div class="forge-filter"><div><label for="forgeFilter">Mostra</label><select id="forgeFilter"><option value="all">Tutte le schede</option><option value="available">Disponibili per me</option><option value="accepted">Accettate</option><option value="standby">In standby</option><option value="archived">Storico e indisponibili</option></select></div><div><label for="forgeSector">Settore</label><select id="forgeSector"><option value="all">Tutti</option><option value="resale">Rivendita</option><option value="digital">Digitale</option><option value="licensing">Licenze</option><option value="asset">Beni produttivi</option><option value="business">Imprese</option><option value="property">Immobili</option><option value="partnership">Collaborazioni</option></select></div></div>
+    <div class="forge-filter"><div><label for="forgeFilter">Mostra</label><select id="forgeFilter"><option value="all">Tutte le schede</option><option value="available">Disponibili per me</option><option value="accepted">Accettate</option><option value="standby">In standby</option><option value="archived">Storico e indisponibili</option></select></div><div><label for="forgeSector">Settore</label><select id="forgeSector"><option value="all">Tutti</option><option value="bonus">Bonus monetizzabili</option><option value="resale">Rivendita</option><option value="digital">Digitale</option><option value="licensing">Licenze</option><option value="asset">Beni produttivi</option><option value="business">Imprese</option><option value="property">Immobili</option><option value="partnership">Collaborazioni</option></select></div></div>
     <p class="note" id="forgeFilterStatus" role="status"></p><div id="oppFeed" aria-live="polite"></div>
   </div>
   <div class="panel"><details><summary>Pacchetti dell’Accademia previsti dopo la beta</summary><p class="note">Listino commerciale previsto, non acquistabile. Tutti includono analisi economica personale, pianificazione e accesso alle occasioni condivise idonee. La beta resta gratuita; nessun costo o cambio di quota.</p><div id="wcCommercialPlans" class="wc-plans"></div></details></div>
@@ -981,6 +982,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
     <p>La classifica reale ordina per rendimento netto di cassa percentuale: (entrate effettive confermate − uscite effettive confermate) ÷ capitale iniziale individuale × 100. Esempio: 100 € netti su 250 € = 40%; 200 € netti su 1.000 € = 20%. I risultati negativi sono inclusi; a pari percentuale arrotondata a due decimali si condivide la posizione. Né le previsioni né i valori residui stimati aumentano il punteggio. Il costo di un attivo riduce il rendimento di cassa anche se l’attivo conserva valore: il patrimonio stimato e il reddito ricorrente sono pertanto mostrati separatamente. I dati sono dichiarati dai concorrenti, non certificati da una banca. La classifica virtuale resta distinta.</p>
     <h3>9. Accademia AI facoltativa</h3>
     <p>L'Accademia è uno strumento di formazione finanziaria e imprenditoriale. Ogni opportunità concreta deve derivare da fonti effettivamente consultate e datate. La scheda comprende descrizione, link alla fonte originale, verifica della disponibilità, capitale necessario, costi, rischi motivati (basso, medio o alto), piano di sviluppo con azioni e tempi, scenari favorevole, intermedio e sfavorevole con possibili guadagni e perdite, ipotesi e limiti, una lezione economico-finanziaria specifica e link verificabili per approfondire. Non si inventano offerte, dati, rendimenti, probabilità, norme o fonti: in mancanza di verifica l'opportunità non è presentata come disponibile. Le indicazioni legali, fiscali e finanziarie devono basarsi su informazioni pertinenti e aggiornate. L'AI non è un consulente finanziario o legale abilitato e non garantisce guadagni; durante la beta sono escluse proposte e raccomandazioni su azioni quotate, ETF, obbligazioni e titoli di Stato. La teoria su questi strumenti può essere trattata solo in risposta a domande esplicite, senza indicazioni operative. La formazione riguarda esclusivamente l’opportunità proposta o la domanda del concorrente.</p>
+    <p>Le occasioni lecite monetizzabili comprendono bonus bancari, programmi invita un amico, cashback, incentivi e affiliazioni. Le schede richiedono identità verificata del promotore, regolamento ufficiale, riscontro indipendente, verifica legale, geografica e temporale, requisiti, esborsi e condizioni di incasso. Nessuna pubblicazione in caso di dubbio. Niente auto-inviti abusivi, account fittizi, anticipi a sconosciuti o credenziali condivise. Il bonus una tantum non è reddito ricorrente: in modalità reale conta soltanto l’importo effettivamente incassato, registrando separatamente i costi; in modalità virtuale ogni esito resta simulato.</p>
     <h3>10. Opportunità condivise e disponibilità del mercato</h3>
     <p>Per ogni gruppo beta di 10 concorrenti maturano quattro opportunità al giorno, cumulabili per 30 giorni (120 schede distinte, quando verificabili). Le ricerche privilegiano i profili con meno occasioni accessibili, la pubblicazione raggiunge tutti gli idonei. Se un’occasione viene rifiutata o persa per inattività resta conteggiata; una perdita indipendente dalla volontà del concorrente, confermata sulla base di evidenze, genera un recupero individuale. Nessuna garanzia di realizzazione o guadagno.</p>
     <p>Il sistema previsto propone la stessa opportunità reale a tutti i concorrenti delle partite attive che soddisfano i requisiti oggettivi di accesso pertinenti (ad esempio capitale minimo dichiarato, area geografica, interesse e condizioni richieste dall'offerta), senza rivelare i profili, le conversazioni o i patrimoni individuali. L'ammissibilità tecnica non equivale a una valutazione professionale di adeguatezza. La condivisione non attribuisce esclusiva al primo concorrente e non riserva automaticamente l'opportunità.</p>
@@ -1026,7 +1028,7 @@ let sbClient = null;
 let sbUser = null;
 let oppLoadVersion=0,oppProfileUser="",oppLastSnapshot="",oppLoading=false;
 let assignedLessons=[],questionLessons=[];
-const CF_OPP_CATEGORIES=Object.freeze(["asset","digital","business","property","partnership","resale","licensing"]);
+const CF_OPP_CATEGORIES=Object.freeze(["asset","digital","business","property","partnership","resale","licensing","bonus"]);
 let onlineGameId = "";
 let ledgerReady=false, scoreInputs=[], loadedAccount="", onlineLoadGeneration=0;
 let CF_AI_ENABLED=false; const CF_MARKET_ENABLED=false;
@@ -1446,14 +1448,19 @@ function oppLink(url,label){
 }
 function oppDate(v){const d=new Date(v);return Number.isFinite(d.getTime())?d.toLocaleString("it-IT"):"Non indicata";}
 function oppDetail(parent,title,value){const d=oppNode("details");d.append(oppNode("summary",title),oppNode("p",value||"Dato non disponibile"));parent.append(d);}
+function wcVerifiedOpportunity(o){
+  const v=o?.verification;
+  return !!v&&["identity_checked","terms_checked","legality_checked","availability_checked","no_fraud_indicators","location_checked","costs_checked"].every(k=>v[k]===true)&&typeof v.official_domain==="string"&&!!oppLink(v.terms_url)&&!!oppLink(v.identity_url)&&!!oppLink(o.source_url)&&new URL(o.source_url).hostname===v.official_domain&&(o.category!=="bonus"||(v.monetizable===true&&v.no_abuse===true&&Number.isFinite(v.net_before_tax_eur)&&v.net_before_tax_eur>0));
+}
 function oppRender(rows,userId){
   const root=document.getElementById("oppFeed");root.replaceChildren();
-  rows=Array.isArray(rows)?rows.filter(entry=>CF_OPP_CATEGORIES.includes(entry?.opportunity?.category)):[];
+  rows=Array.isArray(rows)?rows.filter(entry=>CF_OPP_CATEGORIES.includes(entry?.opportunity?.category)&&wcVerifiedOpportunity(entry.opportunity)):[];
   forgeOpportunityRows=rows;assignedLessons=contextLessons(rows);renderLearning();updateHomeOpportunities(rows);
   rows=filterForgeRows(rows,document.getElementById("forgeFilter").value,document.getElementById("forgeSector").value);document.getElementById("forgeFilterStatus").textContent=rows.length+" di "+forgeOpportunityRows.length+" schede";
   if(!rows.length){root.append(oppNode("p",forgeOpportunityRows.length?"Nessuna scheda corrisponde ai filtri.":"Nessuna opportunità verificata assegnata al tuo profilo. Le proposte non vengono inventate quando mancano fonti."));return;}
   for(const entry of rows){
-    const o=entry.opportunity||{},state=entry.market_state,decision=entry.decision;
+    const o=entry.opportunity||{},state=entry.market_state==="available"&&!(Date.parse(entry.opportunity.recheck_at)>Date.now())?"recheck":entry.market_state,decision=entry.decision;
+    const v=o.verification;
     const card=oppNode("article",undefined,"opp-card");
     card.dataset.risk=String(o.risk_level||"").toLowerCase();
     card.append(oppNode("span",decision==="realized"?oppLabels.realized:decision==="rejected"?oppLabels.rejected:oppLabels[state]||"Da riverificare","opp-pill "+(state==="available"?"available":state==="expired"?"expired":"recheck")));
@@ -1464,11 +1471,17 @@ function oppRender(rows,userId){
     if(decision==="accepted")card.append(oppNode("p","Intenzione registrata. Non è stato eseguito alcun investimento.","note"));
     if(entry.market_blocked_at)card.append(oppNode("p",entry.replacement_id?"Occasione esterna non sfruttabile: sostituita.":"Occasione esterna non sfruttabile: recupero in attesa.","note"),oppNode("p",entry.market_blocked_reason||"","note"));
     if(entry.eligible===false&&decision!=="realized"&&decision!=="rejected")card.append(oppNode("p","Il profilo dichiarato non soddisfa più i requisiti attuali.","note"));
-    const original=oppLink(o.source_url,"Fonte originale");if(original)card.append(original);
-    const evidence=oppLink(o.market_evidence_url,"Fonte dell'ultima verifica del mercato");if(evidence)card.append(evidence);
+    card.append(oppNode("p","Promotore: "+v.provider+" · Dominio ufficiale: "+v.official_domain,"note"));
+    if(o.category==="bonus")card.append(oppNode("p","Bonus lordo potenziale: "+money(v.gross_eur)+" · Esborso richiesto: "+money(v.required_spend_eur)+" · Altri costi: "+money(v.other_cost_eur)+" · Margine prudenziale prima delle imposte: "+money(v.net_before_tax_eur)),oppNode("p","Nessun incasso garantito. Bonus una tantum o commissione effettivamente maturata, non rendita ricorrente.","note"));
+    oppDetail(card,"Requisiti, territorio e incasso",[v.eligibility,v.location,v.payout_conditions,v.payout_timing].join("\n"));
+    oppDetail(card,"Verifiche legali e fiscali",[v.legal_basis,v.tax_note,v.review_notes].join("\n"));
+    const terms=oppLink(v.terms_url,"Regolamento ufficiale · "+v.official_domain), identity=oppLink(v.identity_url,"Riscontro indipendente sul promotore");
+    if(state==="available"){if(terms)card.append(terms);if(identity)card.append(identity);}
+    const original=state==="available"?oppLink(o.source_url,"Fonte originale · "+v.official_domain):null;if(original)card.append(original);
+    const evidence=state==="available"?oppLink(o.market_evidence_url,"Fonte dell'ultima verifica del mercato"):null;if(evidence)card.append(evidence);
     const audit=oppNode("div",undefined,"forge-audit");
     const checked=new Date(o.checked_at),age=Date.now()-checked.getTime();
-    audit.append(oppNode("strong","Controlli prima di decidere"),oppNode("p",!Number.isFinite(age)||age<0||age>48*3600000?"Verifica da aggiornare: controlla di nuovo fonte e disponibilità.":"Data di verifica registrata: "+oppDate(o.checked_at)+". Non garantisce disponibilità attuale.","note"));
+    audit.append(oppNode("strong","Controlli prima di decidere"),oppNode("p",!Number.isFinite(age)||age<0||age>24*3600000?"Verifica da aggiornare: controlla di nuovo fonte e disponibilità.":"Data di verifica registrata: "+oppDate(o.checked_at)+". Non garantisce disponibilità attuale.","note"));
     audit.append(oppNode("p","Fonte originale: "+(original?"presente":"non utilizzabile")+" · approfondimenti HTTPS: "+(Array.isArray(o.sources)?o.sources.filter(src=>oppLink(src?.url)).length:0)+". La presenza di link non certifica l'affidabilità.","note"));
     const sim=oppNode("button","Simula questa opportunità","secondary");sim.type="button";sim.addEventListener("click",()=>{if(sbUser?.id!==userId)return;clearForgeSimulation();document.getElementById("forgeSimContext").textContent="Scenario per: "+String(o.title||"opportunità")+". Trascrivi i costi e i ricavi verificabili dalla scheda; nessuna cifra viene ipotizzata automaticamente.";academyTab("analisi");document.getElementById("forgeSimulator").scrollIntoView({block:"start"});});audit.append(sim);card.append(audit);
     oppDetail(card,"Piano di sviluppo",o.development_plan);oppDetail(card,"Costi e rischi",String(o.costs||"")+"\n"+String(o.risks||""));
@@ -1478,9 +1491,9 @@ function oppRender(rows,userId){
     oppDetail(card,"Ipotesi, limiti e orizzonte",o.assumptions);
     oppDetail(card,"Lezione economico-finanziaria",o.lesson);
     const links=oppNode("details");links.append(oppNode("summary","Fonti e approfondimenti"));
-    for(const src of Array.isArray(o.sources)?o.sources:[]){const a=oppLink(src.url,src.title||src.url);if(a)links.append(a);}
+    for(const src of state==="available"?[ {url:v.terms_url,title:"Regolamento ufficiale"},{url:v.identity_url,title:"Riscontro indipendente"} ]:[]){const a=oppLink(src.url,src.title||src.url);if(a)links.append(a);}
     card.append(links);
-    if(cfTrainingMode()&&state==="available"&&entry.eligible&&!entry.market_blocked_at){const vb=oppNode("button","Esercitati con questa opportunità","secondary");vb.type="button";vb.onclick=()=>trainingOpenOpportunity(o);card.append(vb);}
+    if(o.category!=="bonus"&&cfTrainingMode()&&state==="available"&&entry.eligible&&!entry.market_blocked_at){const vb=oppNode("button","Esercitati con questa opportunità","secondary");vb.type="button";vb.onclick=()=>trainingOpenOpportunity(o);card.append(vb);}
     if(cfRealWrite()&&decision!=="rejected"&&decision!=="realized"&&!entry.market_blocked_at){
       const actions=oppNode("div",undefined,"opp-actions");
       const add=(name,action,style)=>{const b=oppNode("button",name,style);b.type="button";b.addEventListener("click",()=>oppDecide(o.id,action,userId));actions.append(b);};
@@ -1532,7 +1545,9 @@ async function saveOpportunityProfile(){
 }
 async function oppDecide(id,action,userId){
   if(!cfRealWrite()||sbUser?.id!==userId||!sbClient)return;
-  if(action==="realized"&&!confirm("Confermi di avere già realizzato l'operazione nel mondo reale? Questa dichiarazione non esegue pagamenti né registra incassi automaticamente."))return;
+  const slot=forgeOpportunityRows.find(e=>e.opportunity.id===id);
+  if(action==="accepted"&&(!slot||!wcVerifiedOpportunity(slot.opportunity)||slot.market_state!=="available"||!(Date.parse(slot.opportunity.recheck_at)>Date.now())||!confirm("Hai controllato il regolamento sul dominio ufficiale e i requisiti? Nessun pagamento viene effettuato e nessun guadagno è garantito.")))return;
+  if(action==="realized"&&!confirm("Confermi di avere già realizzato l'operazione nel mondo reale? Per un bonus registra soltanto l’incasso realmente ricevuto e gli esborsi sostenuti. Questa dichiarazione non esegue pagamenti né registra incassi automaticamente."))return;
   const r=await sbClient.rpc("pi_opportunity_decide",{p_opportunity_id:id,p_decision:action});
   if(sbUser?.id!==userId)return;
   if(r.error){document.getElementById("oppStatus").textContent="Scelta non salvata. Verifica la disponibilità e aggiorna.";return;}
@@ -1596,7 +1611,7 @@ function renderHomeGraph(rows,day,initial){
   const note=document.createElement("small");note.textContent="Liquidità dal giorno 1 · "+money(points.at(-1)-initial)+" rispetto al capitale iniziale";box.append(note);
 }
 function updateHomeOpportunities(rows){
-  const available=Array.isArray(rows)?rows.filter(e=>CF_OPP_CATEGORIES.includes(e?.opportunity?.category)&&e.market_state==="available"&&e.eligible===true&&!e.market_blocked_at&&!["rejected","realized","accepted"].includes(e.decision)):null;
+  const available=Array.isArray(rows)?rows.filter(e=>CF_OPP_CATEGORIES.includes(e?.opportunity?.category)&&wcVerifiedOpportunity(e.opportunity)&&Date.parse(e.opportunity.recheck_at)>Date.now()&&e.market_state==="available"&&e.eligible===true&&!e.market_blocked_at&&!["rejected","realized","accepted"].includes(e.decision)):null;
   const badge=document.getElementById("navOpportunityBadge"),count=document.getElementById("homeOpportunityCount");
   badge.hidden=!available?.length;badge.textContent=available?.length||"";
   count.textContent=available===null?"Opportunità non ancora caricate":available.length+" opportunità disponibili per il tuo profilo";
@@ -1972,7 +1987,7 @@ function renderPersonalPlan(activities,transactions,day){
 
 function contextLessons(rows){
   if(!Array.isArray(rows))return [];
-  return rows.filter(x=>CF_OPP_CATEGORIES.includes(x?.opportunity?.category)&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x?.opportunity?.id||"")&&typeof x.opportunity.lesson==="string"&&x.opportunity.lesson.trim()).map(x=>({id:x.opportunity.id,title:x.opportunity.title||"Opportunità",body:x.opportunity.lesson,link:x.opportunity.source_url,sources:Array.isArray(x.opportunity.sources)?x.opportunity.sources:[],source:"Opportunità assegnata · "+(oppLabels[x.market_state]||"Da riverificare")}));
+  return rows.filter(x=>CF_OPP_CATEGORIES.includes(x?.opportunity?.category)&&wcVerifiedOpportunity(x.opportunity)&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x?.opportunity?.id||"")&&typeof x.opportunity.lesson==="string"&&x.opportunity.lesson.trim()).map(x=>({id:x.opportunity.id,title:x.opportunity.title||"Opportunità",body:x.opportunity.lesson,link:x.market_state==="available"&&Date.parse(x.opportunity.recheck_at)>Date.now()?x.opportunity.source_url:null,sources:[],source:"Opportunità assegnata · "+(oppLabels[x.market_state]||"Da riverificare")}));
 }
 function parseLearning(raw){
   try{const parsed=JSON.parse(raw||"{}");return {completed:Array.isArray(parsed.completed)?[...new Set(parsed.completed.filter(id=>typeof id==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)))]:[],visited:parsed.visited===true};}catch(e){return {completed:[],visited:false};}
