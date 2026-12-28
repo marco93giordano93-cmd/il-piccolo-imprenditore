@@ -16,9 +16,10 @@ assert.throws(()=>buildOpportunity({...raw,min_capital_eur:69},research,now));as
 console.log("PASS: verified resale, mandatory evidence, fraud blocks, refund reserve, actual sale comparable, capital");
 if(process.argv.includes("--fixture"))console.log(JSON.stringify({r:result.verification.resale_review,src:research.sources,capital:70}));
 const spocket={...resale,purchase_channel:"Spocket",channel_plan:"spocket_empire",monthly_margin_before_channel_cents:30000,monthly_margin_basis:"Fixture sintetica non pubblicabile",monthly_margin_evidence_url:links.market_comparable_url};
-const sraw={...raw,min_capital_eur:2000,verification:{...verification,resale_review:spocket}};
+const sraw={...raw,min_capital_eur:70,verification:{...verification,resale_review:spocket}};
 assert.equal(buildOpportunity(sraw,research,now).verification.resale_review.channel_plan,"spocket_empire");
 for(const r of [{...spocket,channel_plan:"spocket_unicorn"},{...spocket,monthly_margin_before_channel_cents:29999},{...spocket,monthly_margin_evidence_url:"https://uncited.example/"}])assert.throws(()=>buildOpportunity({...sraw,verification:{...verification,resale_review:r}},research,now));
-assert.throws(()=>buildOpportunity({...sraw,min_capital_eur:1999.99},research,now));
-console.log("PASS: Spocket 2000 EUR floor, 300 EUR documented monthly margin, Unicorn blocked");
-if(process.argv.includes("--spocket-fixture"))console.log(JSON.stringify({v:buildOpportunity(sraw,research,now).verification,src:research.sources,capital:2000}));
+assert.equal(buildOpportunity({...sraw,min_capital_eur:70},research,now).min_capital_eur,70);
+assert.throws(()=>buildOpportunity({...sraw,min_capital_eur:69},research,now));
+console.log("PASS: Spocket transaction capital independent of lifetime unlock; 300 EUR documented monthly margin, Unicorn blocked");
+if(process.argv.includes("--spocket-fixture"))console.log(JSON.stringify({v:buildOpportunity(sraw,research,now).verification,src:research.sources,capital:70}));
