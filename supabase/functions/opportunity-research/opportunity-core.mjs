@@ -39,8 +39,8 @@ function inCitations(url, research){ const safe=safeHttps(url); if(!safe||!Array
 function parseDate(value){ if(typeof value!=="string"||!value.includes("T"))throw Error("Data non valida"); const time=Date.parse(value); if(!Number.isFinite(time))throw Error("Data non valida");return time; }
 // A citation proves discovery, not legitimacy. The authorized reviewer must
 // independently check the organizer, terms, identity and actual availability.
-export const RESALE_CHECKS=Object.freeze(["provenance_checked","authenticity_checked","product_safety_checked","recalls_checked","inventory_checked","logistics_checked","delivery_checked","returns_checked","warranty_checked","secure_payment_checked","price_disclosure_checked","seller_identity_checked","marketplace_rules_checked","privacy_checked"]);
-export const RESALE_LINKS=Object.freeze(["product_evidence_url","market_comparable_url","logistics_url","sales_channel_terms_url","returns_url","payment_url","safety_gate_url"]);
+export const RESALE_CHECKS=Object.freeze(["standard_access_checked","no_negotiation_required","channel_compatibility_checked","product_orderable_checked","provenance_checked","authenticity_checked","product_safety_checked","recalls_checked","inventory_checked","logistics_checked","delivery_checked","returns_checked","warranty_checked","secure_payment_checked","price_disclosure_checked","seller_identity_checked","marketplace_rules_checked","privacy_checked"]);
+export const RESALE_LINKS=Object.freeze(["supplier_terms_url","sales_channel_url","channel_compatibility_url","product_evidence_url","market_comparable_url","logistics_url","sales_channel_terms_url","returns_url","payment_url","safety_gate_url"]);
 export function resaleReview(raw,research){
   const r=raw.verification?.resale_review;
   if(!r||!RESALE_CHECKS.every(k=>r[k]===true))throw Error("Tutela consumatori: controlli di rivendita mancanti");
@@ -52,10 +52,10 @@ export function resaleReview(raw,research){
   if(r.comparable_kind!=="completed_sale")throw Error("Comparabile di vendita conclusa obbligatorio");
   if(!["new","used","refurbished"].includes(r.condition))throw Error("Condizione del bene non valida");
   out.logistics_model=r.logistics_model;out.comparable_kind=r.comparable_kind;out.condition=r.condition;
-  for(const k of ["product_identifier","supplier_details","safety_review","delivery_plan","returns_plan","warranty_plan","payment_plan","price_vat_basis","market_comparable_details"])out[k]=requireText(r,k,1500);
-  for(const k of ["acquisition_cents","inbound_cents","fulfillment_cents","selling_fees_cents","refund_reserve_cents","expected_revenue_cents"]){if(!Number.isSafeInteger(r[k])||r[k]<0||r[k]>10000000000)throw Error("Importo non valido: "+k);out[k]=r[k];}
+  for(const k of ["purchase_channel","sales_channel","execution_steps","product_identifier","supplier_details","safety_review","delivery_plan","returns_plan","warranty_plan","payment_plan","price_vat_basis","market_comparable_details"])out[k]=requireText(r,k,1500);
+  for(const k of ["channel_fixed_cents","acquisition_cents","inbound_cents","fulfillment_cents","selling_fees_cents","refund_reserve_cents","expected_revenue_cents"]){if(!Number.isSafeInteger(r[k])||r[k]<0||r[k]>10000000000)throw Error("Importo non valido: "+k);out[k]=r[k];}
   if(out.acquisition_cents<=0||out.refund_reserve_cents<=0)throw Error("Capitale e riserva resi devono essere previsti");
-  const costs=out.acquisition_cents+out.inbound_cents+out.fulfillment_cents+out.selling_fees_cents+out.refund_reserve_cents;
+  const costs=out.channel_fixed_cents+out.acquisition_cents+out.inbound_cents+out.fulfillment_cents+out.selling_fees_cents+out.refund_reserve_cents;
   if(out.expected_revenue_cents<=costs)throw Error("Margine prudenziale non positivo");
   out.capital_cents=costs;out.margin_cents=out.expected_revenue_cents-costs;
   return out;
