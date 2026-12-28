@@ -1,6 +1,6 @@
 begin;
 do $$
-declare ids uuid[]:='{}';u uuid;g uuid;g2 uuid;oid uuid;rid uuid;bid uuid;v jsonb;s jsonb;i int;failed boolean;
+declare ids uuid[]:='{}';u uuid;g uuid;g2 uuid;oid uuid;rid uuid;bid uuid;replacement uuid;v jsonb;s jsonb;i int;quota int;failed boolean;
 begin
  if exists(select 1 from public.pi_game_members) or exists(select 1 from cf_beta_private.invites) or exists(select 1 from public.pi_opportunities) then raise exception 'Test requires empty beta';end if;
  -- All data is synthetic, stays within a single transaction, and is rolled back.
@@ -57,6 +57,25 @@ begin
  perform set_config('request.jwt.claim.sub',ids[1]::text,true);
  failed:=false;begin perform public.pi_cf_training(g,'bonus_close',jsonb_build_object('id',bid,'scenario','conditions_met'));exception when others then failed:=true;end;
  if not failed then raise exception 'Double credited';end if;
+ -- Cumulative quota and replacement exercise; all fixture offers roll back.
+ select accrued into quota from cf_academy_private.quota_window();
+ if quota<>8 then raise exception 'Expected 4 per day cumulative for 2 days, found %',quota;end if;
+ for i in 2..quota loop
+   insert into public.pi_opportunities(research_id,source_key,title,description,category,country,min_capital_eur,costs,risks,risk_level,source_url,sources,development_plan,scenario_down,scenario_base,scenario_up,assumptions,lesson,market_status,market_reason,market_evidence_url,checked_at,recheck_at,verification)
+   values(rid,'https://fixture.example/promo-'||i,'SYNTHETIC TEST ONLY','Test','bonus','IT',12,'Test','Test','medio','https://fixture.example/promo-'||i,'[{"url":"https://fixture.example/terms"}]','Test','Test','Test','Test','Test','Test','available','Test','https://fixture.example/terms',now(),now()+interval '12 hours',v);
+ end loop;
+ failed:=false;
+ begin
+  insert into public.pi_opportunities(research_id,source_key,title,description,category,country,min_capital_eur,costs,risks,risk_level,source_url,sources,development_plan,scenario_down,scenario_base,scenario_up,assumptions,lesson,market_status,market_reason,market_evidence_url,checked_at,recheck_at,verification)
+  values(rid,'https://fixture.example/extra','SYNTHETIC TEST ONLY','Test','bonus','IT',12,'Test','Test','medio','https://fixture.example/extra','[{"url":"https://fixture.example/terms"}]','Test','Test','Test','Test','Test','Test','available','Test','https://fixture.example/terms',now(),now()+interval '12 hours',v);
+ exception when others then failed:=true;end;
+ if not failed then raise exception 'Daily cumulative quota bypassed';end if;
+ update public.pi_opportunities set market_status='expired' where source_key='https://fixture.example/promo-2' returning id into replacement;
+ if not cf_academy_private.confirm_loss(replacement,ids[1],'Synthetic market loss fixture') then raise exception 'Recovery not created';end if;
+ insert into public.pi_opportunities(research_id,source_key,title,description,category,country,min_capital_eur,costs,risks,risk_level,source_url,sources,development_plan,scenario_down,scenario_base,scenario_up,assumptions,lesson,market_status,market_reason,market_evidence_url,checked_at,recheck_at,verification)
+ values(rid,'https://fixture.example/recovery','SYNTHETIC TEST ONLY','Test','bonus','IT',12,'Test','Test','medio','https://fixture.example/recovery','[{"url":"https://fixture.example/terms"}]','Test','Test','Test','Test','Test','Test','available','Test','https://fixture.example/terms',now(),now()+interval '12 hours',v);
+ if not exists(select 1 from public.pi_opportunity_deliveries d join public.pi_opportunities o on o.id=d.replacement_id and o.cohort_replacement where d.opportunity_id=replacement and d.user_id=ids[1]) then raise exception 'Recovery not allocated';end if;
+ if (select count(*) from public.pi_opportunities where not cohort_replacement)<>quota then raise exception 'Recovery consumed regular quota';end if;
  if exists(select 1 from public.pi_transactions) then raise exception 'Real ledger contaminated';end if;
  if has_table_privilege('authenticated','cf_training_private.bonuses','select') or has_table_privilege('authenticated','cf_training_private.bonuses','insert') or has_function_privilege('anon','public.pi_cf_training(uuid,text,jsonb)','execute') then raise exception 'Direct privilege leak';end if;
  update public.pi_game_members set joined_at=now()-interval '30 days' where game_id=g and user_id=ids[1];
@@ -66,5 +85,5 @@ begin
  failed:=false;begin perform public.pi_cf_training(g,'bonus_start',jsonb_build_object('opportunity_id',oid,'confirm',true));exception when others then failed:=true;end;
  if not failed then raise exception 'Virtual wallet not frozen';end if;
 end $$;
-select 'PASS: 10 players, 8 eligible, rejection of unreviewed offer, separate balances, no early or duplicate bonus, no cross-user access, no real ledger leakage, real capital isolation' as result;
+select 'PASS: 10 players, 8 eligible, rejection of unreviewed offer, separate balances, no early or duplicate bonus, no cross-user access, no real ledger leakage, real capital isolation, cumulative quota, market replacement' as result;
 rollback;
