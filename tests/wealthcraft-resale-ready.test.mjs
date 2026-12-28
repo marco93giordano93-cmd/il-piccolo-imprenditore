@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import {buildOpportunity,RESALE_CHECKS,RESALE_LINKS} from "../supabase/functions/opportunity-research/opportunity-core.mjs";
+const now=Date.now(),iso=t=>new Date(t).toISOString();
+const official="https://official.example.org/item",terms="https://official.example.org/terms",identity="https://registry.example.net/supplier";
+const checks=Object.fromEntries(RESALE_CHECKS.map(k=>[k,true])), links=Object.fromEntries(RESALE_LINKS.map(k=>[k,k==="safety_gate_url"?"https://ec.europa.eu/safety-gate-alerts/":"https://evidence.example.net/"+k]));
+const resale={...checks,...links,logistics_model:"stock_owned_fulfillment",comparable_kind:"completed_sale",condition:"new",...Object.fromEntries(["purchase_channel","sales_channel","execution_steps","product_identifier","supplier_details","safety_review","delivery_plan","returns_plan","warranty_plan","payment_plan","price_vat_basis","market_comparable_details"].map(k=>[k,"Fixture sintetica, non pubblicabile"])),channel_fixed_cents:200,acquisition_cents:4800,inbound_cents:300,fulfillment_cents:700,selling_fees_cents:400,refund_reserve_cents:600,expected_revenue_cents:9000};
+const research={id:"test-only",category:"resale",country:"IT",checked_at:iso(now-1000),sources:[official,terms,identity,...Object.values(links)].map(url=>({url}))};
+const fields=Object.fromEntries(["title","description","costs","risks","development_plan","scenario_down","scenario_base","scenario_up","assumptions","lesson","market_reason"].map(k=>[k,"Test sintetico"]));
+const verification={...Object.fromEntries(["identity_checked","terms_checked","legality_checked","availability_checked","no_fraud_indicators","location_checked","costs_checked"].map(k=>[k,true])),remote_or_national:true,official_domain:"official.example.org",terms_url:terms,identity_url:identity,...Object.fromEntries(["provider","eligibility","location","legal_basis","tax_note","payout_conditions","payout_timing","review_notes"].map(k=>[k,"Test sintetico"])),resale_review:resale};
+const raw={...fields,reviewed:true,market_status:"available",source_url:official,market_evidence_url:terms,recheck_at:iso(now+3600000),min_capital_eur:70,risk_level:"medio",verification};
+const result=buildOpportunity(raw,research,now);
+assert.equal(result.verification.resale_review.capital_cents,7000);assert.equal(result.verification.resale_review.margin_cents,2000);
+for(const k of RESALE_CHECKS)assert.throws(()=>buildOpportunity({...raw,verification:{...verification,resale_review:{...resale,[k]:false}}},research,now),k);
+for(const r of [{...resale,execution_steps:""},{...resale,purchase_channel:null},{...resale,sales_channel_url:"https://scam.example/fake"},{...resale,channel_fixed_cents:-1},{...resale,channel_fixed_cents:5000},{...resale,logistics_model:"retailer_direct"},{...resale,comparable_kind:"asking_price"},{...resale,refund_reserve_cents:0},{...resale,expected_revenue_cents:6000},{...resale,payment_url:"https://scam.example/fake"},{...resale,safety_gate_url:terms}])assert.throws(()=>buildOpportunity({...raw,verification:{...verification,resale_review:r}},research,now));
+assert.throws(()=>buildOpportunity({...raw,min_capital_eur:69},research,now));assert.throws(()=>buildOpportunity({...raw,verification:{...verification,resale_review:null}},research,now));
+console.log("PASS: verified resale, mandatory evidence, fraud blocks, refund reserve, actual sale comparable, capital");
+if(process.argv.includes("--fixture"))console.log(JSON.stringify({r:result.verification.resale_review,src:research.sources,capital:70}));
