@@ -518,7 +518,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
 .wc-help details{border-bottom:1px solid #ffffff1a;padding:10px 0}.wc-help details:last-child{border:0}.wc-help summary{cursor:pointer}
 .wc-start{margin:18px 0;padding:16px;border:1px solid var(--border,#465063);border-radius:16px;background:rgba(0,0,0,.2);scroll-margin-top:100px}
 .wc-start h3{margin-top:0}.wc-start h4{margin:18px 0 6px;font-size:1rem}.wc-start a{overflow-wrap:anywhere;display:inline-block;margin-bottom:5px;text-decoration:underline}
-.wc-channel{border:1px solid var(--border,#465063);padding:12px;border-radius:12px;margin:9px 0}.wc-channel p{margin:5px 0}.wc-check label{display:flex;align-items:flex-start;gap:10px;margin:10px 0;line-height:1.45}.wc-check input{flex:0 0 auto;width:18px;height:18px;margin:3px 0 0}.wc-route.hidden{display:none}
+.wc-channel{border:1px solid var(--border,#465063);padding:12px;border-radius:12px;margin:9px 0}.wc-channel p{margin:5px 0}.wc-check label{display:flex;align-items:flex-start;gap:10px;margin:10px 0;line-height:1.45}.wc-check input{flex:0 0 auto;width:18px;height:18px;margin:3px 0 0}
 </style>
 <meta name="theme-color" content="#0b1019">
 <link rel="manifest" href="./manifest.webmanifest?v=wealthcraft-20261228" crossorigin="use-credentials">
@@ -619,7 +619,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
       <small>Capitale per esercitarti, non denaro reale</small>
       <strong id="trainingHomeBalance">500,00 € virtuali</strong>
       <p id="trainingHomeNext">Accedi alla partita per iniziare.</p>
-      <div class="quick-actions"><button type="button" onclick="showSection('training')">La mia impresa virtuale</button><button type="button" class="secondary" onclick="showSection('academy');academyTab('opportunita')">Radar opportunità</button><button type="button" onclick="wcOpenResaleGuide()">Da dove inizio? La prima rivendita</button></div>
+      <div class="quick-actions"><button type="button" onclick="showSection('training')">La mia impresa virtuale</button><button type="button" class="secondary" onclick="showSection('academy');academyTab('opportunita')">Radar opportunità</button><button type="button" onclick="wcOpenResaleGuide()">Occasioni di rivendita guidata</button></div>
       <button id="trainingChooseHome" class="secondary hidden" type="button" onclick="chooseForgeReal()">Scegli modalità reale</button>
     </div>
     <div class="panel"><h3>Costruisci attivi, non solo spese</h3><p>Un attivo produttivo è una risorsa che può generare entrate al netto dei costi: un prodotto digitale, una licenza o un sistema di rivendita. Una spesa senza entrate consuma liquidità; un debito è una passività da rimborsare. Valuta sempre costi, domanda, rischio e tempi di recupero.</p><p class="note">Esempio didattico: 80 € di ricavi − 25 € di costi = 55 € di margine prima delle imposte. Nessuna entrata è garantita.</p></div>
@@ -664,7 +664,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
     <p id="nextStepTitle" class="next-title">Fai un passo alla volta</p>
     <p id="nextStepText">Esplora il progetto prima di decidere se impegnare capitale reale.</p>
     <div class="next-actions">
-      <button id="nextStepButton" type="button" onclick="openNextStep()">Esplora le opportunità</button><button type="button" class="secondary" onclick="wcOpenResaleGuide()">Da dove inizio? La prima rivendita</button>
+      <button id="nextStepButton" type="button" onclick="openNextStep()">Esplora le opportunità</button><button type="button" class="secondary" onclick="wcOpenResaleGuide()">Occasioni di rivendita guidata</button>
       
     </div>
     <p class="note" style="margin-top:12px">Non devi spendere per partecipare. Valuta sempre costi e rischi prima di decidere.</p>
@@ -920,57 +920,18 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
   <div class="panel opportunity-panel" id="academyOpportunities">
     <h2>Radar delle opportunità</h2>
     <details id="wcResaleStart" class="wc-start">
-      <summary><strong>La tua prima rivendita, da zero</strong> · Guida pratica e canali ufficiali</summary>
-      <p>Vuoi acquistare un prodotto e rivenderlo senza riceverlo a casa? Scegli come gestire la merce. Inizia a studiare e simulare: non serve acquistare nulla.</p>
-      <label for="wcResaleRoute">Come vuoi iniziare?</label>
-      <select id="wcResaleRoute" onchange="wcChooseResaleRoute(this.value)">
-        <option value="stock">Acquistare merce e affidarla a un magazzino</option>
-        <option value="direct">Vendere tramite un fornitore che spedisce al cliente</option>
-        <option value="print">Creare prodotti stampati su richiesta</option>
-      </select>
-      <div class="wc-route" data-wc-route="stock">
-        <h4>1. Trova un prodotto e chi lo vende</h4>
-        <p>Chiedi un preventivo a un grossista o al produttore ufficiale, con fattura, disponibilità e consegna al magazzino concordata. Verifica l’impresa e la provenienza del prodotto.</p>
-        <h4>2. Verifica a quanto si vende davvero</h4>
-        <p>Confronta vendite concluse dello stesso articolo e condizione, non solo il prezzo richiesto negli annunci.</p>
-        <a href="https://www.ebay.it/help/selling/selling-tools/product-research?id=4853" target="_blank" rel="noopener noreferrer">eBay · Ricerca prodotti</a>
-        <h4>3. Scegli chi riceve e spedisce la merce</h4>
-        <p>Chiedi conferma di accettazione del prodotto e della consegna diretta dal tuo fornitore, costi minimi, imballaggio, resi e tempi.</p>
-        <div class="wc-channel"><strong>Amazon FBA</strong><p>Per vendere su Amazon con scorte di tua proprietà, gestite dalla sua logistica.</p><a href="https://sell.amazon.it/logistica-di-amazon" target="_blank" rel="noopener noreferrer">Guida e costi ufficiali</a></div>
-        <div class="wc-channel"><strong>Amazon Gestione multicanale (MCF)</strong><p>Per spedire scorte già depositate tramite altri canali di vendita; verifica compatibilità.</p><a href="https://sell.amazon.it/logistica-di-amazon/gestione-multicanale" target="_blank" rel="noopener noreferrer">Come funziona</a></div>
-        <div class="wc-channel"><strong>Mail Boxes Etc. Fulfillment</strong><p>Magazzino, preparazione e spedizione: verifica la sede, fatti indicare costi e condizioni per piccoli volumi.</p><a href="https://www.mbe.it/it/mbe-fulfillment" target="_blank" rel="noopener noreferrer">Servizio e preventivo</a></div>
+      <summary><strong>Rivendita · acquisto e vendita già individuati</strong></summary>
+      <p>Non devi cercare fornitori, negoziare accordi o individuare dove rivendere. Wealthcraft seleziona il prodotto, un canale di acquisto con condizioni standard, un canale di vendita compatibile e la spedizione al cliente. Trovi tutto nella singola opportunità.</p>
+      <div class="wc-channel"><strong>Come si presenta una scheda completa</strong>
+        <ol><li>Prodotto preciso, prezzo d'acquisto e collegamento diretto.</li><li>Canale di vendita già scelto, prezzo realistico e riscontri di vendite concluse.</li><li>Spedizione al cliente, costi complessivi, capitale, margine e rischi.</li><li>Istruzioni specifiche per utilizzare i due canali, senza dover trattare con un grossista.</li></ol>
+        <button type="button" class="secondary" onclick="wcFilterResale()">Mostra le occasioni di rivendita disponibili</button>
       </div>
-      <div class="wc-route hidden" data-wc-route="direct">
-        <h4>1. Individua un fornitore con un accordo per rivenditori</h4>
-        <div class="wc-channel"><strong>vidaXL · programma dropshipping</strong><p>Canale ufficiale B2B per prodotti a catalogo, con spedizione al cliente. Verifica disponibilità in Italia, requisiti, costi, resi e servizio prima di aderire.</p><a href="https://www.vidaxl.it/helpcenter-article?id=33867769992849" target="_blank" rel="noopener noreferrer">Programma ufficiale di collaborazione</a></div>
-        <h4>2. Controlla prezzi, scorte e tempi</h4>
-        <a href="https://www.ebay.it/help/selling/selling-tools/product-research?id=4853" target="_blank" rel="noopener noreferrer">eBay · Ricerca prodotti</a>
-        <h4>3. Scegli un canale di vendita compatibile</h4>
-        <p>Su eBay è ammessa la spedizione da un fornitore all’ingrosso secondo le sue regole; non acquistare da un altro negozio o marketplace dopo avere venduto al cliente. Rimani responsabile della consegna e dell’assistenza.</p>
-        <a href="https://www.ebay.it/help/shipping-items/selling/setting-shipping-options/drop-shipping?id=4176" target="_blank" rel="noopener noreferrer">eBay · Regole di spedizione diretta</a>
-      </div>
-      <div class="wc-route hidden" data-wc-route="print">
-        <h4>1. Scegli una grafica originale e un prodotto</h4>
-        <div class="wc-channel"><strong>Printful</strong><p>Realizza, imballa e spedisce prodotti su richiesta. Verifica i diritti sulle grafiche, i costi per articolo, le consegne e le condizioni di reso.</p><a href="https://www.printful.com/it/come-funziona" target="_blank" rel="noopener noreferrer">Guida ufficiale Printful</a></div>
-        <h4>2. Confronta prodotti simili</h4>
-        <a href="https://www.ebay.it/help/selling/selling-tools/product-research?id=4853" target="_blank" rel="noopener noreferrer">eBay · Ricerca prodotti</a>
-        <h4>3. Verifica la compatibilità del negozio</h4>
-        <p>Usa un canale supportato dal fornitore; controlla requisiti per venditori, integrazione, commissioni e diritti dei consumatori.</p>
-        <a href="https://www.printful.com/it/print-on-demand-italia" target="_blank" rel="noopener noreferrer">Printful · Canali e servizio in Italia</a>
-      </div>
-      <p><a href="https://www.ebay.it/help/selling/selling/start-selling-ebay?id=4081" target="_blank" rel="noopener noreferrer">eBay · Come iniziare a vendere</a> (verifica il tipo di account richiesto per un’attività abituale).</p>
-      <h4>4. Fai i conti prima di decidere</h4>
-      <p>Considera acquisto, trasporto, magazzino, spedizione, commissioni, resi, imposte e liquidità necessaria. Simula anche nessuna vendita o un prezzo più basso.</p>
-      <button type="button" class="secondary" onclick="academyTab('analisi');document.getElementById('forgeSimulator').scrollIntoView({block:'start'})">Calcola il possibile margine</button>
-      <h4>5. Controlla prima di mettere in vendita</h4>
-      <fieldset class="wc-check"><legend>La tua lista di controllo (non è una certificazione)</legend>
-        <label><input type="checkbox"> Ho verificato identità, fattura, autenticità e disponibilità del prodotto.</label>
-        <label><input type="checkbox"> Ho controllato sicurezza, richiami, conformità e diritti di rivendita.</label>
-        <label><input type="checkbox"> Ho prezzi reali comparabili e condizioni scritte di spedizione e reso.</label>
-        <label><input type="checkbox"> Ho verificato obblighi fiscali e relativi alla vendita, garanzia, privacy e assistenza al cliente.</label>
-        <label><input type="checkbox"> Ho simulato costi, perdita possibile, tempi di incasso e riserva per rimborsi.</label>
-      </fieldset>
-      <p class="note">Canali individuati da documentazione ufficiale il 28/12/2026, non partner certificati da Wealthcraft. Nessun servizio è immune da frodi o perdite. I collegamenti non sono affiliazioni e non prenotano, comprano o pubblicano nulla. Per operare su un servizio esterno potrebbe servire un suo account e potrebbero esserci costi; non servono per giocare a Wealthcraft. In modalità virtuale usa questi canali solo per ricerche e simulazioni, senza ordini reali.</p>
+      <details class="wc-channel"><summary><strong>Canale strutturato individuato · Spocket → eBay Italia</strong></summary>
+        <p>Spocket offre un catalogo di fornitori e un collegamento documentato a eBay Italia. Dopo la configurazione è possibile importare prodotti e ricevere gli ordini. La documentazione indica piani Empire o Unicorn a pagamento: una scheda di affare sarà pubblicata solo dopo avere verificato il costo totale, il prodotto esatto, il fornitore, la consegna e la domanda.</p>
+        <p><a href="https://help.spocket.co/en/articles/8409105-how-do-i-connect-spocket-with-ebay" target="_blank" rel="noopener noreferrer">Integrazione ufficiale</a> · <a href="https://www.ebay.it/help/shipping-items/selling/setting-shipping-options/drop-shipping?id=4176" target="_blank" rel="noopener noreferrer">Condizioni eBay</a></p>
+        <p class="note">Canale di riferimento, non un'opportunità acquistabile. Nessun servizio attivato. Non è una partnership di Wealthcraft.</p>
+      </details>
+      <p class="note">Se manca un canale verificato o un prezzo concretamente attuabile, non compare alcuna offerta: non viene chiesto al concorrente di completare la ricerca. Per le vendite reali gli account dei servizi esterni e i requisiti obbligatori restano a carico del venditore; nella modalità virtuale non effettuare ordini reali.</p>
     </details>
 
     <div class="simple-insight" id="oppProgress" role="status">4 occasioni verificate al giorno per 10 concorrenti, cumulabili nel mese. Accedi per consultare i conteggi.</div>
@@ -1573,30 +1534,26 @@ function oppLink(url,label){
 }
 function oppDate(v){const d=new Date(v);return Number.isFinite(d.getTime())?d.toLocaleString("it-IT"):"Non indicata";}
 function oppDetail(parent,title,value){const d=oppNode("details");d.append(oppNode("summary",title),oppNode("p",value||"Dato non disponibile"));parent.append(d);}
-const WC_RESALE_CHECKS=["provenance_checked","authenticity_checked","product_safety_checked","recalls_checked","inventory_checked","logistics_checked","delivery_checked","returns_checked","warranty_checked","secure_payment_checked","price_disclosure_checked","seller_identity_checked","marketplace_rules_checked","privacy_checked"];
-const WC_RESALE_LINKS=[["product_evidence_url","Riscontro del prodotto"],["market_comparable_url","Vendita conclusa comparabile"],["logistics_url","Logistica"],["sales_channel_terms_url","Condizioni del canale di vendita"],["returns_url","Resi e garanzia"],["payment_url","Condizioni di pagamento"],["safety_gate_url","Safety Gate ufficiale"]];
+const WC_RESALE_CHECKS=["standard_access_checked","no_negotiation_required","channel_compatibility_checked","product_orderable_checked","provenance_checked","authenticity_checked","product_safety_checked","recalls_checked","inventory_checked","logistics_checked","delivery_checked","returns_checked","warranty_checked","secure_payment_checked","price_disclosure_checked","seller_identity_checked","marketplace_rules_checked","privacy_checked"];
+const WC_RESALE_LINKS=[["supplier_terms_url","Condizioni standard di acquisto"],["sales_channel_url","Canale di vendita"],["channel_compatibility_url","Compatibilità documentata"],["product_evidence_url","Riscontro del prodotto"],["market_comparable_url","Vendita conclusa comparabile"],["logistics_url","Logistica"],["sales_channel_terms_url","Condizioni del canale di vendita"],["returns_url","Resi e garanzia"],["payment_url","Condizioni di pagamento"],["safety_gate_url","Safety Gate ufficiale"]];
 function wcResaleVerified(o){
  const r=o?.verification?.resale_review;
- return !!r&&WC_RESALE_CHECKS.every(k=>r[k]===true)&&WC_RESALE_LINKS.every(([k])=>!!oppLink(r[k]))&&r.comparable_kind==="completed_sale"&&["stock_owned_fulfillment","wholesale_direct"].includes(r.logistics_model)&&Number.isSafeInteger(r.capital_cents)&&r.capital_cents>0&&Number.isSafeInteger(r.margin_cents)&&r.margin_cents>0;
+ return !!r&&WC_RESALE_CHECKS.every(k=>r[k]===true)&&WC_RESALE_LINKS.every(([k])=>!!oppLink(r[k]))&&["purchase_channel","sales_channel","execution_steps"].every(k=>typeof r[k]==="string"&&r[k].trim().length>0)&&Number.isSafeInteger(r.channel_fixed_cents)&&r.channel_fixed_cents>=0&&r.comparable_kind==="completed_sale"&&["stock_owned_fulfillment","wholesale_direct"].includes(r.logistics_model)&&Number.isSafeInteger(r.capital_cents)&&r.capital_cents>0&&Number.isSafeInteger(r.margin_cents)&&r.margin_cents>0;
 }
 function wcRenderResale(card,o,state,userId){
  const r=o.verification.resale_review;
- const guide=oppNode("details");guide.open=state==="available";guide.append(oppNode("summary","Come procedere, passo per passo"));
- const steps=oppNode("ol");
- for(const [key,label,instruction] of [
- ["product_evidence_url","Apri la fonte del prodotto","Controlla identità, prezzo, fattura, provenienza e scorte. Non inviare denaro."],
- ["market_comparable_url","Controlla il prezzo di vendita","Confronta vendite concluse dello stesso articolo e le relative condizioni."],
- ["logistics_url","Verifica la spedizione","Chiedi conferma scritta di consegna diretta, costi e tempi."],
- ["sales_channel_terms_url","Controlla il canale di vendita","Verifica che il modello di rivendita sia consentito."],
- ["returns_url","Controlla resi e garanzia","Assicurati di poter assistere il cliente e rimborsarlo."],
- ["safety_gate_url","Controlla i richiami","Verifica conformità e sicurezza del prodotto. Stop in caso di dubbio."],
- ["payment_url","Controlla il pagamento","Usa solo metodi ufficiali, senza trasferire denaro a persone sconosciute."]]){
-  const li=oppNode("li",instruction+" ");if(state==="available"){const a=oppLink(r[key],label);if(a)li.append(a);}steps.append(li);
+ const guide=oppNode("div",undefined,"wc-channel");
+ guide.append(oppNode("h3","Acquista e rivendi · percorso già selezionato"),oppNode("p",r.product_identifier),oppNode("p","Prezzo di acquisto: "+money(r.acquisition_cents/100)+" · Ricavo ipotizzato: "+money(r.expected_revenue_cents/100)),oppNode("p","Capitale necessario: "+money(r.capital_cents/100)+" · Margine prudenziale prima delle imposte: "+money(r.margin_cents/100)));
+ for(const [name,key,heading] of [[r.purchase_channel,"product_evidence_url","1. Acquisto"],[r.sales_channel,"sales_channel_url","2. Vendita"]]){
+  const block=oppNode("div",undefined,"wc-channel");block.append(oppNode("strong",heading+" · "+name));
+  if(state==="available"){const a=oppLink(r[key],trainingState?.real===true?(key==="product_evidence_url"?"Apri prodotto da acquistare":"Apri canale di vendita"):"Consulta per la simulazione");if(a){const p=oppNode("p");p.append(a);block.append(p);}}
+  guide.append(block);
  }
- guide.append(steps,oppNode("p","Poi usa il simulatore sottostante. Se sei in modalità virtuale non effettuare acquisti, vendite o pagamenti reali. Se la scheda è scaduta, attendi una nuova verifica.","note"));
- const start=oppNode("button","Guida ai canali ufficiali","secondary");start.type="button";start.onclick=wcOpenResaleGuide;guide.append(start);card.append(guide);
+ guide.append(oppNode("h4","3. Come procedere"),oppNode("p",r.execution_steps),oppNode("p","Spedizione: "+r.delivery_plan),oppNode("p",state==="available"?"Prima di confermare, verifica che prezzo e disponibilità non siano cambiati. Non vengono eseguiti ordini da Wealthcraft.":"Scheda non disponibile: attendi una nuova verifica.","note"));
+ if(trainingState?.real!==true)guide.append(oppNode("p","Modalità virtuale: nessun acquisto o vendita reale.","note"));
+ card.append(guide);
  const d=oppNode("details");d.append(oppNode("summary","Tutela del consumatore e logistica"));
- d.append(oppNode("p","Revisione documentale registrata: non costituisce certificazione o garanzia di assenza di frodi.","note"),oppNode("p","Prodotto: "+r.product_identifier+" · Condizione: "+({new:"nuovo",used:"usato",refurbished:"ricondizionato"}[r.condition]||"—")),oppNode("p","Modello: "+(r.logistics_model==="wholesale_direct"?"Fornitore all’ingrosso con spedizione diretta":"Scorta acquistata e gestita da terzi")),oppNode("p","Acquisto: "+money(r.acquisition_cents/100)+" · Trasporto in entrata: "+money(r.inbound_cents/100)+" · Logistica: "+money(r.fulfillment_cents/100)+" · Commissioni: "+money(r.selling_fees_cents/100)+" · Riserva resi: "+money(r.refund_reserve_cents/100)),oppNode("p","Capitale prudenziale: "+money(r.capital_cents/100)+" · Margine ipotetico prima delle imposte: "+money(r.margin_cents/100)),oppNode("p",r.price_vat_basis,"note"));
+ d.append(oppNode("p","Revisione documentale registrata: non costituisce certificazione o garanzia di assenza di frodi.","note"),oppNode("p","Prodotto: "+r.product_identifier+" · Condizione: "+({new:"nuovo",used:"usato",refurbished:"ricondizionato"}[r.condition]||"—")),oppNode("p","Modello: "+(r.logistics_model==="wholesale_direct"?"Fornitore all’ingrosso con spedizione diretta":"Scorta acquistata e gestita da terzi")),oppNode("p","Acquisto: "+money(r.acquisition_cents/100)+" · Trasporto in entrata: "+money(r.inbound_cents/100)+" · Logistica: "+money(r.fulfillment_cents/100)+" · Commissioni: "+money(r.selling_fees_cents/100)+" · Costi fissi canali: "+money(r.channel_fixed_cents/100)+" · Riserva resi: "+money(r.refund_reserve_cents/100)),oppNode("p","Capitale prudenziale: "+money(r.capital_cents/100)+" · Margine ipotetico prima delle imposte: "+money(r.margin_cents/100)),oppNode("p",r.price_vat_basis,"note"));
  for(const [label,k] of [["Provenienza","supplier_details"],["Controllo sicurezza e richiami","safety_review"],["Consegna","delivery_plan"],["Resi","returns_plan"],["Garanzia","warranty_plan"],["Pagamento","payment_plan"],["Riscontro del mercato","market_comparable_details"]])oppDetail(d,label,r[k]);
  if(state==="available")for(const [k,label] of WC_RESALE_LINKS){const a=oppLink(r[k],label);if(a){const p=oppNode("p");p.append(a);d.append(p);}}
  card.append(d);
@@ -2213,13 +2170,14 @@ const academyGuides={
  analisi:["Simulatore","Verifica la sostenibilità di un’operazione senza utilizzare denaro reale."],
  ottimizzazione:["Ottimizzazione","Approfondimenti sui miglioramenti delle opportunità assegnate o richiesti espressamente al tutor."]
 };
-function wcChooseResaleRoute(route){
-  if(!["stock","direct","print"].includes(route))return;
-  document.querySelectorAll("[data-wc-route]").forEach(panel=>panel.classList.toggle("hidden",panel.dataset.wcRoute!==route));
-  document.querySelectorAll("#wcResaleStart .wc-check input").forEach(box=>box.checked=false);
+function wcFilterResale(){
+  document.getElementById("forgeSector").value="resale";
+  document.getElementById("forgeFilter").value="available";
+  if(sbUser)oppRender(forgeOpportunityRows,sbUser.id);
+  document.getElementById("forgeFilter").scrollIntoView({block:"start"});
 }
 function wcOpenResaleGuide(){
-  showSection("academy");academyTab("opportunita");document.getElementById("wcResaleStart").open=true;document.getElementById("wcResaleStart").scrollIntoView({block:"start"});document.getElementById("wcResaleRoute").focus({preventScroll:true});
+  showSection("academy");academyTab("opportunita");document.getElementById("wcResaleStart").open=true;document.getElementById("wcResaleStart").scrollIntoView({block:"start"});
 }
 function academyTab(area){
   if(!Object.hasOwn(academyGuides,area))return;
