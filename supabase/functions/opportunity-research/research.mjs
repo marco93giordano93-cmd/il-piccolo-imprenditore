@@ -1,6 +1,7 @@
 // Server-only operator endpoint. No browser CORS; no personal profiles sent to web search.
 // Deploy only after test DB setup and explicit budget approval.
 import { researchInput, extractResearch, buildOpportunity, reviewFields, manualResearch } from "./opportunity-core.mjs";
+import { operationalReview, researchKey } from "./economy.mjs";
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 const validId=(x)=>typeof x==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
 async function secretMatches(value, expected){
@@ -32,7 +33,11 @@ Deno.serve(async(req)=>{
       const rows=await db("pi_opportunity_research",{method:"POST",body:JSON.stringify(draft)});
       return json({draft:rows[0],status:"da_revisionare",origin:"manuale"});
     }
-    if(raw?.action==="plan")return json({plan:await db("rpc/pi_cf_research_plan",{method:"POST",body:"{}"})});
+    if(raw?.action==="reuse")return json({catalog:await db("rpc/pi_wc_catalog_reuse",{method:"POST",body:"{}"})});
+    if(raw?.action==="plan"){
+      const catalog=await db("rpc/pi_wc_catalog_reuse",{method:"POST",body:"{}"});
+      return json({catalog,plan:await db("rpc/pi_cf_research_plan",{method:"POST",body:"{}"})});
+    }
     if(raw?.action==="confirm_market_loss"){
       if(!validId(raw.opportunity_id)||!validId(raw.user_id)||raw.reviewed!==true)throw Error("Valutazione documentata richiesta");
       return json({confirmed:await db("rpc/pi_cf_confirm_market_loss",{method:"POST",body:JSON.stringify({p_opportunity:raw.opportunity_id,p_user:raw.user_id,p_reason:raw.reason})})});
@@ -42,11 +47,14 @@ Deno.serve(async(req)=>{
       let sourceToRecheck=null;
       if(raw.action==="recheck"){
         if(!validId(raw.opportunity_id))throw Error("Opportunità non valida");
-        const rows=await db("pi_opportunities?id=eq."+encodeURIComponent(raw.opportunity_id)+"&select=category,country,min_capital_eur,source_url");
+        const rows=await db("pi_opportunities?id=eq."+encodeURIComponent(raw.opportunity_id)+"&select=category,country,min_capital_eur,source_url,market_status,recheck_at,verified_deadline");
         if(!Array.isArray(rows)||rows.length!==1)throw Error("Opportunità non trovata");
         publicCriteria=researchInput({category:rows[0].category,country:rows[0].country,capital_eur:Number(rows[0].min_capital_eur)});
         sourceToRecheck=rows[0].source_url;
+        if(rows[0].market_status==="available"&&Date.parse(rows[0].recheck_at)>Date.now()&&(!rows[0].verified_deadline||Date.parse(rows[0].verified_deadline)>Date.now()))return json({status:"verifica_gia_valida"});
       }else if(raw.action==="research_next"){
+        const catalog=await db("rpc/pi_wc_catalog_reuse",{method:"POST",body:"{}"});
+        if(catalog.new_deliveries>0)return json({status:"catalogo_riutilizzato",new_deliveries:catalog.new_deliveries});
         const plan=await db("rpc/pi_cf_research_plan",{method:"POST",body:"{}"});
         const targets=plan?.targets||[];
         if(!targets.length||!(plan.open_slots>0||targets.some(t=>t.recoveries>0)))return json({status:"nessuna_ricerca_necessaria"});
@@ -60,11 +68,19 @@ Deno.serve(async(req)=>{
         const index=Number.isInteger(raw.rotation)&&raw.rotation>=0?raw.rotation%targets.length:0;
         const chosen=targets[index];
         publicCriteria=researchInput({category:chosen.category,country:chosen.country,capital_eur:Number(chosen.capital_eur)});
-      }else publicCriteria=researchInput(raw);
+      }else {
+        publicCriteria=researchInput(raw);
+        const catalog=await db("rpc/pi_wc_catalog_reuse",{method:"POST",body:"{}"});
+        if(catalog.new_deliveries>0)return json({status:"catalogo_riutilizzato",new_deliveries:catalog.new_deliveries});
+        const plan=await db("rpc/pi_cf_research_plan",{method:"POST",body:"{}"});
+        if(!plan?.targets?.some(t=>t.country===publicCriteria.country&&t.category===publicCriteria.category&&Number(t.capital_eur)>=publicCriteria.capital_eur)||!(plan.open_slots>0||plan.targets.some(t=>t.recoveries>0)))return json({status:"nessuna_ricerca_necessaria"});
+      }
       const aiKey=Deno.env.get("OPENAI_API_KEY"),model="gpt-5.4-mini";
       if(Deno.env.get("CF_ACADEMY_LIVE")!=="approved"||!aiKey)return json({error:"Ricerca AI non attivata"},503);
       const requestId=raw.request_id;
       if(!validId(requestId))throw Error("ID richiesta obbligatorio per evitare consumi duplicati");
+      const claimed=await db("rpc/pi_wc_research_claim",{method:"POST",body:JSON.stringify({p_key:researchKey(publicCriteria,sourceToRecheck)})});
+      if(claimed!==true)return json({status:"ricerca_gia_in_corso_o_recente"});
       const reservation=await db("rpc/pi_cf_reserve_ai",{method:"POST",body:JSON.stringify({p_id:requestId,p_kind:"research",p_user:null})});
       if(!reservation?.accepted)return json({error:"Ricerca sospesa o budget raggiunto"},503);
       const response=await fetch("https://api.openai.com/v1/responses",{
@@ -84,7 +100,9 @@ Deno.serve(async(req)=>{
     }
     if(raw?.action==="publish"){
       const research=await lookup(raw.research_id);
-      const card=buildOpportunity(raw,research);
+      const card=operationalReview(buildOpportunity(raw,research),raw,research);
+      const existing=await db("pi_opportunities?source_key=eq."+encodeURIComponent(card.source_key)+"&select=id,market_status,recheck_at");
+      if(existing.length)return json({opportunity:existing[0],status:"gia_in_archivio_riverificare_senza_duplicare"});
       const rows=await db("pi_opportunities",{method:"POST",body:JSON.stringify(card)});
       return json({opportunity:rows[0],status:"pubblicata"});
     }
@@ -93,7 +111,9 @@ Deno.serve(async(req)=>{
       const research=await lookup(raw.research_id);
       const current=await db("pi_opportunities?id=eq."+encodeURIComponent(raw.opportunity_id)+"&select=id,category,country,checked_at,research_id,source_url,min_capital_eur");
       if(!Array.isArray(current)||current.length!==1||current[0].category!==research.category||current[0].country!==research.country||current[0].research_id===research.id||Date.parse(research.checked_at)<=Date.parse(current[0].checked_at))throw Error("Serve una nuova ricerca coerente e più recente");
-      const review=reviewFields({...raw,source_url:current[0].source_url,min_capital_eur:Number(current[0].min_capital_eur)},research);
+      const reviewedRaw={...raw,source_url:current[0].source_url,min_capital_eur:Number(current[0].min_capital_eur)};
+      let review=reviewFields(reviewedRaw,research);
+      if(review.verification)review=operationalReview(review,reviewedRaw,research);
       if(review.verification&&research.category==="resale"&&Math.round(Number(current[0].min_capital_eur)*100)<review.verification.resale_review.capital_cents)throw Error("Costi di rivendita cambiati: sospendere e revisionare la scheda");
       if(review.verification&&research.category==="bonus"&&Number(current[0].min_capital_eur)<review.verification.required_spend_eur+review.verification.other_cost_eur)throw Error("Condizioni economiche cambiate: sospendere e revisionare la scheda");
       // A stale concurrent update must not overwrite more recent market evidence.
