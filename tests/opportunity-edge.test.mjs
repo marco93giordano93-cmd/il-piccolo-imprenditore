@@ -31,3 +31,5 @@ test("uncited output does not create draft",async()=>{
 });
 
 test("AI disabled blocks every paid request",async()=>{live=false;globalThis.fetch=async()=>{throw Error("unexpected network");};const r=await handler(request({action:"research",category:"bonus",country:"IT",capital_eur:0,request_id}));assert.equal(r.status,503);});
+
+test("manual reviewed sources save draft without AI or spend reservation",async()=>{live=false;let calls=0;globalThis.fetch=async(url,opt)=>{calls++;assert.ok(url.endsWith("/pi_opportunity_research"));assert.match(JSON.parse(opt.body).research_text,/REVISIONE MANUALE/);return Response.json([{id:"draft-test"}]);};const r=await handler(request({action:"manual_draft",category:"bonus",country:"IT",capital_eur:0,sources_reviewed:true,research_text:"Synthetic testing only",sources:[{url:"https://official.example.org/terms",title:"Test terms"},{url:"https://registry.example.net/provider",title:"Test ID"}]}));assert.equal(r.status,200);assert.equal(calls,1);});
