@@ -933,9 +933,9 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
 
     <div class="wc-channel wc-unlock" id="wcSpocketCard">
       <div class="wc-unlock-head"><h3>Spocket Empire → eBay Italia</h3><span id="wcSpocketBadge" class="opp-pill recheck" role="status">Bloccato</span>
-      <details class="wc-unlock-info"><summary aria-label="Requisito minimo per utilizzare Spocket Empire" title="Requisito minimo">i</summary><p>Si sblocca con almeno <strong>2.000,00 €</strong> di liquidità reale disponibile nel registro. Il patrimonio immobilizzato e il denaro virtuale non contano. Per ogni affare occorre inoltre una stima documentata di almeno 300,00 € di margine mensile prima del canone. Nessun acquisto automatico.</p></details></div>
+      <details class="wc-unlock-info"><summary aria-label="Requisito minimo per utilizzare Spocket Empire" title="Requisito minimo">i</summary><p>Primo accesso: almeno <strong>2.500,00 €</strong> di liquidità reale disponibile nel registro. Dopo lo sblocco il canale resta accessibile anche se la liquidità diminuisce. Il patrimonio immobilizzato e il denaro virtuale non contano. Ogni nuova operazione richiede comunque la liquidità per i suoi costi. Per ogni affare occorre inoltre una stima documentata di almeno 300,00 € di margine mensile prima del canone. Nessun acquisto automatico.</p></details></div>
       <p class="note">Acquisto e rivendita tramite catalogo con integrazione eBay. Servizio esterno a pagamento. Nessuna sottoscrizione eseguita da Wealthcraft.</p>
-      <progress id="wcSpocketProgress" max="2000" value="0" aria-label="Liquidità verso la soglia Spocket"></progress><p id="wcSpocketProgressText" class="note" role="status">Accedi e raggiungi 2.000,00 € di liquidità reale.</p>
+      <progress id="wcSpocketProgress" max="2500" value="0" aria-label="Liquidità verso la soglia Spocket"></progress><p id="wcSpocketProgressText" class="note" role="status">Accedi e raggiungi 2.500,00 € di liquidità reale.</p>
       <a id="wcSpocketLink" class="hidden" target="_blank" rel="noopener noreferrer">Consulta integrazione ufficiale</a>
       <button id="wcSpocketButton" type="button" class="secondary" disabled onclick="wcFilterResale()">Mostra occasioni compatibili</button>
     </div>
@@ -1047,7 +1047,7 @@ let sbClient = null;
 let sbUser = null;
 let oppLoadVersion=0,oppProfileUser="",oppLastSnapshot="",oppLoading=false;
 let wcChannelAccess=null,wcChannelRevision=0,wcChannelBusy=false,wcChannelCheckedAt=0;
-const WC_SPOCKET_MIN=2000;
+const WC_SPOCKET_MIN=2500;
 let assignedLessons=[],questionLessons=[];
 const CF_OPP_CATEGORIES=Object.freeze(["asset","digital","business","property","partnership","resale","licensing","bonus"]);
 let onlineGameId = "";
@@ -1523,13 +1523,13 @@ function safe(value) {
 
 const oppLabels={available:"Disponibile",expired:"Scaduta",recheck:"Da riverificare",proposed:"Proposta",rejected:"Rifiutata · archiviata",standby:"Standby",accepted:"Accettata",realized:"Realizzata (autodichiarata)"};
 function wcSpocketRequired(o){const v=o?.verification||{};return o?.category==="resale"&&/spocket/i.test([v.provider,v.official_domain,JSON.stringify(v.resale_review||{})].join(" "));}
-function wcSpocketUnlocked(){return wcChannelAccess?.unlocked===true&&wcChannelAccess?.real===true&&Number(wcChannelAccess.spendable_eur)>=WC_SPOCKET_MIN;}
+function wcSpocketUnlocked(){return wcChannelAccess?.unlocked===true;}
 function wcRenderChannelAccess(){
  const unlocked=wcSpocketUnlocked(),real=wcChannelAccess?.real===true,n=real?Math.max(0,Number(wcChannelAccess.spendable_eur)||0):0;
  const badge=document.getElementById("wcSpocketBadge");if(!badge)return;
  badge.textContent=unlocked?"Sbloccato":"Bloccato";badge.className="opp-pill "+(unlocked?"available":"recheck");
- document.getElementById("wcSpocketProgress").value=Math.min(n,WC_SPOCKET_MIN);
- document.getElementById("wcSpocketProgressText").textContent=unlocked?money(n)+" disponibili · requisito raggiunto.":real?money(n)+" / "+money(WC_SPOCKET_MIN)+" · mancano "+money(Math.max(0,WC_SPOCKET_MIN-n))+".": "Requisito: "+money(WC_SPOCKET_MIN)+" di liquidità reale disponibile.";
+ document.getElementById("wcSpocketProgress").value=unlocked?WC_SPOCKET_MIN:Math.min(n,WC_SPOCKET_MIN);
+ document.getElementById("wcSpocketProgressText").textContent=unlocked?"Primo accesso sbloccato in modo permanente."+(real?" Liquidità attuale: "+money(n)+".":" Per operare serve una partita reale attiva."):real?money(n)+" / "+money(WC_SPOCKET_MIN)+" · mancano "+money(Math.max(0,WC_SPOCKET_MIN-n))+".": "Requisito: "+money(WC_SPOCKET_MIN)+" di liquidità reale disponibile.";
  const link=document.getElementById("wcSpocketLink");link.classList.toggle("hidden",!unlocked);
  if(unlocked)link.href="https://help.spocket.co/en/articles/8409105-how-do-i-connect-spocket-with-ebay";else link.removeAttribute("href");
  document.getElementById("wcSpocketButton").disabled=!unlocked;
@@ -1602,13 +1602,13 @@ function oppRender(rows,userId){
   rows=filterForgeRows(rows,document.getElementById("forgeFilter").value,document.getElementById("forgeSector").value);document.getElementById("forgeFilterStatus").textContent=rows.length+" di "+forgeOpportunityRows.length+" schede";
   if(!rows.length){root.append(oppNode("p",forgeOpportunityRows.length?"Nessuna scheda corrisponde ai filtri.":"Nessuna opportunità verificata assegnata al tuo profilo. Le proposte non vengono inventate quando mancano fonti."));return;}
   for(const entry of rows){
-    const o=entry.opportunity||{},channelLocked=wcSpocketRequired(o)&&!wcSpocketUnlocked(),state=channelLocked?"recheck":entry.market_state==="available"&&!(Date.parse(entry.opportunity.recheck_at)>Date.now())?"recheck":entry.market_state,decision=entry.decision;
+    const o=entry.opportunity||{},channelLocked=wcSpocketRequired(o)&&(!wcSpocketUnlocked()||!cfRealMode()),state=channelLocked?"recheck":entry.market_state==="available"&&!(Date.parse(entry.opportunity.recheck_at)>Date.now())?"recheck":entry.market_state,decision=entry.decision;
     const v=o.verification;
     const card=oppNode("article",undefined,"opp-card");
     card.dataset.risk=String(o.risk_level||"").toLowerCase();
     card.append(oppNode("span",decision==="realized"?oppLabels.realized:decision==="rejected"?oppLabels.rejected:oppLabels[state]||"Da riverificare","opp-pill "+(state==="available"?"available":state==="expired"?"expired":"recheck")));
     card.append(oppNode("h3",o.title||"Opportunità"),oppNode("p",o.description||""));
-    if(channelLocked)card.append(oppNode("p","ⓘ Spocket bloccato: sono necessari 2.000,00 € di liquidità reale disponibile.","note"));
+    if(channelLocked)card.append(oppNode("p","ⓘ Spocket: primo accesso con 2.500,00 € di liquidità reale; le operazioni richiedono modalità reale.","note"));
     card.append(oppNode("p","Capitale minimo dichiarato: "+money(Number(o.min_capital_eur))+" · Rischio: "+String(o.risk_level||"non indicato")));
     card.append(oppNode("p","Stato mercato: "+(oppLabels[state]||"Da riverificare")+" · Verifica: "+oppDate(o.checked_at),"note"),oppNode("p",o.market_reason||"","note"));
     if(decision==="standby")card.append(oppNode("p","Standby fino al "+oppDate(entry.standby_until)+". Nessuna prenotazione.","note"));
@@ -2245,7 +2245,7 @@ function renderBeginnerDashboard(activities,rows,net){
 }
 
 function render() {
-  if(!document.getElementById("academy")?.classList.contains("hidden"))wcRefreshChannelAccess(false,true);
+  if(sbUser&&onlineGameId&&cfRealMode())wcRefreshChannelAccess(false,!document.getElementById("academy")?.classList.contains("hidden"));
   const day = state.day;
   const month = Math.min(6, Math.ceil(day / 30));
 
