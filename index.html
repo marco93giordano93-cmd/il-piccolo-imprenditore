@@ -985,8 +985,11 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
       <p id="quotaReset">Rinnovo alle 00:00 (ora italiana), senza accumulo.</p>
       <p id="quotaNotice" class="note">Accedi per consultare le domande disponibili.</p>
     </div>
+    <label for="academyFAQ">Risposte già verificate · senza chiamate AI</label>
+    <select id="academyFAQ" onchange="if(this.value){document.getElementById('aiMessage').value=this.value;renderQuota();}"><option value="">Scegli una domanda generale</option><option>Che cos'è la liquidità?</option><option>Come si calcola il margine?</option><option>Qual è la differenza tra entrate ricorrenti e una tantum?</option><option>Come posso pianificare le entrate e le spese?</option></select>
+    <p class="note">Le risposte della raccolta sono uguali per tutti, non contengono dati personali e utilizzano una delle domande giornaliere.</p>
     <label for="aiMessage">Scrivi al tutor AI</label>
-    <textarea id="aiMessage" maxlength="2000" placeholder="Es. Come posso costruire un reddito ricorrente?"></textarea>
+    <textarea id="aiMessage" oninput="renderQuota()" maxlength="2000" placeholder="Es. Come posso costruire un reddito ricorrente?"></textarea>
     <button id="aiSendButton" type="button" disabled onclick="sendAIMessage()">Invia messaggio (sospeso)</button><p class="note">Nel ramo di collaudo le chiamate AI sono sospese per evitare costi. I contenuti formativi e i registri sono consultabili senza chiamate AI.</p>
     <p id="aiStatus" class="note">Accedi al tuo account per iniziare.</p>
     <div id="aiConversation" aria-live="polite"></div>
@@ -1062,14 +1065,19 @@ let CF_AI_ENABLED=false; const CF_MARKET_ENABLED=false;
 
 const CF_QUOTA_PREVIEW=false;
 let quotaRemaining=null,quotaLoading=false,quotaSending=false,quotaRevision=0;
+function academyFAQSelected(){
+ const select=document.getElementById("academyFAQ"),message=document.getElementById("aiMessage")?.value||"";
+ const normalize=s=>s.trim().toLocaleLowerCase("it").replace(/[’‘]/g,"'").replace(/[?!.]+$/,"").replace(/\s+/g," ");
+ return !!select&&Array.from(select.options).some(o=>o.value&&normalize(o.value)===normalize(message));
+}
 function renderQuota(){
   document.getElementById("quotaRemaining").textContent=quotaRemaining===null?"— / 10":quotaRemaining+" / 10";
   document.getElementById("quotaProgress").value=quotaRemaining??0;
   document.getElementById("quotaUsage").textContent=quotaRemaining===null?"10 domande per concorrente ogni giorno.":(10-quotaRemaining)+" utilizzate · "+quotaRemaining+" disponibili";
   const send=document.getElementById("aiSendButton");
-  send.disabled=quotaLoading||quotaSending||quotaRemaining===null||quotaRemaining<=0||(!CF_AI_ENABLED&&!CF_QUOTA_PREVIEW);
+  send.disabled=quotaLoading||quotaSending||quotaRemaining===null||quotaRemaining<=0||(!CF_AI_ENABLED&&!CF_QUOTA_PREVIEW&&!academyFAQSelected());
   if(quotaRemaining===0)send.textContent="Limite giornaliero raggiunto";
-  else send.textContent=CF_QUOTA_PREVIEW?"Prova il contatore (demo)":CF_AI_ENABLED?"Invia domanda":"Invia domanda (sospeso)";
+  else send.textContent=CF_QUOTA_PREVIEW?"Prova il contatore (demo)":CF_AI_ENABLED?"Invia domanda":academyFAQSelected()?"Consulta risposta verificata":"Scegli una domanda generale";
 }
 function parseQuota(data){
   const row=Array.isArray(data)?data[0]:data;
@@ -1085,7 +1093,7 @@ async function refreshQuestionQuota(){
     CF_AI_ENABLED=!enabled.error&&enabled.data===true;
     const quota=!result.error&&parseQuota(result.data);
     quotaRemaining=quota?quota.remaining:null;
-    document.getElementById("quotaNotice").textContent=quota?(!CF_AI_ENABLED?"Contatore letto dal server. Tutor sospeso fino al collaudo.":"Ogni domanda accettata scala una unità."):"Contatore server non ancora disponibile.";
+    document.getElementById("quotaNotice").textContent=quota?(!CF_AI_ENABLED?"Contatore letto dal server. Raccolta gratuita disponibile; tutor AI sospeso fino al collaudo.":"Ogni domanda accettata scala una unità."):"Contatore server non ancora disponibile.";
   }catch{if(sbUser?.id===user&&revision===quotaRevision){CF_AI_ENABLED=false;quotaRemaining=null;document.getElementById("quotaNotice").textContent="Non è possibile leggere il saldo."}}
   finally{if(revision===quotaRevision){quotaLoading=false;renderQuota();}}
 }
@@ -1617,6 +1625,9 @@ function oppRender(rows,userId){
     card.append(oppNode("h3",o.title||"Opportunità"),oppNode("p",o.description||""));
     if(channelLocked)card.append(oppNode("p","ⓘ Spocket: primo accesso con 2.500,00 € di liquidità reale; le operazioni richiedono modalità reale.","note"));
     card.append(oppNode("p","Capitale minimo dichiarato: "+money(Number(o.min_capital_eur))+" · Rischio: "+String(o.risk_level||"non indicato")));
+    if(entry.supply_limited&&decision!=="accepted"&&decision!=="realized")card.append(oppNode("p","Disponibilità limitata già assegnata internamente. Non è una conferma di esaurimento sul mercato esterno.","note"));
+    const eco=v.economics;
+    if(eco&&Number.isSafeInteger(eco.gross_cents)&&Number.isSafeInteger(eco.total_cents)&&Number.isSafeInteger(eco.margin_cents))card.append(oppNode("p","Ricavo stimato: "+money(eco.gross_cents/100)+" · Costi e riserve: "+money(eco.total_cents/100)+" · Commissioni: "+money(eco.fees_cents/100)+" · Margine prudenziale ante imposte: "+money(eco.margin_cents/100)),oppNode("p","Calcolato dal software su importi documentati; non è una promessa di profitto.","note"));
     card.append(oppNode("p","Stato mercato: "+(oppLabels[state]||"Da riverificare")+" · Verifica: "+oppDate(o.checked_at),"note"),oppNode("p",o.market_reason||"","note"));
     if(decision==="standby")card.append(oppNode("p","Standby fino al "+oppDate(entry.standby_until)+". Nessuna prenotazione.","note"));
     if(decision==="accepted")card.append(oppNode("p","Intenzione registrata. Non è stato eseguito alcun investimento.","note"));
@@ -1862,7 +1873,7 @@ async function advanceDay(){
 
 
 async function sendAIMessage() {
-  if(!CF_AI_ENABLED)return; // Server must also authorize launch and positive budget.
+  if(!CF_AI_ENABLED&&!academyFAQSelected())return; // Solo risposte condivise validate quando il tutor è sospeso.
   const input=document.getElementById("aiMessage"),status=document.getElementById("aiStatus"),conversation=document.getElementById("aiConversation");
   const message=input.value.trim();
   if(quotaSending||quotaLoading||quotaRemaining===null||quotaRemaining<=0)return;
@@ -1881,9 +1892,10 @@ async function sendAIMessage() {
     if(error){status.textContent="Richiesta non riuscita. Il saldo viene aggiornato dal server.";return;}
     if(!data?.answer){status.textContent="Risposta non disponibile.";return;}
     const userLine=document.createElement("p");userLine.textContent="Tu: "+message;
-    const answer=document.createElement("p");answer.textContent=(data.mock?"Collaudo: ":"Tutor: ")+data.answer;conversation.append(userLine,answer);
-    if(!data.mock){questionLessons.push({id:request_id,title:"Domanda: "+message,body:data.answer,source:"Domanda personale"});renderLearning();}
-    input.value="";status.textContent=data.mock?"Risposta dimostrativa, senza costi.":"Risposta ricevuta.";
+    const answer=document.createElement("p");answer.textContent=(data.reused?"Risposta verificata: ":data.mock?"Collaudo: ":"Tutor: ")+data.answer;conversation.append(userLine,answer);
+    if(data.reused&&typeof data.source==="string"){try{const u=new URL(data.source);if(u.protocol==="https:"&&u.hostname==="economiapertutti.bancaditalia.it"){const link=document.createElement("a");link.href=u.href;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Approfondisci · Banca d’Italia";conversation.append(link);}}catch{}}
+    if(!data.mock){questionLessons.push({id:request_id,title:"Domanda: "+message,body:data.answer,source:data.reused?"Risposta generale verificata":"Domanda personale"});renderLearning();}
+    input.value="";document.getElementById("academyFAQ").value="";status.textContent=data.reused?"Risposta riutilizzata: nessuna chiamata AI.":data.mock?"Risposta dimostrativa, senza costi.":"Risposta ricevuta.";
   }catch{if(sbUser?.id===user)status.textContent="Errore di collegamento. Verifica il saldo prima di riprovare.";}
   finally{if(sbUser?.id===user){quotaSending=false;await refreshQuestionQuota();}}
 }
