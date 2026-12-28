@@ -58,6 +58,13 @@ export function resaleReview(raw,research){
   const costs=out.channel_fixed_cents+out.acquisition_cents+out.inbound_cents+out.fulfillment_cents+out.selling_fees_cents+out.refund_reserve_cents;
   if(out.expected_revenue_cents<=costs)throw Error("Margine prudenziale non positivo");
   out.capital_cents=costs;out.margin_cents=out.expected_revenue_cents-costs;
+  if(/spocket/i.test([raw.verification?.provider,raw.verification?.official_domain,JSON.stringify(r)].join(" "))){
+    if(r.channel_plan!=="spocket_empire"||typeof raw.min_capital_eur!=="number"||raw.min_capital_eur<2000||!Number.isSafeInteger(r.monthly_margin_before_channel_cents)||r.monthly_margin_before_channel_cents<30000||r.monthly_margin_before_channel_cents>10000000000||out.channel_fixed_cents<=0||r.monthly_margin_before_channel_cents<=out.channel_fixed_cents)throw Error("Spocket Empire: soglia 2000 EUR e margine mensile prudenziale 300 EUR prima del canone");
+    out.channel_plan=r.channel_plan;out.monthly_margin_before_channel_cents=r.monthly_margin_before_channel_cents;
+    out.monthly_margin_basis=requireText(r,"monthly_margin_basis",1500);
+    out.monthly_margin_evidence_url=inCitations(r.monthly_margin_evidence_url,research);
+    if([...new URL(out.monthly_margin_evidence_url).searchParams.keys()].some(k=>/^(ref|referral|invite|aff|affiliate|promo_code|friend_code|codice_amico)$/i.test(k)))throw Error("Link affiliato non ammesso");
+  }
   return out;
 }
 export function fraudReview(raw,research,now=Date.now()){
