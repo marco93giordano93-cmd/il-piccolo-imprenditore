@@ -1,7 +1,7 @@
-export const CATEGORIES=Object.freeze(["asset","digital","business","property","partnership","resale","licensing"]);
+export const CATEGORIES=Object.freeze(["asset","digital","business","property","partnership","resale","licensing","bonus"]);
 export function safeHttps(value) {
   if(typeof value!=="string"||value.length>2000) return null;
-  try { const u=new URL(value); if(u.protocol!=="https:"||u.username||u.password||!u.hostname.includes("."))return null; return u.href; }
+  try { const u=new URL(value); if(u.protocol!=="https:"||u.username||u.password||!u.hostname.includes(".")||u.port||/^(?:\d+\.){3}\d+$/.test(u.hostname)||u.hostname.includes("xn--")||/\.(?:local|localhost|internal|test|invalid)$/.test(u.hostname))return null; return u.href; }
   catch { return null; }
 }
 export function canonicalSource(value) {
@@ -28,14 +28,37 @@ export function extractResearch(result) {
 function requireText(raw,key,max=6000){ const v=raw?.[key]; if(typeof v!=="string"||!v.trim()||v.trim().length>max)throw Error("Campo non valido: "+key); return v.trim(); }
 function inCitations(url, research){ const safe=safeHttps(url); if(!safe||!Array.isArray(research.sources)||!research.sources.some(s=>safeHttps(s.url)===safe))throw Error("Fonte non presente nelle citazioni della ricerca");return safe; }
 function parseDate(value){ if(typeof value!=="string"||!value.includes("T"))throw Error("Data non valida"); const time=Date.parse(value); if(!Number.isFinite(time))throw Error("Data non valida");return time; }
+// A citation proves discovery, not legitimacy. The authorized reviewer must
+// independently check the organizer, terms, identity and actual availability.
+export function fraudReview(raw,research,now=Date.now()){
+  const a=raw.verification;
+  if(!a||!["identity_checked","terms_checked","legality_checked","availability_checked","no_fraud_indicators","location_checked","costs_checked"].every(k=>a[k]===true))throw Error("Controlli antifrode obbligatori non completati");
+  const domain=requireText(a,"official_domain",253).toLowerCase();
+  if(!/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/.test(domain)||!domain.includes(".")||domain.includes("..")||domain.includes("xn--"))throw Error("Dominio ufficiale non valido");
+  const terms=inCitations(a.terms_url,research), independent=inCitations(a.identity_url,research);
+  const primary=inCitations(raw.source_url,research), market=inCitations(raw.market_evidence_url,research);
+  for(const u of [terms,primary,market])if(new URL(u).hostname!==domain)throw Error("Fonte non sul dominio ufficiale verificato");
+  if(new URL(independent).hostname===domain||new URL(independent).hostname.endsWith("."+domain)||domain.endsWith("."+new URL(independent).hostname))throw Error("Occorre riscontro indipendente sull'identità");
+  for(const u of [terms,primary,market,independent])if([...new URL(u).searchParams.keys()].some(k=>/^(ref|referral|invite|aff|affiliate|promo_code|friend_code|codice_amico)$/i.test(k)))throw Error("Link di invito o affiliazione non ammesso");
+  const out={official_domain:domain,terms_url:terms,identity_url:independent,reviewed_at:new Date(now).toISOString()};
+  for(const k of ["provider","eligibility","location","legal_basis","tax_note","payout_conditions","payout_timing","review_notes"])out[k]=requireText(a,k,3000);
+  for(const k of ["identity_checked","terms_checked","legality_checked","availability_checked","no_fraud_indicators","location_checked","costs_checked"])out[k]=true;
+  if(research.category==="bonus"){
+    if(!["welcome","referral","cashback","commercial","affiliate","other"].includes(a.bonus_kind)||!["cash","withdrawable_credit"].includes(a.payout_type)||a.monetizable!==true||a.no_abuse!==true)throw Error("Bonus non monetizzabile o condizioni non verificate");
+    for(const k of ["gross_eur","required_spend_eur","other_cost_eur"]){const v=a[k];if(typeof v!=="number"||!Number.isFinite(v)||v<0||v>100000000||Math.round(v*100)/100!==v)throw Error("Importo bonus non valido: "+k);out[k]=v;}
+    if(out.gross_eur<=out.required_spend_eur+out.other_cost_eur)throw Error("Margine prudenziale del bonus non positivo");
+    out.bonus_kind=a.bonus_kind;out.payout_type=a.payout_type;out.monetizable=true;out.no_abuse=true;out.net_before_tax_eur=Math.round((out.gross_eur-out.required_spend_eur-out.other_cost_eur)*100)/100;
+  }
+  return out;
+}
 export function reviewFields(raw,research,now=Date.now()){
   if(raw.reviewed!==true)throw Error("Revisione della fonte primaria necessaria");
   if(!["available","recheck","expired"].includes(raw.market_status))throw Error("Stato di mercato non valido");
   const checked=parseDate(research.checked_at), next=parseDate(raw.recheck_at);
-  if(checked>now+60000||now-checked>24*3600000||next<=now||next>checked+7*86400000)throw Error("Ricerca non recente o scadenza verifica non valida");
+  if(checked>now+60000||now-checked>24*3600000||next<=now||next>checked+(raw.market_status==="available"?24:168)*3600000)throw Error("Ricerca non recente o scadenza verifica non valida");
   const deadline=raw.verified_deadline==null?null:parseDate(raw.verified_deadline);
   if(raw.market_status==="available"&&deadline!==null&&deadline<=now)throw Error("Scadenza già trascorsa");
-  return {market_status:raw.market_status,market_reason:requireText(raw,"market_reason",4000),market_evidence_url:inCitations(raw.market_evidence_url,research),checked_at:new Date(checked).toISOString(),recheck_at:new Date(next).toISOString(),verified_deadline:deadline===null?null:new Date(deadline).toISOString()};
+  return {...(raw.market_status==="available"?{verification:fraudReview(raw,research,now)}:{}),market_status:raw.market_status,market_reason:requireText(raw,"market_reason",4000),market_evidence_url:inCitations(raw.market_evidence_url,research),checked_at:new Date(checked).toISOString(),recheck_at:new Date(next).toISOString(),verified_deadline:deadline===null?null:new Date(deadline).toISOString()};
 }
 export function buildOpportunity(raw,research,now=Date.now()){
   if(raw.market_status!=="available")throw Error("Pubblicare solo una disponibilità verificata");
@@ -44,6 +67,7 @@ export function buildOpportunity(raw,research,now=Date.now()){
   if(typeof capital!=="number"||!Number.isFinite(capital)||capital<0||capital>100000000||Math.round(capital*100)/100!==capital)throw Error("Capitale minimo non valido");
   if(!["basso","medio","alto"].includes(raw.risk_level))throw Error("Rischio non valido");
   const source=inCitations(raw.source_url,research);
+  if(research.category==="bonus"&&capital<raw.verification?.required_spend_eur+raw.verification?.other_cost_eur)throw Error("Capitale minimo inferiore agli esborsi richiesti");
   const fields={};for(const [k,max] of Object.entries({title:200,description:6000,costs:6000,risks:6000,development_plan:10000,scenario_down:6000,scenario_base:6000,scenario_up:6000,assumptions:6000,lesson:12000}))fields[k]=requireText(raw,k,max);
   return {...fields,...reviewFields(raw,research,now),research_id:research.id,source_url:source,source_key:canonicalSource(source),category:research.category,country:research.country,min_capital_eur:capital,risk_level:raw.risk_level,sources:research.sources};
 }
