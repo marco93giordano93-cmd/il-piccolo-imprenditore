@@ -33,6 +33,7 @@ function parseDate(value){ if(typeof value!=="string"||!value.includes("T"))thro
 export function fraudReview(raw,research,now=Date.now()){
   const a=raw.verification;
   if(!a||!["identity_checked","terms_checked","legality_checked","availability_checked","no_fraud_indicators","location_checked","costs_checked"].every(k=>a[k]===true))throw Error("Controlli antifrode obbligatori non completati");
+  if(a.remote_or_national!==true)throw Error("Fattibilità remota o nazionale non verificata");
   const domain=requireText(a,"official_domain",253).toLowerCase();
   if(!/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/.test(domain)||!domain.includes(".")||domain.includes("..")||domain.includes("xn--"))throw Error("Dominio ufficiale non valido");
   const terms=inCitations(a.terms_url,research), independent=inCitations(a.identity_url,research);
@@ -40,14 +41,15 @@ export function fraudReview(raw,research,now=Date.now()){
   for(const u of [terms,primary,market])if(new URL(u).hostname!==domain)throw Error("Fonte non sul dominio ufficiale verificato");
   if(new URL(independent).hostname===domain||new URL(independent).hostname.endsWith("."+domain)||domain.endsWith("."+new URL(independent).hostname))throw Error("Occorre riscontro indipendente sull'identità");
   for(const u of [terms,primary,market,independent])if([...new URL(u).searchParams.keys()].some(k=>/^(ref|referral|invite|aff|affiliate|promo_code|friend_code|codice_amico)$/i.test(k)))throw Error("Link di invito o affiliazione non ammesso");
-  const out={official_domain:domain,terms_url:terms,identity_url:independent,reviewed_at:new Date(now).toISOString()};
+  const out={remote_or_national:true,official_domain:domain,terms_url:terms,identity_url:independent,reviewed_at:new Date(now).toISOString()};
   for(const k of ["provider","eligibility","location","legal_basis","tax_note","payout_conditions","payout_timing","review_notes"])out[k]=requireText(a,k,3000);
   for(const k of ["identity_checked","terms_checked","legality_checked","availability_checked","no_fraud_indicators","location_checked","costs_checked"])out[k]=true;
   if(research.category==="bonus"){
     if(!["welcome","referral","cashback","commercial","affiliate","other"].includes(a.bonus_kind)||!["cash","withdrawable_credit"].includes(a.payout_type)||a.monetizable!==true||a.no_abuse!==true)throw Error("Bonus non monetizzabile o condizioni non verificate");
     for(const k of ["gross_eur","required_spend_eur","other_cost_eur"]){const v=a[k];if(typeof v!=="number"||!Number.isFinite(v)||v<0||v>100000000||Math.round(v*100)/100!==v)throw Error("Importo bonus non valido: "+k);out[k]=v;}
     if(out.gross_eur<=out.required_spend_eur+out.other_cost_eur)throw Error("Margine prudenziale del bonus non positivo");
-    out.bonus_kind=a.bonus_kind;out.payout_type=a.payout_type;out.monetizable=true;out.no_abuse=true;out.net_before_tax_eur=Math.round((out.gross_eur-out.required_spend_eur-out.other_cost_eur)*100)/100;
+    if(!Number.isInteger(a.payout_days)||a.payout_days<1||a.payout_days>180)throw Error("Orizzonte di pagamento documentato obbligatorio (1–180 giorni)");
+    out.payout_days=a.payout_days;out.bonus_kind=a.bonus_kind;out.payout_type=a.payout_type;out.monetizable=true;out.no_abuse=true;out.net_before_tax_eur=Math.round((out.gross_eur-out.required_spend_eur-out.other_cost_eur)*100)/100;
   }
   return out;
 }
