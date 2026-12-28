@@ -1,3 +1,4 @@
+import {findFAQ} from "./faq.mjs";
 // Wealthcraft beta. No paid call unless both server secret and database approval are active.
 const env=k=>Deno.env.get(k)||"";
 const uuid=x=>typeof x==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
@@ -10,7 +11,7 @@ Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
  if(req.method!=="POST")return reply({error:"Metodo non consentito."},405);
  const key=env("OPENAI_API_KEY");
- if(env("CF_ACADEMY_LIVE")!=="approved"||!url||!publicKey||!serviceKey||!key)return reply({error:"Accademia non attivata."},503);
+ if(!url||!publicKey||!serviceKey)return reply({error:"Accademia non configurata."},503);
  const rpc=async(name,body)=>{
   const r=await fetch(url+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:serviceKey,Authorization:"Bearer "+serviceKey,"Content-Type":"application/json"},body:JSON.stringify(body)});
   if(!r.ok)throw Error("Server non disponibile");
@@ -26,6 +27,13 @@ Deno.serve(async req=>{
   const raw=await req.text();if(new TextEncoder().encode(raw).length>16000)return reply({error:"Richiesta troppo grande."},413);
   const body=JSON.parse(raw),message=typeof body.message==="string"?body.message.trim():"",id=body.request_id;
   if(!message||message.length>2000||new TextEncoder().encode(message).length>8000||!uuid(id))return reply({error:"Richiesta non valida."},400);
+  const general=findFAQ(message);
+  if(general){
+    const reservation=await rpc("pi_wc_reserve_faq",{p_user:user.id,p_request:id});
+    if(!reservation?.accepted)return reply({error:"Limite giornaliero o richiesta duplicata.",remaining:reservation?.remaining??null},429);
+    return reply({answer:general.answer,source:general.source,reused:true,mock:false,remaining:reservation.remaining});
+  }
+  if(env("CF_ACADEMY_LIVE")!=="approved"||!key)return reply({error:"Tutor AI non attivato. Scegli una domanda generale dalla raccolta gratuita."},503);
   const reservation=await rpc("pi_cf_reserve_ai",{p_id:id,p_kind:"question",p_user:user.id});
   if(!reservation?.accepted)return reply({error:"Accademia sospesa o limite raggiunto.",remaining:reservation?.remaining??null},reservation?.reason==="daily_limit"?429:503);
   // No tools: this is the standard educational question budget. Do not invent current facts.
@@ -45,3 +53,4 @@ Deno.serve(async req=>{
   return reply({answer,mock:false,remaining:reservation.remaining});
  }catch{return reply({error:"Richiesta non riuscita."},500);}
 });
+
