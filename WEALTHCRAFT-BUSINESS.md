@@ -23,3 +23,16 @@
 - 5/10 disposti a pagare, media 8/10 (feedback facoltativo; piccolo campione).
 - Nessuna opportunità inventata; evidenze/revisione umana e controllo accessi.
 - Misurazione effettiva di costi AI, review, hosting, supporto e margini per piano. Report mostra dati rilevati e non ipotetici. Piano economico obiettivo: 650 EUR/mese fisso, 4,25 EUR/cliente variabile, da validare; compenso amministratore invariato.
+
+## Archivio commerciale — sospensione nella beta (28 dicembre 2026)
+Il modello commerciale resta archiviato, da riprendere soltanto su ordine esplicito del titolare. L'interfaccia beta e il regolamento non mostrano listini, abbonamenti, crediti aggiuntivi, prezzi, requisiti di acquisto, domande sulla disponibilità a pagare o premi di segnalazione. Il monitoraggio mostra indicatori di test, non dati commerciali. Il database commerciale resta inattivo. Il codice completo precedente è recuperabile dal commit 84f2724e42c87e4ffe8f11ccaa49da217851d6fe (index.html), senza sovrascrivere acriticamente gli aggiornamenti beta successivi.
+
+| Piano | Mensile EUR | Semestrale EUR | Domande/giorno | Verifiche online/mese | Opportunità/giorno per 10 | Requisiti |
+|---|---:|---:|---:|---:|---:|---|
+| Virtuale | 3,99 | 21,99 | 3 | 5 | 1 | Solo virtuale, nessuna barriera di capitale |
+| Essential | 9,99 | 54,99 | 5 | 15 | 2 | Nessuna barriera |
+| Plus | 14,99 | 82,99 | 7 | 35 | 3 | Modalità reale |
+| Pro | 24,99 | 139,99 | 10 | 70 | 4 | Reale, capitale dichiarato al primo acquisto ≥ 300 EUR |
+| Ultra | 49,99 | 279,99 | 25 | 150 | 5 | Reale, capitale dichiarato al primo acquisto ≥ 500 EUR |
+
+Pianificazione e analisi economica personale per tutti; crediti aggiuntivi prepagati facoltativi da collegare solo dopo autorizzazione. Compenso amministratore: 10% degli introiti netti ante imposte, minimo 800 EUR e massimo 2.500 EUR mensili, come ipotesi commerciale da verificare. Durante il test: 10 domande per invitato al giorno dopo attivazione; feedback di utilità, senza domanda di acquisto. L'indicatore della disponibilità a pagare è rinviato alla futura fase di validazione commerciale. Nessuna spesa autorizzata.
