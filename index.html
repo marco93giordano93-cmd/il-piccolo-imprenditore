@@ -599,6 +599,18 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
     <h3>Partita</h3>
     <p id="gameStatus" class="note">La partita beta è riservata ai 10 invitati nel periodo stabilito.</p>
   </div>
+  <div class="panel" id="wcBusinessPanel" hidden>
+    <h3>Il mio percorso</h3><p class="note">Prepara il tuo obiettivo già nella pre-apertura. Queste informazioni restano personali.</p>
+    <label for="wcGoal">Cosa vuoi costruire nei prossimi sei mesi?</label><textarea id="wcGoal" maxlength="300" rows="3" placeholder="Es. Una fonte di entrate che contribuisca alle bollette"></textarea>
+    <label for="wcPreference">Quale percorso ti interessa?</label><select id="wcPreference"><option value="unsure">Voglio ancora capire</option><option value="virtual">Simulazione e formazione</option><option value="real">Valutare attività reali dopo la formazione</option></select>
+    <button class="secondary" type="button" onclick="wcSaveProfile(false)">Salva obiettivo</button>
+    <details><summary>Feedback beta</summary><p class="note">Facoltativo. Non incide sulla classifica né sull'accesso.</p><label for="wcScore">Quanto è utile Wealthcraft? (1–10)</label><select id="wcScore"><option value="">Non ancora valutato</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select><label for="wcWilling">Acquisteresti il servizio dopo la beta?</label><select id="wcWilling"><option value="">Non rispondo</option><option value="yes">Sì</option><option value="no">No</option></select><button class="secondary" type="button" onclick="wcSaveProfile(true)">Invia feedback</button></details>
+    <details id="wcReferralPanel" hidden><summary>Invita un amico</summary><p class="note">Segnalazione beta, non sostituisce l'invito del gestore. Nessun premio in denaro o credito in beta. In futuro un credito AI di 1,00 € potrà maturare soltanto dopo il primo acquisto valido dell'amico e il termine di rimborso, secondo i termini definitivi.</p><label for="wcReferralCode">Il tuo codice</label><input id="wcReferralCode" readonly><button type="button" class="secondary" onclick="wcCopyReferral()">Copia codice</button><p id="wcReferralCount" class="note"></p><label for="wcReferralInput">Codice di chi ti ha invitato (facoltativo)</label><input id="wcReferralInput" maxlength="32" autocomplete="off"><button type="button" id="wcReferralClaim" class="secondary" onclick="wcClaimReferral()">Registra segnalazione</button></details>
+    <details><summary>Crediti AI aggiuntivi</summary><p class="note">Saldo prepagato personale previsto per domande oltre il piano. I crediti non sono capitale di gioco e non possono essere convertiti in denaro. Nessun pagamento o ricarica durante la beta.</p><strong id="wcCreditBalance">0,00 €</strong><p class="note">Acquisto disattivato.</p></details>
+    <details id="wcGrowthPanel" hidden><summary>Wealthcraft Growth</summary><p class="note">Continua a pianificare dopo il giorno 180. Il piano non riapre la classifica o il registro della partita conclusa.</p><label for="wcGrowthGoal">Prossimo obiettivo</label><input id="wcGrowthGoal" maxlength="300"><label for="wcGrowthAction">Piano di azione</label><textarea id="wcGrowthAction" maxlength="1500" rows="4"></textarea><label for="wcGrowthReview">Data di revisione</label><input type="date" id="wcGrowthReview"><button class="secondary" onclick="wcSaveGrowth()">Salva piano Growth</button></details>
+    <p id="wcBusinessStatus" class="note" role="status"></p>
+  </div>
+  <div class="panel" id="wcAdminPanel" hidden><h3>Gestione economica</h3><p class="note">Riservata al gestore autorizzato. Dati contabili registrati, non una previsione né un bilancio certificato. I costi non registrati non sono inclusi; i consumi AI sono in USD e separati.</p><label for="wcAdminMonth">Mese</label><input id="wcAdminMonth" type="month"><button type="button" class="secondary" onclick="wcLoadAdmin()">Aggiorna dati</button><div id="wcAdminMetrics" class="grid"></div><div id="wcAdminPlans"></div><p id="wcAdminNotice" class="note" role="status"></p></div>
   </div>
 </section>
 
@@ -938,7 +950,7 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
     <div class="forge-filter"><div><label for="forgeFilter">Mostra</label><select id="forgeFilter"><option value="all">Tutte le schede</option><option value="available">Disponibili per me</option><option value="accepted">Accettate</option><option value="standby">In standby</option><option value="archived">Storico e indisponibili</option></select></div><div><label for="forgeSector">Settore</label><select id="forgeSector"><option value="all">Tutti</option><option value="bonus">Bonus monetizzabili</option><option value="resale">Rivendita</option><option value="digital">Digitale</option><option value="licensing">Licenze</option><option value="asset">Beni produttivi</option><option value="business">Imprese</option><option value="property">Immobili</option><option value="partnership">Collaborazioni</option></select></div></div>
     <p class="note" id="forgeFilterStatus" role="status"></p><div id="oppFeed" aria-live="polite"></div>
   </div>
-  <div class="panel"><details><summary>Pacchetti dell’Accademia previsti dopo la beta</summary><p class="note">Listino commerciale previsto, non acquistabile. Volumi condivisi per piano, soggetti a disponibilità reale e revisione. Nessun piano acquistabile durante la beta. Tutti includono analisi economica personale, pianificazione e accesso alle occasioni condivise idonee. La beta resta gratuita; nessun costo o cambio di quota.</p><div id="wcCommercialPlans" class="wc-plans"></div></details></div>
+  <div class="panel"><details><summary>Pacchetti dell’Accademia previsti dopo la beta</summary><p class="note">Listino commerciale previsto, non acquistabile. Catalogo centrale condiviso, con priorità secondo profilo e piano e disponibilità effettiva. Le quote giornaliere di domande restano incluse; richieste ulteriori potranno essere finanziate tramite crediti prepagati facoltativi. Nessun piano acquistabile durante la beta. Tutti includono analisi economica personale, pianificazione e accesso alle occasioni condivise idonee. La beta resta gratuita; nessun costo o cambio di quota.</p><div id="wcCommercialPlans" class="wc-plans"></div></details></div>
   <div class="panel academy-panel">
     <h2>Accademia finanziaria AI</h2>
     <p><strong>Formazione per chi investe e opera con capitale reale.</strong> L'Accademia AI è un percorso facoltativo di formazione e crescita finanziaria pensato per aiutarti a riconoscere, comprendere e valutare opportunità economiche concrete anche nel mondo reale.</p>
@@ -981,9 +993,12 @@ dialog.forge-choice::backdrop{background:#050a12b8;backdrop-filter:blur(5px)}
 <p>Le proposte devono essere lecite, concrete, attuali, geograficamente attuabili e supportate da fonti consultabili. Devono distinguere costi, capitale, tempi, rischi e scenari di utile e perdita, con una lezione pertinente. Le proposte compatibili sono condivise tra gli idonei considerando modalità, luogo, capitale libero, condizioni e disponibilità. Il sistema privilegia chi ha avuto meno occasioni concretamente sfruttabili; i livelli superiori ampliano la ricerca. Nell'arco della sessione ogni concorrente deve poter trovare occasioni di crescita, senza promessa di reddito. La ricerca non crea proposte fittizie né forza operazioni quando non esistono. Le opportunità non utilizzabili per cause di mercato vengono indicate come scadute e possono generare un recupero; il rifiuto o l'inattività del concorrente non generano recupero. Standby dura fino a sette giorni, non riserva nulla. Accetta significa intenzione, non acquisto. L'AI non è un consulente abilitato; niente raccomandazioni operative su azioni, ETF, obbligazioni o titoli di Stato nella beta. La teoria su questi strumenti è ammessa solo per domande esplicite. I bonus reali richiedono promotore e termini ufficiali, verifica indipendente, condizioni e costi; conta solo l'incasso realmente ottenuto.</p>
 <h3>8. Pacchetti facoltativi</h3>
 <p>Il gioco è gratuito, l'Accademia commerciale è facoltativa. Virtuale 3,99 € (3 domande/giorno, solo virtuale); Essential 9,99 € (5, nessuna barriera di capitale o modalità); Plus 14,99 € (7, modalità reale); Pro 24,99 € (10, reale e almeno 300,00 € di capitale dichiarato al primo acquisto); Ultra 49,99 € (25, reale e almeno 500,00 € al primo acquisto). Il capitale comprende liquidità e valore dichiarato degli attivi immobilizzati, non denaro preso a prestito. Questi requisiti tutelano la capacità di investire: acquista solo servizi sostenibili, senza sottrarre denaro alle necessità. Tutti includono analisi economica personale e pianificazione; i prezzi sono mensili indicativi per il lancio commerciale. Nella beta non si effettuano acquisti. Le domande hanno un limite di 2.000 caratteri e risposte sintetiche approfondibili; le quote giornaliere sono indicate nell'app.</p>
+<p>Al lancio commerciale potranno essere offerti abbonamenti semestrali facoltativi: Virtuale 21,99 €, Essential 54,99 €, Plus 82,99 €, Pro 139,99 €, Ultra 279,99 €. I crediti AI aggiuntivi saranno facoltativi e prepagati; non sono denaro investibile né riscattabile. Nessun acquisto durante la beta, nessun addebito oltre il credito autorizzato. Il prezzo, i rinnovi, il recesso e le condizioni definitive saranno mostrati prima di ogni acquisto.</p>
+<p>Le opportunità fanno parte di un catalogo centrale riutilizzato solo quando la disponibilità reale lo consente. Una valutazione documentata delle fonti, fattibilità, margine, liquidità, automazione e controllo del rischio può essere mostrata come indice di revisione, non probabilità di guadagno. I risultati riportati dai concorrenti restano autodichiarati fino a verifica e non generano movimenti o punteggi aggiuntivi.</p>
 <h3>9. Lezioni quotidiane</h3>
 <p>Una lezione breve sugli attivi, sulla gestione della liquidità o sull'imprenditorialità viene resa disponibile ogni giorno dalla pre-apertura. Ogni lezione collega una fonte istituzionale o universitaria; i casi pratici sono esercizi e non offerte. Non è necessario acquistare l'Accademia per accedervi.</p>
-<h3>10. Correttezza, sicurezza e aggiornamenti</h3>
+<h3>10. Invita un amico e continuità del percorso</h3><p>Le segnalazioni sono volontarie, singole e non sostituiscono le regole di accesso; non si accumulano premi multilivello. Nessun premio in beta. In futuro, solo a fronte di un primo acquisto confermato, terminato il periodo di rimborso e rispettati i termini definitivi, potrà essere riconosciuto un credito AI di 1,00 €, non convertibile in denaro e revocabile in caso di rimborso. Dopo i 180 giorni, Growth permette di conservare un piano di sviluppo personale senza riaprire la classifica conclusa. L'estensione del registro economico e le nuove sessioni commerciali richiederanno un collaudo dedicato.</p>
+<h3>11. Correttezza, sicurezza e aggiornamenti</h3>
 <p>Non inventare risultati né condividere password o credenziali. Le conversazioni e le idee private non vengono condivise con altri concorrenti. Il titolare decide le modifiche ufficiali. Prima del lancio commerciale saranno completati termini, privacy, aspetti fiscali, autorizzazioni e procedure di controllo. L'app è uno strumento educativo e contabile, non un intermediario o una banca.</p>
 </div>
 <div class="panel">
@@ -1076,15 +1091,83 @@ async function connectSupabase() {
           });
         }
       }
-      if (sbUser && event!=="TOKEN_REFRESHED") setTimeout(function(){ ensureGameAssignment(); }, 0);
+      if (sbUser && event!=="TOKEN_REFRESHED") setTimeout(function(){ wcLoadBusiness();ensureGameAssignment(); }, 0);
     });
     if (sbUser) {
+      await wcLoadBusiness();
       await ensureGameAssignment();
       if (sbUser?.email_confirmed_at && onlineGameId && document.querySelector('nav [aria-current="page"]')?.dataset.section === "account") showSection("dashboard");
     }
   } catch(e) {
     document.getElementById("authStatus").textContent = "Collegamento temporaneamente non riuscito: " + (e && e.message ? e.message : String(e));
   }
+}
+
+// Business beta: no payments, no personal data in local storage, scoped server calls.
+let wcBusinessRevision=0,wcBusinessData=null;
+function wcClearBusiness(){
+ wcBusinessRevision++;wcBusinessData=null;
+ for(const id of ["wcBusinessPanel","wcAdminPanel","wcReferralPanel","wcGrowthPanel"])document.getElementById(id).hidden=true;
+ for(const id of ["wcGoal","wcReferralCode","wcReferralInput","wcGrowthGoal","wcGrowthAction","wcGrowthReview","wcScore","wcWilling"])document.getElementById(id).value="";
+ document.getElementById("wcPreference").value="unsure";document.getElementById("wcBusinessStatus").textContent="";
+ document.getElementById("wcAdminMetrics").replaceChildren();document.getElementById("wcAdminPlans").replaceChildren();
+}
+async function wcLoadBusiness(){
+ if(!sbClient||!sbUser?.email_confirmed_at){wcClearBusiness();return;}
+ const u=sbUser.id,rev=++wcBusinessRevision;
+ try{const r=await sbClient.rpc("pi_wc_my_business");if(rev!==wcBusinessRevision||sbUser?.id!==u)return;
+ if(r.error){document.getElementById("wcBusinessStatus").textContent="Percorso personale non disponibile.";return;}
+ const a=wcBusinessData=r.data;if(!a)return;
+ document.getElementById("wcBusinessPanel").hidden=false;
+ const set=(id,v)=>{const e=document.getElementById(id);if(document.activeElement!==e)e.value=v??"";};
+ set("wcGoal",a.goal);set("wcPreference",a.preference||"unsure");set("wcScore",a.feedback_score);set("wcWilling",a.would_pay===null||a.would_pay===undefined?"":a.would_pay?"yes":"no");
+ document.getElementById("wcCreditBalance").textContent=money(Number(a.credit_cents||0)/100);
+ document.getElementById("wcReferralPanel").hidden=!a.referral_code;
+ set("wcReferralCode",a.referral_code);
+ document.getElementById("wcReferralClaim").disabled=!!a.referral_claimed;
+ document.getElementById("wcReferralCount").textContent="Segnalazioni registrate: "+Number(a.referral_count||0)+(a.referral_claimed?" · Hai già indicato un codice.":"");
+ document.getElementById("wcGrowthPanel").hidden=!a.growth_allowed;
+ if(a.growth){set("wcGrowthGoal",a.growth.goal);set("wcGrowthAction",a.growth.action_plan);set("wcGrowthReview",a.growth.review_on);}
+ document.getElementById("wcAdminPanel").hidden=!a.admin;
+ if(a.admin&&!document.getElementById("wcAdminMonth").value){document.getElementById("wcAdminMonth").value=new Date().toISOString().slice(0,7);wcLoadAdmin();}
+ }catch{if(rev===wcBusinessRevision)document.getElementById("wcBusinessStatus").textContent="Collegamento non disponibile.";}
+}
+async function wcBusinessWrite(rpc,args,message){
+ if(!sbClient||!sbUser)return false;
+ const u=sbUser.id,n=document.getElementById("wcBusinessStatus");n.textContent="Salvataggio…";
+ try{const r=await sbClient.rpc(rpc,args);if(sbUser?.id!==u)return false;if(r.error){n.textContent="Operazione non riuscita: "+r.error.message;return false;}n.textContent=message;await wcLoadBusiness();return true;}catch{if(sbUser?.id===u)n.textContent="Connessione non disponibile.";return false;}
+}
+function wcSaveProfile(feedback){const score=document.getElementById("wcScore").value,w=document.getElementById("wcWilling").value;return wcBusinessWrite("pi_wc_save_business_profile",{p_goal:document.getElementById("wcGoal").value.trim(),p_preference:document.getElementById("wcPreference").value,p_score:feedback&&score?Number(score):null,p_would_pay:feedback&&w?w==="yes":null},feedback?"Feedback registrato. Grazie.":"Obiettivo salvato.");}
+function wcClaimReferral(){return wcBusinessWrite("pi_wc_claim_referral",{p_code:document.getElementById("wcReferralInput").value.trim().toLowerCase()},"Segnalazione registrata. Nessun premio maturato in beta.");}
+async function wcCopyReferral(){const code=document.getElementById("wcReferralCode").value;if(!code)return;try{await navigator.clipboard.writeText(code);document.getElementById("wcBusinessStatus").textContent="Codice copiato."; }catch{document.getElementById("wcReferralCode").select();document.getElementById("wcBusinessStatus").textContent="Seleziona e copia il codice.";} }
+function wcSaveGrowth(){return wcBusinessWrite("pi_wc_save_growth",{p_goal:document.getElementById("wcGrowthGoal").value.trim(),p_action:document.getElementById("wcGrowthAction").value.trim(),p_review:document.getElementById("wcGrowthReview").value||null},"Piano Growth salvato.");}
+async function wcLoadAdmin(){
+ if(!sbClient||!sbUser||!wcBusinessData?.admin)return;
+ const u=sbUser.id,month=document.getElementById("wcAdminMonth").value;if(!/^\d{4}-\d{2}$/.test(month))return;
+ const root=document.getElementById("wcAdminMetrics"),plans=document.getElementById("wcAdminPlans"),note=document.getElementById("wcAdminNotice");note.textContent="Caricamento…";
+ try{const r=await sbClient.rpc("pi_wc_admin_report",{p_month:month+"-01"});if(sbUser?.id!==u||document.getElementById("wcAdminMonth").value!==month)return;if(r.error||!r.data){root.replaceChildren();plans.replaceChildren();note.textContent="Report non disponibile o accesso non autorizzato.";return;}
+ const a=r.data;root.replaceChildren();plans.replaceChildren();
+ const metric=(label,value)=>{const el=oppNode("div",undefined,"metric");el.append(oppNode("small",label),oppNode("strong",String(value)));root.append(el);};
+ metric("Partecipanti",a.participants);metric("Schede distinte",a.opportunities);metric("Verifiche archiviate",a.archived_checks);metric("Distribuzioni",a.delivery_count);metric("Esiti dichiarati / controllati",a.declared_outcomes+" / "+a.verified_outcomes);metric("Valutazione beta",a.feedback_average??"—");metric("Disponibili a pagare",a.willing_to_pay+" · risposte con punteggio "+a.feedback_count);metric("AI contabilizzata (USD)",(Number(a.ai_usd_settled_micros||0)/1000000).toFixed(4));metric("AI riserve non chiuse (USD)",(Number(a.ai_usd_reserved_unsettled_micros||0)/1000000).toFixed(4));metric("Costi comuni registrati",money(Number(a.unallocated_cost_cents||0)/100));
+ for(const p of a.plans||[]){const c=oppNode("div",undefined,"item");c.append(oppNode("strong",p.plan==="free"?"Gratuito":p.plan.toUpperCase()),oppNode("p","Paganti contabilizzati nel mese: "+p.payers+" · incassi netti IVA e commissioni "+money(Number(p.net_receipts)/100)),oppNode("p","Costi diretti registrati "+money(Number(p.assigned_costs)/100)+" · contributo parziale "+money((Number(p.net_receipts)-Number(p.assigned_costs))/100),"note"));plans.append(c);}
+ note.textContent="Voci di costo inserite: "+a.recorded_expense_count+". I margini parziali escludono costi comuni, voci mancanti e riconciliazioni; non sono utili né ricavi maturati.";
+ }catch{if(sbUser?.id===u)note.textContent="Connessione non disponibile.";}
+}
+function wcRenderQuality(card,q){
+ const fields=[["sources","Affidabilità delle fonti"],["feasibility","Fattibilità"],["margin","Margine"],["liquidity","Liquidità"],["automation","Automazione"],["risk_control","Controllo dei rischi"]];
+ if(!q||!fields.every(([k])=>Number.isInteger(q[k])&&q[k]>=0&&q[k]<=100)||typeof q.evidence!=="string")return;
+ const d=oppNode("details");d.append(oppNode("summary","Indice di revisione: "+Math.round(fields.reduce((s,[k])=>s+q[k],0)/fields.length)+"/100"));
+ for(const [k,label] of fields)d.append(oppNode("p",label+": "+q[k]+"/100"));
+ d.append(oppNode("p",q.evidence),oppNode("p","Valutazione documentata del gestore. Non è una probabilità di guadagno né una garanzia.","note"));card.append(d);
+}
+function wcAddOutcome(card,o,u){
+ const d=oppNode("details");d.append(oppNode("summary","Condividi l'esito con il gestore (facoltativo)"));
+ const inputs=[["Incasso effettivo (€)","number",0.01],["Costi effettivi complessivi (€)","number",0.01],["Giorni di realizzazione","number",1],["Cosa hai imparato?","text",null]];
+ const controls=inputs.map(([name,type,step])=>{const el=document.createElement("input");el.type=type;if(step){el.step=String(step);el.min="0";}else el.maxLength=500;el.setAttribute("aria-label",name);d.append(oppNode("label",name),el);return el;});
+ const n=oppNode("p","Esito dichiarato privato. Non modifica il registro, il punteggio o le entrate.","note");
+ const btn=oppNode("button","Salva esito dichiarato","secondary");btn.type="button";btn.onclick=async()=>{if(sbUser?.id!==u)return;if(controls.some(e=>!e.value.trim())){n.textContent="Compila tutti i campi.";return;}const toCents=x=>Math.round(Number(x)*100),days=Number(controls[2].value);if(!Number.isInteger(days)||days<0||controls.slice(0,2).some(e=>!Number.isFinite(Number(e.value))||Number(e.value)<0||Math.abs(Number(e.value)*100-toCents(e.value))>0.00001)){n.textContent="Verifica importi e giorni.";return;}
+ btn.disabled=true;try{const r=await sbClient.rpc("pi_wc_report_outcome",{p_opportunity:o.id,p_gross:toCents(controls[0].value),p_cost:toCents(controls[1].value),p_days:days,p_lesson:controls[3].value.trim()});if(sbUser?.id===u)n.textContent=r.error?"Esito non registrato: "+r.error.message:"Esito dichiarato salvato. Nessuna modifica contabile.";}catch{if(sbUser?.id===u)n.textContent="Connessione non disponibile.";}finally{btn.disabled=false;}};
+ d.append(btn,n);card.append(d);
 }
 
 function updateOnlineStatus() {
@@ -1099,6 +1182,7 @@ function updateOnlineStatus() {
     for(const id of ["activityName","activityDescription","activityIncome","activityCost","activityValue","transactionDescription","transactionAmount","partnerDescription","marketPercentage","marketPrice","loginPassword","authPassword","authPasswordConfirm"]) {const field=document.getElementById(id);if(field)field.value="";}
     for(const id of ["transactionActual","transactionRecurring"])document.getElementById(id).checked=false;
     oppClear();
+    wcClearBusiness();
     render();
   }
   if(!sbUser || (oppProfileUser && oppProfileUser!==sbUser.id))oppClear();
@@ -1462,6 +1546,7 @@ function oppRender(rows,userId){
     if(decision==="accepted")card.append(oppNode("p","Intenzione registrata. Non è stato eseguito alcun investimento.","note"));
     if(entry.market_blocked_at)card.append(oppNode("p",entry.replacement_id?"Occasione esterna non sfruttabile: sostituita.":"Occasione esterna non sfruttabile: recupero in attesa.","note"),oppNode("p",entry.market_blocked_reason||"","note"));
     if(entry.eligible===false&&decision!=="realized"&&decision!=="rejected")card.append(oppNode("p","Il profilo dichiarato non soddisfa più i requisiti attuali.","note"));
+    wcRenderQuality(card,o.wc_quality);
     card.append(oppNode("p","Promotore: "+v.provider+" · Dominio ufficiale: "+v.official_domain,"note"));
     if(o.category==="bonus")card.append(oppNode("p","Bonus lordo potenziale: "+money(v.gross_eur)+" · Esborso richiesto: "+money(v.required_spend_eur)+" · Altri costi: "+money(v.other_cost_eur)+" · Margine prudenziale prima delle imposte: "+money(v.net_before_tax_eur)),oppNode("p","Nessun incasso garantito. Bonus una tantum o commissione effettivamente maturata, non rendita ricorrente.","note"));
     oppDetail(card,"Requisiti, territorio e incasso",[v.eligibility,v.location,v.payout_conditions,v.payout_timing].join("\n"));
@@ -1492,6 +1577,7 @@ function oppRender(rows,userId){
       if(decision==="accepted")add("Ho realizzato l'attività","realized");
       add("Rifiuta","rejected","secondary");card.append(actions);
     }
+    if(decision==="realized"&&trainingState?.real)wcAddOutcome(card,o,userId);
     root.append(card);
   }
 }
@@ -1559,6 +1645,7 @@ function showSection(id) {
   document.getElementById("pageTitle").textContent=sectionLabels[id];
   window.scrollTo({top:0,behavior:"instant"});
   if(id==="dailyLessons")refreshDailyLesson();
+  if(id==="account")wcLoadBusiness();
   if(id==="academy"){loadOpportunities();refreshQuestionQuota();refreshPlanEligibility();}
   if(id==="training"&&sbUser&&onlineGameId&&Date.now()-trainingLoadedAt>30000)trainingCall("status",{},true);
   if(id==="dashboard"&&sbUser&&onlineGameId&&!oppLoading)loadOpportunities(true);
@@ -2367,13 +2454,14 @@ const WC_COMMERCIAL_PLANS=Object.freeze([
  {name:"Pro",price:24.99,questions:10,checks:70,opportunities:4,benefit:"Analisi più approfondita del portafoglio"},
  {name:"Ultra",price:49.99,questions:25,checks:150,opportunities:5,benefit:"Business plan, studio della concorrenza, scenari e report strategici previsti"}
 ]);
+const wcSemester={"Virtuale":21.99,"Essential":54.99,"Plus":82.99,"Pro":139.99,"Ultra":279.99};
 const wcPlanRequirements={"Virtuale":"Nessun requisito; solo modalità virtuale.","Essential":"Nessuna barriera.","Plus":"Modalità reale.","Pro":"Modalità reale e capitale almeno 300,00 € al primo acquisto.","Ultra":"Modalità reale e capitale almeno 500,00 € al primo acquisto."};
 const wcPlanKeys={"Virtuale":"virtual","Essential":"essential","Plus":"plus","Pro":"pro","Ultra":"ultra"};
 let wcEligibility=null;
 async function refreshPlanEligibility(){if(!sbClient||!sbUser)return;const user=sbUser.id;const r=await sbClient.rpc("pi_wc_plan_eligibility");if(sbUser?.id===user&&!r.error){wcEligibility=r.data;renderCommercialPlans();}}
 function renderCommercialPlans(){
  const root=document.getElementById("wcCommercialPlans");root.replaceChildren();
- for(const p of WC_COMMERCIAL_PLANS){const card=oppNode("article",undefined,"wc-plan");card.append(oppNode("h4",p.name),oppNode("strong",money(p.price)+"/mese"),oppNode("p",p.questions+" domande al giorno"),oppNode("p",p.checks+" verifiche online al mese"),oppNode("p","Accesso a opportunità verificate secondo profilo e disponibilità"),oppNode("p",p.benefit,"note"),oppNode("p",wcPlanRequirements[p.name],"note"),oppNode("p",wcEligibility&&wcEligibility[wcPlanKeys[p.name]]===false?"Requisiti non ancora soddisfatti":"Non acquistabile in beta","note"));root.append(card);}
+ for(const p of WC_COMMERCIAL_PLANS){const card=oppNode("article",undefined,"wc-plan");card.append(oppNode("h4",p.name),oppNode("strong",money(p.price)+"/mese"),oppNode("p","6 mesi: "+money(wcSemester[p.name])+" · risparmi "+money(p.price*6-wcSemester[p.name]),"note"),oppNode("p",p.questions+" domande al giorno"),oppNode("p",p.checks+" verifiche online al mese"),oppNode("p","Accesso a opportunità verificate secondo profilo e disponibilità"),oppNode("p",p.benefit,"note"),oppNode("p",wcPlanRequirements[p.name],"note"),oppNode("p",wcEligibility&&wcEligibility[wcPlanKeys[p.name]]===false?"Requisiti non ancora soddisfatti":"Non acquistabile in beta","note"));root.append(card);}
 }
 function personalPlan(mode,balance,net,positions=0){
  if(mode==="unavailable"||!Number.isFinite(balance)||!Number.isFinite(net))return ["Accedi alla partita e attendi il caricamento del registro."];
