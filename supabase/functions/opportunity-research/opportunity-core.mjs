@@ -25,6 +25,15 @@ export function extractResearch(result) {
   if(!sources.size)throw Error("Nessuna fonte web effettivamente citata");
   return {research_text:text,sources:[...sources.values()]};
 }
+// Operator-only manual research: no AI API request. These are reviewed source
+// declarations, not machine-verified citations. The same publication gate applies.
+export function manualResearch(raw){
+  const criteria=researchInput(raw);
+  if(raw.sources_reviewed!==true||!Array.isArray(raw.sources)||raw.sources.length<2||raw.sources.length>12)throw Error("Occorrono almeno due fonti realmente consultate dall’operatore");
+  const sources=raw.sources.map(s=>({url:safeHttps(s?.url),title:requireText(s,"title",250)}));
+  if(sources.some(s=>!s.url)||new Set(sources.map(s=>new URL(s.url).hostname)).size<2||new Set(sources.map(s=>s.url)).size!==sources.length)throw Error("Fonti manuali distinte e HTTPS obbligatorie");
+  return {category:criteria.category,country:criteria.country,research_text:"[REVISIONE MANUALE — non ricerca AI] "+requireText(raw,"research_text",29000),sources};
+}
 function requireText(raw,key,max=6000){ const v=raw?.[key]; if(typeof v!=="string"||!v.trim()||v.trim().length>max)throw Error("Campo non valido: "+key); return v.trim(); }
 function inCitations(url, research){ const safe=safeHttps(url); if(!safe||!Array.isArray(research.sources)||!research.sources.some(s=>safeHttps(s.url)===safe))throw Error("Fonte non presente nelle citazioni della ricerca");return safe; }
 function parseDate(value){ if(typeof value!=="string"||!value.includes("T"))throw Error("Data non valida"); const time=Date.parse(value); if(!Number.isFinite(time))throw Error("Data non valida");return time; }
