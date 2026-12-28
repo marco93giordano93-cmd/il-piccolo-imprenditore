@@ -1,0 +1,25 @@
+# Wealthcraft — modello commerciale beta v1
+
+## Operativo senza spese
+- Catalogo centrale già condiviso: chiave sorgente unica, distribuzione agli utenti compatibili. Il nuovo archivio privato cattura le versioni delle schede pubblicate e le verifiche di mercato; non replica i dati degli utenti nelle schede.
+- Indice documentato in sei dimensioni, solo su revisione del gestore; non è una probabilità di profitto.
+- Esiti economici dichiarati degli affari effettivamente segnati come realizzati; nessuna modifica al registro reale o al punteggio. Il gestore può validarli solo con riscontro.
+- Profilo personale e feedback facoltativo, anche in pre-apertura (feedback riservato agli invitati a partita aperta).
+- Listino mensile invariato e semestrale proposto: 21,99 / 54,99 / 82,99 / 139,99 / 279,99 euro. Non acquistabile.
+- Segnalazione a un livello, senza ricompense nella beta; dopo commercio autorizzato, solo primo abbonamento definitivo, 1 euro credito AI, storno in caso di rimborso.
+- Growth: piano personale dopo 180 giorni, non riapre partita e non emette transazioni.
+- Report riservato alle autorizzazioni specifiche; incassi netti IVA e fee, costi registrati, risultati parziali, AI in microUSD, feedback e condivisione. I valori non sono bilancio certificato, non sono ricavi per competenza, i costi non inseriti sono esclusi.
+
+## Attivazioni future (non eseguire senza ordine del titolare)
+1. Verificare l'UUID dell'account Wealthcraft del titolare e l'email confermata; soltanto via console SQL del progetto beta, inserire quell'UUID in wc_business_private.admins. Non usare il ruolo giocatore/owner della partita per autorizzare il report.
+2. Non attivare alcunché finché non sono verificati termini, privacy, monetizzazione, webhooks di pagamento autenticati, scadenze, idempotenza, recesso/rimborsi, attribuzione dei ricavi per competenza e conversione EUR/USD.
+3. Il registro di pagamenti non è collegato a un provider. Gli importi del report sono registrati dal gestore autorizzato nel database; nessun costo è dedotto se non registrato. Non importare dati di carta.
+4. Motore credito: release_credits verifica stato e termine di rimborso; reserve_credit riserva atomicamente centesimi; settle_credit chiude al costo effettivo entro il massimo. Non è collegato al tutor/research e nessuna chiamata a pagamento è abilitata. Prima del lancio, implementare prenotazione prima delle API, idempotenza a fronte di timeout, rimborsi e riconciliazione per evitare saldi errati; nessuna esposizione di chiavi.
+5. Le quote effettive dei piani commerciali, la fatturazione e il rinnovo non sono ancora attivi; la beta conserva i suoi limiti. Growth non offre ancora il registro post-sessione o una nuova partita. Le partnership commerciali non sono ancora stipulate; non inserire affiliazioni o pubblicità occulte.
+6. Nessun costo autorizzato: cf_academy_private.settings enabled=false/budget=0; wc_business_private.settings commercial_enabled=false.
+
+## KPI da verificare in beta
+- 7/10 attivi dopo 30 giorni (misurare accessi in modo proporzionato e informato; non ancora tracciati quotidianamente).
+- 5/10 disposti a pagare, media 8/10 (feedback facoltativo; piccolo campione).
+- Nessuna opportunità inventata; evidenze/revisione umana e controllo accessi.
+- Misurazione effettiva di costi AI, review, hosting, supporto e margini per piano. Report mostra dati rilevati e non ipotetici. Piano economico obiettivo: 650 EUR/mese fisso, 4,25 EUR/cliente variabile, da validare; compenso amministratore invariato.
